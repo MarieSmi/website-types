@@ -1868,11 +1868,12 @@ html, body{
 .reg-news__calendar-body .reg-news__text{ margin-top: 6px; }
 .reg-news__calendar{ display: grid; place-items: center; justify-self: center; width: min(100%, 104px); aspect-ratio: 1.2; border-top: 20px solid #6251d6; border-radius: 12px; background: #f5f2ff; box-shadow: 0 8px 18px #5745ae44; color: #6251d6; font-size: clamp(24px, 4vw, 48px); line-height: 1; }
 .reg-news__card.reg-news__card--outing{ background: linear-gradient(110deg, #e5f2ec, #c4e4da); }
-.reg-nav-component{ width: 100%; }
+.reg-nav-component:not([hidden]){ width: 100%; display: flex; flex-direction: column; gap: var(--o-s); margin-top: var(--o-s); }
 .reg-nav-component > .params.sales-settings{ margin-top: 0; }
-.reg-component-settings{ display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 40px; margin-bottom: 16px; }
-.reg-component-settings > .comp-cat{ flex: 1 1 300px; max-width: 386px; min-height: 264px; padding: 12px; }
-.reg-component-settings > .comp-qr{ flex: 0 1 auto; max-width: 100%; }
+.params.reg-component-settings{ flex-direction: row; flex-wrap: wrap; gap: 16px 24px; padding: var(--o-m); }
+.reg-component-settings > .comp-cat{ flex: 0 1 336px; min-width: 0; max-width: 100%; }
+.reg-component-settings .qr-inline__head{ margin-top: 0; }
+.reg-component-settings .comp-cat__source{ display: grid; grid-template-columns: auto auto minmax(0, 1fr); }
 /* Встроенная форма использует редакторы окна внутри одной карточки. */
 .reg-page{ position: relative; }
 .reg-page .pe__body{ display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; gap: 8px; padding: 0; }
@@ -1908,7 +1909,8 @@ html, body{
 .reg-page .rs-site__chips{ margin-top: 0; }
 /* тень кита — sticky ::before; в колонке с align-items: flex-start растягиваем её на ширину, поля детали — в --scroll-shadow-inset */
 .reg-nav-detail{ --scroll-shadow-inset: var(--o-s); }
-/* Компенсацию высоты тени задаёт scroll-shadow. */
+/* Высота тени должна компенсировать её отрицательный отступ и при переполнении. */
+.reg-nav-detail::before, .reg-nav-detail::after{ flex: none; }
 .reg-nav-detail::before{ align-self: stretch; top: var(--o-s); }
 /* Выбранная точка (Figma 2829:79753): фон и маркер выбранного пункта, текст обычный */
 .master--data .master__group .master__item--selected:hover{ background: var(--c-bg-secondary); }
@@ -4018,9 +4020,6 @@ button.tpl-cat{ cursor: pointer; }
                   </div>
                   <ul class="site-tree__pages" id="regSitePages" aria-labelledby="regSiteLabel" hidden data-collapsed></ul>
                 </li>
-                <li class="master__item site-tree__site" tabindex="0" role="button" id="regMasterComp" hidden>
-                  <span class="master__name ml__caption">Оформление</span>
-                </li>
                 <li class="reg-component-pages" id="regRestaurantNav" hidden>
                   <ul class="site-tree__pages" aria-label="Настройки электронного меню">
                     <li class="master__item site-tree__page" data-reg-nav="catalog" tabindex="0" role="button"><span class="master__name">Каталог</span></li>
@@ -4181,8 +4180,8 @@ button.tpl-cat{ cursor: pointer; }
                 </article>
               </section>
               <div class="reg-nav-component">
-              <div class="reg-component-settings">
-                <div class="params comp-cat" id="regCompCatalog" data-cat-comp="restaurant" data-cat-inline></div>
+              <div class="params reg-component-settings">
+                <div class="comp-cat" id="regCompCatalog" data-cat-comp="restaurant" data-cat-inline></div>
                 <div class="comp-qr" id="regCompQr" data-qr-comp="restaurant" data-qr-inline></div>
               </div>
               <section class="params sales-settings" id="regSales" aria-labelledby="regSalesPoints">
@@ -4448,6 +4447,7 @@ button.tpl-cat{ cursor: pointer; }
                 var confirmedAction;
                 var get = function(id){ return document.getElementById(id); };
                 var ordered = function(){ return Object.keys(COMP).filter(function(id){ return connected.has(id); }); };
+                window.regPrimaryComponent = function(){ return connected.values().next().value; };
                 window.regPointsName = function(){ return active ? COMP[active].points : COMP.restaurant.points; };
 
                 function remember(){
@@ -4488,11 +4488,6 @@ button.tpl-cat{ cursor: pointer; }
                   window.dispatchEvent(new Event('catalog-price-change'));
                 };
                 function render(){
-                  var row = get('regMasterComp');
-                  var id = connected.values().next().value;
-                  row.hidden = !id;
-                  row.dataset.componentRow = id || '';
-                  row.dataset.regNav = id ? 'comp-' + id : '';
                   document.querySelectorAll('#regAddable [data-comp-add]').forEach(function(b){
                     b.hidden = connected.has(b.dataset.compAdd);
                   });
@@ -4539,7 +4534,7 @@ button.tpl-cat{ cursor: pointer; }
                   get('comp-switch').hidden = true;
                 });
                 function update(){
-                  var master = get('regMasterComp').closest('.master--data');
+                  var master = get('screen-3').querySelector('.master--data');
                   var scrollTop = master.scrollTop;
                   var selection = document.querySelector('#screen-3 .master__item--selected[data-reg-nav]')?.dataset.regNav;
                   render();
@@ -6757,7 +6752,7 @@ button.tpl-cat{ cursor: pointer; }
   var openingTypeParameters = false;
   function renderExtraComponents(){
     var site = current;
-    var list = $('#regMasterComp').parentNode;
+    var list = $('#screen-3 .site-tree--params');
     ExtraComponents.renderRows(list, site, {
       tag: 'li', rowClass: 'master__item', iconClass: 'site-tree__expander site-tree__icon',
       nameClass: 'master__name ml__caption', remove: function(id, name){
@@ -6831,9 +6826,6 @@ button.tpl-cat{ cursor: pointer; }
         name: label.textContent, usesDefaultAddress: !('addr' in edits) && !source?.addr, placeholder: source ? slug(page.name).replace(/-/g, '_') : '' };
     });
     list.replaceChildren(...entries);
-    if (selection === 'type-design'){
-      selection = $('#screen-3 [data-component-row]:not([hidden])')?.dataset.regNav;
-    }
     if (selection?.startsWith('type-page:')){
       var sourceName = selection.slice('type-page:'.length);
       var pageIndex = parameterPages.findIndex(function(page){ return page.sourceName === sourceName; });
@@ -6913,7 +6905,7 @@ button.tpl-cat{ cursor: pointer; }
     selectedProperties = parameterPages[row.dataset.pageIndex];
     var designButton = $('#screen-3 [data-site-design]');
     var addButton = $('#screen-3 .btn--news-add');
-    if (designButton) designButton.hidden = key !== 'general' && !row.dataset.componentRow && !(selectedProperties && !selectedProperties.group);
+    if (designButton) designButton.hidden = key !== 'general' && !(selectedProperties && !selectedProperties.group);
     if (addButton) {
       var addLabel = { news: 'Добавить новость', products: 'Добавить товар', 'venue-photos': 'Добавить фотографию' }[key];
       addButton.hidden = !addLabel;
@@ -6924,7 +6916,7 @@ button.tpl-cat{ cursor: pointer; }
     showPhotoGrid('#regProducts', productPhotos, key === 'products');
     showPhotoGrid('#regVenuePhotos', venuePhotos, key === 'venue-photos');
     var component = $('#regDetail .reg-nav-component');
-    var componentId = row.dataset.componentRow;
+    var componentId = key === 'general' && window.regPrimaryComponent();
     if (componentId) window.regCompShow(componentId);
     component.hidden = !componentId;
     $('#regDeliveryHours').hidden = key !== 'delivery-hours';
@@ -7000,7 +6992,7 @@ button.tpl-cat{ cursor: pointer; }
         if (selectedProperties) typeScenarioPages.set(current, selectedProperties.sourceName);
         else {
           typeScenarioPages.clear();
-          typeScenarioSection = row.dataset.componentRow ? 'type-design' : row.dataset.regNav;
+          typeScenarioSection = row.dataset.regNav;
         }
       }
     }
@@ -7660,6 +7652,10 @@ button.tpl-cat{ cursor: pointer; }
 <script src="../src/js/domain.js"></script>
 <script src="../src/js/qr.js"></script>
 <script src="../src/js/comp-catalog.js"></script>
-<script>window.dispatchEvent(new Event('catalog-price-change'));</script>
+<script>
+  var initialQr = document.querySelector('.reg-nav-component:not([hidden]) [data-qr-inline]');
+  if (initialQr) QrCode.sync(initialQr, window.regPrimaryComponent());
+  window.dispatchEvent(new Event('catalog-price-change'));
+</script>
 </body>
 </html>

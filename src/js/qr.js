@@ -40,7 +40,7 @@
   // Цвета с вложенным списком: клик по строке открывает его на месте списка цветов («Стиль» остаётся сверху), стрелка «Назад» возвращает.
   // Есть у «Акцентного» (по макету) и «Текста» (пункты «Текста» — временные); выбор цвета во вложенном списке — заглушка
   var SUBS = {
-    accent: { name: 'Акцентный', items: [['Основной', '#25505f'], ['Текст', '#ffffff'], ['Фон', '#1a1a1a']] },
+    accent: { name: 'Акцентный', items: [['Основной', 'var(--qr-accent)'], ['Текст', '#ffffff'], ['Фон', 'color-mix(in srgb, var(--qr-accent) 20%, white)']] },
     text: { name: 'Текст', items: [['Основной', '#1a1a1a'], ['Заголовки', '#1a1a1a'], ['Второстепенный', '#8991a9']] }
   };
   function color(name, hex, sub){
@@ -67,12 +67,13 @@
       (inline ? '</div><span class="qr-plate__caption"></span>' : '') + '</div>';
   }
   function options(header, t){
-    return '<div class="qr-dlg__opts">' + header +
+    var accent = t ? t.accent || 'var(--primary-color, #ff743c)' : '#25505f';
+    return '<div class="qr-dlg__opts" style="--qr-accent:' + accent + '">' + header +
       '<div class="qr-dlg__style"><button type="button" class="qr-dlg__style-name">Стиль</button>' +
         '<button type="button" class="arrow-button arrow-button--left" aria-label="Предыдущий стиль"></button>' +
         '<button type="button" class="arrow-button" aria-label="Следующий стиль"></button></div>' +
       '<div class="qr-dlg__main">' +
-        color('Акцентный', t ? t.accent || 'var(--primary-color, #ff743c)' : '#25505f', 'accent') +
+        color('Акцентный', 'var(--qr-accent)', 'accent') +
         color('Текст', '#1a1a1a', 'text') +
         '<div class="qr-dlg__group">Другие элементы</div>' +
         color('Фон страницы', t ? t.background : null, t ? false : undefined) +
@@ -118,9 +119,12 @@
      Вид — подтверждение страницы: в конструкторе .confirm (styles.css, рядом с #confirm), в реестре .dlg (registry/index.html). Esc и «ОК» закрывают */
   var lastRow = null; // строка QR, из которой открыто окно таблички: по ней кнопки окна ищут точки своего блока
   var alertEl = null;
-  function hasPoints(row){
-    var block = row && row.closest('.sales-settings, .reg-nav-component');
-    return !!(block && block.querySelector('.sales-row'));
+  function firstSalesPoint(row){
+    if (!row) return null;
+    var block = row.hasAttribute('data-qr-inline')
+      ? row.closest('#regDetail')?.querySelector('#regSales')
+      : row.closest('.sales-settings');
+    return block?.querySelector('.sales-rows .sales-row') ?? null;
   }
   function showAlert(){
     if (!alertEl){
@@ -152,8 +156,7 @@
      В карточке — основная (первая) точка продаж блока и превью таблички на всю оставшуюся высоту. «Сохранить» и «Печать» пока без действия */
   var printEl = null;
   function mainPoint(row){
-    var n = row.closest('.sales-settings, .reg-nav-component').querySelector('.sales-row .sales-row__name > span');
-    return n ? n.textContent : '';
+    return firstSalesPoint(row)?.querySelector('.sales-row__name > span')?.textContent ?? '';
   }
   // «Печать» — кнопка кита btn--outlined btn--style-primary btn--size-m. В конструкторе button.css кита подключён (там есть #confirm),
   // в реестре свой .btn — там копия кнопки .qr-print__btn из qr.css
@@ -219,10 +222,11 @@
     if (act){
       var r = act.closest('.comp-qr') || lastRow;
       var inline = r?.hasAttribute('data-qr-inline');
-      if (act.hasAttribute('data-qr-print') && (inline || hasPoints(r))){
+      var point = firstSalesPoint(r);
+      if (act.hasAttribute('data-qr-print') && (inline || point)){
         printFromInline = inline;
         showPrint(r);
-      } else if (!hasPoints(r)) showAlert();
+      } else if (!point) showAlert();
       return;
     }
     var th = e.target.closest('[data-qr-open]');
