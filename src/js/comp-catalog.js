@@ -17,14 +17,14 @@
   var prefix = 'popups:catalog-price:';
   var prices = new Map();
   function priceKey(site, id){ return prefix + JSON.stringify([site, id]); }
-  function getPrice(site, id){
+  function getPrice(site, id, fallback = TYPES[id]?.price || ''){
     var key = priceKey(site, id);
     if (prices.has(key)) return prices.get(key);
     try {
       var value = localStorage.getItem(key);
       if (value !== null) return value;
     } catch (err) {}
-    return TYPES[id]?.price || '';
+    return fallback;
   }
   function setPrice(site, id, price){
     var key = priceKey(site, id);
@@ -58,14 +58,15 @@
       group.innerHTML = '<div class="comp-cat__checks" data-cat-comp="' + id + '">' +
         order.map(function(i){
           var tg = t.toggles[i], v = view(id, i);
-          return '<label class="switch' + (tg.needs == null ? '' : ' switch--outlined') + '">' +
+          return '<label class="switch">' +
             '<input class="switch__input" type="checkbox" role="switch" data-cat-toggle="' + i + '"' +
             (v.checked ? ' checked' : '') + (v.disabled ? ' disabled' : '') + '>' +
             '<span class="switch__button"></span><span class="switch__caption">' + esc(tg.name) + '</span></label>';
         }).join('') + '</div>' +
         '<div class="comp-cat__source"><span class="icon" aria-hidden="true">&#xEB66;</span>' +
         '<span>' + (id === 'restaurant' ? 'Товары' : 'Услуги') + ' выбираются из</span>' +
-        '<button class="comp-cat__price" type="button" data-catalog-price="' + id + '" aria-haspopup="dialog" aria-controls="regSalesPicker">Каталога</button></div>';
+        '<button class="comp-cat__price" type="button" data-catalog-price="' + id + '" aria-haspopup="dialog" aria-controls="regSalesPicker">' +
+        esc(getPrice(window.regCatalogSite(), id, '') || 'Каталог') + '</button></div>';
       return;
     }
     // «Выбор товара из» — строкой свойств (.comp-props перед группой): подпись в колонке меток, прайс — в колонке значений

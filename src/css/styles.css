@@ -100,7 +100,8 @@ ul { list-style: none; margin: 0; padding: 0; }
   --lsb-page-indent: calc(var(--page-list-icon-size) + var(--page-list-icon-gap));
 }
 .lsb__list .lsb__page { height: var(--site-tree-row-height); }
-.lsb__list .lsb__page > :is(.lsb__page-name, .lsb__input) {
+.lsb__list:not(.has-groups) .lsb__page { gap: var(--offset-offset_s); }
+.lsb__list.has-groups .lsb__page > :is(.lsb__page-name, .lsb__input) {
   margin-inline-start: var(--lsb-page-indent);
 }
 

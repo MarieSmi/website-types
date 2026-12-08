@@ -34,8 +34,8 @@
 
   var dlg = null;
   function icons(){
-    return '<button type="button" class="qr-act" data-qr-bind title="Привязать к точке продаж" aria-label="Привязать к точке продаж">&#xeb59;</button>' +
-      '<button type="button" class="qr-act" data-qr-print title="Распечатать" aria-label="Распечатать">&#xe633;</button>';
+    return '<button type="button" class="btn btn--ghost btn--style-default btn--size-m btn--icon qr-action" data-qr-bind title="Привязать к точке продаж" aria-label="Привязать к точке продаж"><span class="btn__icon" aria-hidden="true">&#xe915;</span></button>' +
+      '<button type="button" class="btn btn--ghost btn--style-default btn--size-m btn--icon qr-action" data-qr-print title="Распечатать" aria-label="Распечатать"><span class="btn__icon" aria-hidden="true">&#xe633;</span></button>';
   }
   // Цвета с вложенным списком: клик по строке открывает его на месте списка цветов («Стиль» остаётся сверху), стрелка «Назад» возвращает.
   // Есть у «Акцентного» (по макету) и «Текста» (пункты «Текста» — временные); выбор цвета во вложенном списке — заглушка

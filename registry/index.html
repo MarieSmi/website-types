@@ -524,7 +524,7 @@ html, body{
   padding-right: var(--o-2xs);
 }
 
-.btn:not(:where(.btn--translucent, .btn--news-add, .personal-offers__header > .btn)){
+.btn:not(:where(.btn--translucent, .btn--news-add, .personal-offers__header > .btn, .qr-action)){
   appearance: none;
   font: inherit;
   letter-spacing: inherit;
@@ -542,7 +542,7 @@ html, body{
   width: 40px;
   background: var(--c-brand);
 }
-.btn--ghost{
+.btn--ghost:not(:where(.qr-action)){
   width: var(--h-xl);
   height: var(--h-xl);
   padding: 2px 0 0;
@@ -657,7 +657,7 @@ html, body{
 .btn--primary:hover{ filter: brightness(.97); }
 
 /* Ховер шапки — из фрейма «Шапка Ховер». */
-.btn--ghost:hover{ background: var(--c-bg-contrast-pale); }
+.btn--ghost:not(:where(.qr-action)):hover{ background: var(--c-bg-contrast-pale); }
 .btn--ghost:hover .icon{ color: var(--c-secondary-hover); }
 
 .search{
@@ -1251,7 +1251,7 @@ html, body{
 .sitehead:hover .sitehead__title{ color: var(--c-text-hover); }
 .sitehead:hover .sitehead__back{ color: var(--c-icon-primary-hover); }
 
-.btn--icon{
+.btn--icon:not(:where(.qr-action)){
   width: var(--h-l);
   height: var(--h-l);
   padding: 0;
@@ -1425,8 +1425,8 @@ html, body{
 }
 .master__name{ flex: 1 0 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #screen-3 .site-tree, .site-page-list{ --page-list-inset: var(--o-l); }
+.site-page-list > .site-tree__site{ padding-inline-start: var(--page-list-inset); }
 #screen-3 #regSiteToggle{ inset-inline-start: calc(var(--page-list-inset) + 2px); }
-.site-page-list > .site-tree__page{ padding-inline-start: var(--site-tree-label-inset); }
 
 /* Состояния пункта — фрейм «Пункты в master [09.06.26]».
    Наведение на строку: подсветка и выезжающие справа опции записи.
@@ -1977,7 +1977,7 @@ html, body{
 
 /* Точки продаж — как .rs-params .sales-settings в src/css/styles.css конструктора. */
 /* Прежний вид: шапка компонента внутри белой плашки (фон, скругление и тень — от .params), до «Страниц» — 4 */
-.params.sales-settings{ position: relative; margin-top: var(--o-s); padding: 8px 0; }
+.params.sales-settings{ position: relative; margin-top: var(--o-s); padding: var(--o-m) 0 var(--o-s); }
 .sales-settings__head{ display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 12px; height: 24px; margin-bottom: 4px; padding: 0 66px 0 12px; font-size: 14px; }
 .sales-settings__head > div{ display: flex; align-items: center; gap: 8px; font-size: var(--font-font-size-font-size_xl); font-weight: var(--font-font-weight-bold); letter-spacing: -.2256px; color: var(--components-heading-default_text-color_heading); }
 /* Название компонента — кнопка-ссылка: вид заголовка, на ховере — цвет ссылки. Клик откроет меню выбора компонента (меню — следующим шагом) */
@@ -1991,6 +1991,7 @@ html, body{
    Здесь блок — flex, поля не схлопываются, поэтому у первой подгруппы своего поля нет */
 .sales-settings__head + .sales-settings__sub{ margin-top: 0; }
 .comp-props + .sales-settings__sub{ margin-top: 16px; } /* от последнего свойства (QR-код) до «Точек продаж» — 16 */
+#regSales > .comp-props:not(:has(> :not([hidden]))) + .sales-settings__sub--points{ margin-top: 0; }
 /* иконки «Сайта» и компонента перед заголовками плашек — как в ../src/css/styles.css */
 .sales-settings__icon{ flex: none; width: 24px; height: 24px; }
 .sales-settings__head .sales-settings__icon{ margin-right: -2px; }
@@ -5631,7 +5632,7 @@ button.tpl-cat{ cursor: pointer; }
           mode = component || null;
           ALL = mode ? PRICES : POINTS;
           if (mode){
-            var price = CompCatalog.getPrice(window.regCatalogSite(), mode);
+            var price = CompCatalog.getPrice(window.regCatalogSite(), mode, '');
             selected = new Set(price ? [price] : []);
             priceExpanded = new Set(['Мили']);
           } else selected = new Set(rows.length ? rows.map(function(r){ return r.name; }) : [ROOT[0][0], ROOT[1][0]]);
@@ -6607,7 +6608,7 @@ button.tpl-cat{ cursor: pointer; }
   function catalogPriceRender(){
     if (!window.CompCatalog) return;
     var props = $('#regCompCatalog .comp-cat__price');
-    if (props) props.title = CompCatalog.getPrice(current, props.dataset.catalogPrice) || 'Выбрать прайс';
+    if (props) props.title = props.textContent = CompCatalog.getPrice(current, props.dataset.catalogPrice, '') || 'Каталог';
     var deliveryPrice = $('#regDeliverySettings [data-catalog-price="delivery"] .btn__caption');
     if (deliveryPrice) deliveryPrice.textContent = CompCatalog.getPrice(current, 'delivery') || 'Выбрать прайс';
     var catalog = $('#regSalesCatalog');
