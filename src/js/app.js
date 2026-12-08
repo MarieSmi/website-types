@@ -18,6 +18,18 @@
   let scenSyncing = false; // панель догоняет открытую страницу, сцену не трогаем
   let tplOpening = false; // открывается просмотр шаблона: смена сценария его не снимает (см. tplOpen)
   // disabled — сценарий пока не сделан
+  const siteScenarios = {
+    'type-menu': 'kolos-bakery.saby.ws',
+    'type-services': 'britva-barber.ru',
+    'type-delivery': 'mili-yar.saby.ws',
+    'type-hotels': 'sosny-glamping.ru',
+  };
+  const scenarioBySiteType = {
+    restaurant: 'type-menu',
+    services: 'type-services',
+    delivery: 'type-delivery',
+    hotel: 'type-hotels',
+  };
   const frame = DemoFrame.mount({
     stage,
     head: { title: '' }, // шапка без названия
@@ -30,7 +42,13 @@
       { group: 'Компоненты', items: [
         { id: 'catalog-add', title: 'Добавление виджета', hidden: true }, // пока скрыт
         { id: 'sites', title: 'Реестр сайтов' }, // старт; отдельный прототип во фрейме, см. regShow
-        { id: 'catalog-setup', title: 'В конструкторе' },
+        { id: 'catalog-setup', title: 'В конструкторе', hidden: true },
+      ] },
+      { group: 'Типы сайтов', items: [
+        { id: 'type-delivery', title: 'Доставка' },
+        { id: 'type-services', title: 'Услуги' },
+        { id: 'type-menu', title: 'Меню' },
+        { id: 'type-hotels', title: 'Отели' },
       ] },
     ],
     // Окна и внешние виджеты пока внизу панели
@@ -78,11 +96,24 @@
     value: { scenario: 'sites' }, // старт — «Реестр сайтов»; конструктор под ним собирается по data-scenario (catalog-setup), см. scenApply внизу
     onScale: (s) => { scale = s; },
     onChange: ({ scenario, variant }) => {
+      const sample = siteScenarios[scenario];
+      if (scenSyncing && (scenario === 'sites' || sample)) return;
+      cancelConstructorSwitch();
+      if (sample && constructorScenario && !regToCard) {
+        const request = ++constructorSwitchId;
+        $('#reg').contentWindow.postMessage({ type: 'reg:open-site', site: sample, inConstructor: true, request }, '*');
+        return;
+      }
       if (!tplOpening) tplClose(); // любой другой сценарий снимает шаблон
+      if (!scenSyncing) {
+        constructorScenario = null;
+        renderConstructorHeader();
+        closeSampleSite();
+      }
       stage.dataset.scenario = scenario;
       stage.dataset.variant = variant ?? '';
-      regShow(scenario === 'sites');
-      if (scenSyncing || scenario === 'sites') return;
+      regShow(scenario === 'sites' || !!sample, sample);
+      if (scenSyncing || scenario === 'sites' || sample) return;
       rsCloseParams();
       scenApply(scenario, variant);
     },
@@ -125,9 +156,23 @@
   let regState = null; // «Параметры сайта» конструктора при выходе на карточку (regParams): реестр показывает то же
   let regPublish = null; // «Опубликовать» в окне шаблона: { link, title, tpl, kind } — карточка нового сайта на «Параметрах»
   let tplSite = null; // адрес сайта из шаблона, открытого «Оформлением» его карточки: выход — на эту карточку
-  function regShow(on) {
+  let constructorSample = null;
+  let constructorDemo = null;
+  let constructorScenario = null;
+  let constructorSwitchId = 0;
+  let pendingSamplePreview = null;
+
+  function cancelConstructorSwitch() {
+    constructorSwitchId++;
+    pendingSamplePreview?.remove();
+    pendingSamplePreview = null;
+  }
+
+  function regShow(on, sample) {
     const reg = $('#reg');
-    const card = regToCard;
+    if (regToCard) sample = undefined;
+    const keepTab = !!sample && !reg.hidden;
+    const card = sample || regToCard;
     regToCard = false;
     const site = regPublish;
     regPublish = null;
@@ -141,29 +186,72 @@
     const site2 = typeof card === 'string' ? card : null; // карточка сайта из шаблона, иначе — «Мили»
     const params = regState;
     regState = null;
-    const openSite = (screen) => reg.contentWindow.postMessage({ type: 'reg:open-site', screen, site: site2, params }, '*');
+    const openSite = (screen) => reg.contentWindow.postMessage({ type: 'reg:open-site', screen, site: site2, params, typeScenario: !!sample, keepTab }, '*');
     if (on && !reg.src) {
       // сразу на нужном экране, без мелькания стартового; панель «Шаблоны» закрыта
-      reg.src = reg.dataset.src + (card ? '#/screen-2' : '#/screen-1');
-      if (card) reg.addEventListener('load', () => openSite('screen-2'), { once: true });
-    } else if (on && card) openSite('screen-2');
+      reg.src = reg.dataset.src + (sample ? '#/screen-3' : card ? '#/screen-2' : '#/screen-1');
+      if (card) reg.addEventListener('load', () => openSite(sample ? 'screen-3' : 'screen-2'), { once: true });
+    } else if (on && card) openSite(sample ? 'screen-3' : 'screen-2');
     // стартовый экран без панели «Шаблоны» — сообщением: у файла (file://) фрейм чужой, его location.hash отсюда не задать
     else if (on) reg.contentWindow.postMessage({ type: 'reg:home' }, '*');
     reg.hidden = !on;
   }
   // «Оформление» в карточке «Мили» внутри реестра → сценарий «В конструкторе»
   // Шаблон на панели «Шаблоны» реестра → конструктор на весь экран в просмотре шаблона (tplOpen)
+  function selectConstructorScenario(comp) {
+    constructorScenario = scenarioBySiteType[comp] ?? null;
+    selectRegistryScenario(constructorScenario);
+    siteShown = null;
+    siteShowPage(lsPage(lsActive));
+  }
+
+  function selectRegistryScenario(scenario) {
+    if (!scenario || frame.value.scenario === scenario) return;
+    scenSyncing = true;
+    frame.select(scenario);
+    scenSyncing = false;
+  }
+
   window.addEventListener('message', (e) => {
-    if (e.source !== $('#reg').contentWindow) return;
-    if (e.data?.type === 'reg:open-constructor' && e.data.site) {
+    const reg = $('#reg');
+    if (e.source !== reg.contentWindow) return;
+    if (e.data?.type === 'reg:show-home') {
+      if (!reg.hidden) selectRegistryScenario('sites');
+    } else if (e.data?.type === 'reg:show-card') {
+      if (!reg.hidden) selectRegistryScenario(scenarioBySiteType[e.data.comp] ?? 'sites');
+    } else if (e.data?.type === 'reg:open-constructor' && e.data.sample) {
+      const data = e.data;
+      if (data.request != null && data.request !== constructorSwitchId) return;
+      if (data.request == null || !data.demo) {
+        openSampleSite(data);
+        selectConstructorScenario(data.comp);
+        return;
+      }
+      const preview = document.createElement('iframe');
+      preview.className = 'sample-site-content';
+      preview.title = data.title;
+      preview.style.visibility = 'hidden';
+      preview.addEventListener('load', () => {
+        if (pendingSamplePreview !== preview || data.request !== constructorSwitchId) return;
+        pendingSamplePreview = null;
+        openSampleSite(data, preview);
+        selectConstructorScenario(data.comp);
+      }, { once: true });
+      preview.src = 'registry/index.html?site-preview=' + encodeURIComponent(data.site);
+      pendingSamplePreview = preview;
+      siteContent.append(preview);
+    } else if (e.data?.type === 'reg:open-constructor' && e.data.site) {
       // сайт, опубликованный из шаблона: шаблон в работе («Использовать» уже нажато), точки — как при публикации
       tplOpen(e.data.tpl, e.data.title, e.data.kind);
       stage.classList.remove('is-tpl-view');
       tplSite = e.data.site;
       restoreComponents(e.data.components);
+      selectConstructorScenario(e.data.comp);
     } else if (e.data?.type === 'reg:open-constructor') {
+      if (e.data.request != null && e.data.request !== constructorSwitchId) return;
       frame.select('catalog-setup');
       restoreComponents(e.data.components);
+      selectConstructorScenario(e.data.comp);
     }
     else if (e.data?.type === 'reg:open-template') tplOpen(e.data.tpl, e.data.name, e.data.kind);
   });
@@ -176,11 +264,12 @@
     if (stage.classList.contains('is-tpl') && !tplSite) {
       if (save && !stage.classList.contains('is-tpl-view')) { tplToRegistry(false); return; }
     } else {
-      regToCard = tplSite || true;
+      regToCard = constructorSample || tplSite || true;
       if (save) regState = regParams(false);
     }
+    const scenario = Object.keys(siteScenarios).find((key) => siteScenarios[key] === constructorSample);
     tplSite = null;
-    frame.select('sites');
+    frame.select(scenario || 'sites');
   });
   /* «Параметры сайта» конструктора для карточки в реестре: домен (не подключён — сайт не опубликован), точки продаж
      с прайсами и страницы каталога и товара. publish — «Опубликовать»: домен подключается */
@@ -193,7 +282,7 @@
     const pages = {};
     for (const kind of Object.keys(pagePicks)) pages[kind] = lsPage(pagePicks[kind])?.name ?? null;
     // список страниц — набор и порядок как в левой панели: свои страницы сайта, потом группы компонентов
-    const list = lsOrdered().map((p) => ({ id: p.id, name: p.name, group: lsGroupOf(p) ?? null, addr: p.addr, access: p.access, noindex: p.noindex, mode: p.mode, seo: p.seo, seoDescription: p.seoDescription }));
+    const list = lsOrdered().map((p) => ({ id: p.id, name: p.name, group: lsGroupOf(p) ?? null, off: p.off, addr: p.addr, access: p.access, noindex: p.noindex, mode: p.mode, seo: p.seo, seoDescription: p.seoDescription }));
     const components = Object.keys(COMP).filter((id) => compOn.has(id)).map((id) => ({
       id,
       points: exportPoints(id),
@@ -424,7 +513,7 @@
   // point — одна точка (для подсказок). Список точек в демо общий
   const COMP = {
     restaurant: { name: 'Электронное меню', desc: 'Меню и карточки блюд на сайте, цены и наличие из точек продаж', pages: ['Карточка блюда'], widget: 'Меню ресторана', widgetPage: 'Карточка блюда', widgetHome: 'Меню', points: 'Точки продаж', point: 'точку продаж' },
-    delivery: { name: 'Доставка', desc: 'Корзина, оформление и оплата заказа с доставкой, история заказов покупателя', pages: ['Каталог', 'Корзина', 'Заказы', 'Карточка заказа'], widgets: { 'Каталог': 'Каталог товаров', 'Корзина': 'Корзина', 'Заказы': 'История заказов', 'Карточка заказа': 'Карточка заказа' }, catalog: 'Каталог', product: 'Карточка заказа', points: 'Точки продаж', point: 'точку продаж' },
+    delivery: { name: 'Доставка', desc: 'Корзина, оформление и оплата заказа с доставкой, история заказов покупателя', pages: ['Каталог', 'Заказы', 'Карточка товара'], widgets: { 'Каталог': 'Каталог товаров', 'Заказы': 'История заказов' }, widgetPage: 'Карточка товара', catalog: 'Каталог', product: 'Карточка товара', points: 'Точки продаж', point: 'точку продаж' },
     services: { name: 'Услуги', desc: 'Каталог услуг и онлайн-запись к специалисту на свободное время', pages: ['Каталог услуг', 'Карточка услуги', 'Специалисты', 'Карточка специалиста', 'Выбор времени записи'], widgets: { 'Каталог услуг': 'Каталог услуг', 'Карточка услуги': 'Карточка услуги', 'Специалисты': 'Мастера', 'Карточка специалиста': 'Карточка специалиста', 'Выбор времени записи': 'Выбор специалиста и времени' }, catalog: 'Каталог услуг', product: 'Карточка услуги', points: 'Филиалы', point: 'филиал' },
     hotel: { name: 'Отель', desc: 'Номера и цены, бронирование на даты с оплатой онлайн', pages: ['Номера', 'Карточка номера'], widgets: { 'Номера': 'Каталог номеров', 'Карточка номера': 'Сведения о номере' }, catalog: 'Номера', product: 'Карточка номера', points: 'Объекты размещения', point: 'объект размещения' },
   };
@@ -1262,7 +1351,7 @@
       salesRender();
     });
   }
-  function restoreComponents(settings) {
+  function restoreComponents(settings, addPages = true) {
     if (!settings) { salesRender(); return; }
     const ids = new Set(settings.map(({ id }) => id));
     for (const id of compOn) {
@@ -1273,8 +1362,12 @@
     }
     for (const { id, points, pages } of settings) {
       if (!compOn.has(id)) {
-        compConnect(id);
-        compAddWidgetHome(id);
+        if (addPages) {
+          compConnect(id);
+          compAddWidgetHome(id);
+        } else {
+          compOn.add(id);
+        }
       }
       if (points) {
         setSalesFor(id, points.flatMap(({ name, price }) => {
@@ -1367,7 +1460,70 @@
   function siteClearSelection() {
     for (const widget of [siteCatalog, siteFloat, siteLinkWidget, siteProduct, siteSection, siteLink, siteBlankSection, siteExt, siteExtWidget]) widget.classList.remove('is-active');
   }
+  function renderConstructorHeader() {
+    let header = $('#constructorSiteHeader');
+    if (!constructorScenario) {
+      header?.remove();
+      if (siteContent.dataset.siteNavigation) {
+        const originalNav = $('.site-footer__nav', $('#siteFooter').content);
+        for (const nav of siteContent.querySelectorAll('.site-footer__nav')) {
+          nav.replaceChildren(...originalNav.cloneNode(true).children);
+        }
+      }
+      delete siteContent.dataset.siteNavigation;
+      return;
+    }
+    if (!header) {
+      header = $('.site-header', siteContent).cloneNode(true);
+      header.id = 'constructorSiteHeader';
+      siteContent.prepend(header);
+    }
+    siteContent.dataset.siteNavigation = 'on';
+    const logo = $('.site-logo', header);
+    logo.hidden = !!constructorDemo;
+    header.dataset.sampleBrand = constructorDemo?.logo ?? '';
+    $('.site-phone', header).hidden = !!constructorDemo;
+    const nav = $('.site-header__center', header);
+    nav.setAttribute('role', 'navigation');
+    nav.setAttribute('aria-label', 'Страницы сайта');
+    const pages = lsOrdered().filter((page) => !page.product && !page.name.startsWith('Карточка '));
+    const delivery = constructorScenario === 'type-delivery';
+    const headerPages = delivery
+      ? ['Каталог', 'О нас', 'Профиль', 'Филиалы', 'Акции'].map((name) => pages.find((page) => page.name === name)).filter(Boolean)
+      : pages;
+    for (const footerNav of siteContent.querySelectorAll('.site-footer__nav')) {
+      footerNav.replaceChildren(...headerPages.map((page) => {
+        const label = el('span', 'site-menu');
+        label.textContent = page.name;
+        return label;
+      }));
+    }
+    nav.replaceChildren(...headerPages.map((page) => {
+      const current = page.id === lsActive;
+      const link = el('button', 'btn btn--ghost btn--style-secondary btn--size-s site-menu');
+      link.type = 'button';
+      link.textContent = page.name;
+      link.disabled = !!page.off;
+      if (current) link.setAttribute('aria-current', 'page');
+      link.addEventListener('click', () => {
+        lsSelect(page.id);
+        $('[aria-current="page"]', nav)?.focus({ preventScroll: true });
+      });
+      return link;
+    }));
+  }
+
   function siteShowPage(page) {
+    renderConstructorHeader();
+    const sampleFrame = $('#sampleSiteContent');
+    const showSample = !!sampleFrame && !!constructorSample && (page.home || page.about) && page.mode === 'page';
+    if (sampleFrame) {
+      sampleFrame.hidden = !showSample;
+      if (showSample) {
+        const src = 'registry/index.html?site-preview=' + encodeURIComponent(constructorSample) + (page.about ? '&page=about' : '');
+        if (sampleFrame.getAttribute('src') !== src) sampleFrame.src = src;
+      }
+    }
     const isBoth = page.mode === 'both';
     const view = page.view ?? 'page';
     const shown = `${page.id}:${page.mode}:${isBoth ? view : ''}`;
@@ -1375,11 +1531,17 @@
     siteShown = shown;
     const isWindow = page.mode === 'window' || (isBoth && view === 'window');
     const isBlank = page.blank || isWindow;
+    const banner = $('.site-banner', siteContent);
+    const catalogBanner = constructorScenario === 'type-delivery' && page.name === 'Каталог' && !isWindow;
+    const bannerBody = catalogBanner && isBlank ? siteBlank : siteMain;
+    if (banner.parentElement !== bannerBody) {
+      bannerBody.querySelector('.site-header').after(banner);
+    }
     siteView.hidden = !isBoth;
     for (const seg of siteView.children) seg.classList.toggle('is-on', seg.dataset.view === view);
-    siteMain.hidden = isBlank;
+    siteMain.hidden = isBlank || showSample;
     // Главная — баннер и «О нас», на «Меню» — только секция с каталогом. В сценариях компонентов каталог стоит на главной между ними
-    siteMain.classList.toggle('is-home', !!page.home);
+    siteMain.classList.toggle('is-home', !!page.home || catalogBanner);
     siteMain.classList.toggle('is-about', !!page.about); // «О нас»: свой контент (.site-story), без каталога
     tplNavSync(page);
     if (catalogHome) siteCatalogShow(catalogAdded);
@@ -1561,13 +1723,48 @@
         '<span class="pgw-btn">Записаться</span>' +
       '</div>',
   };
+  function sampleWidget(widget) {
+    if (!constructorDemo) return;
+    const d = constructorDemo;
+    const assets = 'assets/img/';
+    if (widget === 'Профиль покупателя') {
+      return '<div class="pgw-profile"><div class="pgw-person"><span class="pgw-avatar">АС</span>' +
+        '<div class="pgw-person__name">Анна Смирнова</div></div><div class="pgw-row"><b>' + d.title + '</b></div></div>';
+    }
+    if (d.comp === 'services' && (widget === 'Мастера' || widget === 'Выбор специалиста и времени')) {
+      return '<div class="pgw-card">' + d.items.map(([name, time]) =>
+        '<div class="pgw-row"><b>' + name + '</b><span>' + time + '</span></div>').join('') + '</div>';
+    }
+    if (d.comp === 'services' && widget === 'Карточка услуги') {
+      return '<div class="pgw-card"><div class="pgw-h">' + d.hero + '</div><div>' + d.label + '</div></div>';
+    }
+    if (d.comp === 'hotel' && (widget === 'Сведения о номере' || widget === 'Бронирования')) {
+      const [name, price, photo, availability] = d.items[0];
+      return '<div class="pgw-detail"><img class="pgw-detail__img" src="' + assets + photo + '" alt="">' +
+        '<div class="pgw-card"><div class="pgw-person__name">' + name + '</div><div>' + price + '</div>' +
+        (widget === 'Бронирования' ? d.fields.map(([label, value]) =>
+          '<div class="pgw-row"><b>' + label + '</b><span>' + value + '</span></div>').join('') : '<div>' + availability + '</div>') +
+        '</div></div>';
+    }
+    if (d.comp === 'restaurant' && (widget === 'История заказов' || widget === 'Карточка товара')) {
+      const [name, description, price, photo] = d.items[0];
+      if (widget === 'История заказов') {
+        return '<div class="pgw-orders"><div class="pgw-order"><div><b>' + name +
+          '</b><span class="pgw-muted">Самовывоз</span></div><div class="pgw-price">' + price + ' ₽</div></div></div>';
+      }
+      return '<div class="pgw-detail"><img class="pgw-detail__img" src="' + assets + photo + '" alt="">' +
+        '<div class="pgw-card"><div class="pgw-person__name">' + name + '</div><div>' + description +
+        '</div><div class="pgw-price">' + price + ' ₽</div></div></div>';
+    }
+  }
+
   function siteProductRender(on) {
     siteProduct.hidden = !on;
     siteProduct.classList.toggle('site-product--feedback', !!wsPage.feedback);
     siteProduct.classList.toggle('site-product--comp', !!wsPage.compWidget); // виджет страницы компонента (вход, профиль, заказы)
     if (wsPage.compWidget) {
       $('.site-compw__name', siteProduct).textContent = wsPage.compWidget;
-      $('.site-compw__body', siteProduct).innerHTML = COMP_DEMO[wsPage.compWidget] ?? '';
+      $('.site-compw__body', siteProduct).innerHTML = sampleWidget(wsPage.compWidget) ?? COMP_DEMO[wsPage.compWidget] ?? '';
     }
     $('.tb', siteProduct).setAttribute('aria-label', wsPage.compWidget || (wsPage.feedback ? 'Обратная связь' : 'Карточка товара'));
     siteBlankBody.classList.toggle('has-feedback', !!wsPage.feedback); // у формы свой крестик, крестик окна не нужен
@@ -2805,7 +3002,7 @@
   function lsGroups() {
     return [lsPages.filter((p) => !lsGroupOf(p)), ...Object.keys(COMP).map((id) => lsPages.filter((p) => lsGroupOf(p) === id))];
   }
-  const lsOrdered = () => lsGroups().flat();
+  const lsOrdered = () => constructorSample ? lsPages : lsGroups().flat();
   function lsRenderLines() {
     lsLines.replaceChildren(...lsOrdered().map((p) => el('span', 'lsb__line' + (p.id === lsActive ? ' is-active' : ''))));
   }
@@ -3267,6 +3464,13 @@
           catalogAdded = false;
           siteCatalogShow(false);
           compConnect('delivery');
+          const [catalog, orders, product] = lsPages.filter((p) => p.comp === 'delivery');
+          const [, about, profile] = lsPages;
+          // В шаблоне «Доставка» страницы показаны плоским списком.
+          for (const deliveryPage of [catalog, orders, product]) deliveryPage.group = '';
+          catalog.home = true;
+          lsPages = [catalog, orders, about, profile, page('Филиалы', { blank: true }), product, page('Акции', { blank: true })];
+          lsActive = catalog.id;
           pagePickDefaults('delivery');
         }
       } else if (isComp) {
@@ -3323,6 +3527,10 @@
 
   // Панель показывает состояние открытой страницы, как бы та ни открылась: из списка, после сохранения или удаления.
   function scenSync() {
+    if (constructorScenario) {
+      selectRegistryScenario(constructorScenario);
+      return;
+    }
     const page = lsPage(lsActive);
     const keepScenario = ['sites', 'catalog-add', 'catalog-setup', 'window-link', 'ext-add', 'ext-added', 'ext-page', 'ext-link'].includes(stage.dataset.scenario);
     // страницы сценария с готовой карточкой (fixed) — не новые
@@ -3392,6 +3600,54 @@
     siteShown = null;
     lsRender();
     siteContent.scrollTop = 0;
+  }
+  function openSampleSite({ site, title, pages, components, demo }, readyPreview) {
+    frame.select('catalog-setup');
+    constructorSample = site;
+    constructorDemo = demo;
+    if (demo) siteContent.dataset.sampleType = demo.comp;
+    chTitleText = chTitle.textContent;
+    chTitle.textContent = title;
+    if (pages.length) {
+      const pageWidgets = {
+        'Заказы': COMP.delivery.widgets['Заказы'],
+        'Профиль': 'Профиль покупателя',
+        'Записи': COMP.services.widgets['Выбор времени записи'],
+      };
+      lsPages = pages.map(({ name, group, off }, i) => {
+        const about = name === 'О нас';
+        const product = name === 'Карточка товара' && group !== 'services' && demo?.comp !== 'restaurant';
+        const compWidget = COMP[group]?.widgets?.[name] ?? (
+          name === 'Карточка товара' && group === 'services' ? COMP.services.widgets['Карточка услуги'] :
+          name === 'Заказы' && demo?.comp === 'hotel' ? 'Бронирования' :
+          name === 'Карточка товара' && demo?.comp === 'restaurant' ? 'Карточка товара' : pageWidgets[name]
+        );
+        return {
+          id: lsNextId++, name, comp: group, compWidget, about, product,
+          off: !!off, home: i === 0, blank: !about && (i !== 0 || !demo), fixed: true, mode: 'page',
+        };
+      });
+      lsActive = lsPages[0].id;
+    }
+    if (demo) {
+      const preview = readyPreview ?? document.createElement('iframe');
+      preview.id = 'sampleSiteContent';
+      preview.className = 'sample-site-content';
+      preview.title = title;
+      preview.style.removeProperty('visibility');
+      if (!readyPreview) siteContent.append(preview);
+    }
+    restoreComponents(components, false);
+    siteShown = null;
+    lsRender();
+  }
+  function closeSampleSite() {
+    if (!constructorSample) return;
+    constructorSample = null;
+    constructorDemo = null;
+    delete siteContent.dataset.sampleType;
+    chTitle.textContent = chTitleText;
+    $('#sampleSiteContent')?.remove();
   }
   function tplClose() {
     if (!stage.classList.contains('is-tpl')) return;

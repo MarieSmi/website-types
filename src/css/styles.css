@@ -108,6 +108,38 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* ---------- Контент ---------- */
 /* между сайдбарами: слева колонка 366 или линии 52, справа панель с тулбаром 412 или только тулбар 54 */
 .content { position: absolute; left: 366px; right: 412px; top: 44px; bottom: 0; overflow: hidden auto; scrollbar-width: none; background: var(--content-bg); border-radius: 8px 8px 0 0; }
+.sample-site-content { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+[data-site-navigation] .sample-site-content { top: 68px; height: calc(100% - 68px); }
+[data-site-navigation] .site-header:not(#constructorSiteHeader) { display: none; }
+#constructorSiteHeader { position: sticky; top: 0; z-index: 4; background: var(--sample-paper, #fff); display: flex; }
+#constructorSiteHeader [hidden] { display: none; }
+#constructorSiteHeader .site-header__center { flex-wrap: wrap; align-content: center; }
+#constructorSiteHeader .site-menu { flex: none; height: 28px; padding: 0 8px; font-family: inherit; color: inherit; }
+#constructorSiteHeader .site-menu[aria-current="page"] { color: var(--sample-accent, #8b5a24); font-weight: 700; }
+#constructorSiteHeader .site-menu:disabled { opacity: .5; }
+#constructorSiteHeader .site-phone { flex: none; }
+.sample-site-content[hidden] { display: none; }
+[data-sample-type="restaurant"] { --sample-paper: #fbf6ef; --sample-ink: #512e1a; --sample-accent: #94501f; --sample-font: Georgia, serif; }
+[data-sample-type="services"] { --sample-paper: #202124; --sample-ink: #f5f0e5; --sample-accent: #e0b96f; --sample-font: Consolas, monospace; }
+[data-sample-type="hotel"] { --sample-paper: #f1f5ed; --sample-ink: #233f2a; --sample-accent: #2f6b3f; --sample-font: Verdana, sans-serif; }
+[data-sample-type] :is(.site-header, .site-blank__body, .site-footer) { background: var(--sample-paper); }
+[data-sample-type] :is(.site-header, .site-footer, .site-compw, .site-compw__name, .pgw-muted) {
+  font-family: var(--sample-font);
+  color: var(--sample-ink);
+}
+[data-sample-type] :is(.site-footer__logo, .site-footer__nav, .site-footer__info) { display: none; }
+[data-sample-type] #constructorSiteHeader::before {
+  content: attr(data-sample-brand);
+  color: var(--sample-accent);
+  margin-right: 16px;
+  font-size: 24px;
+  font-weight: 700;
+}
+[data-sample-type] .pgw-price { color: var(--sample-accent); }
+[data-sample-type] .pgw-avatar { background: var(--sample-accent); color: var(--sample-paper); }
+[data-sample-type] .pgw-row { border-color: color-mix(in srgb, var(--sample-ink) 24%, transparent); }
+[data-sample-type="restaurant"] .pgw-order { grid-template-columns: minmax(0, 1fr) auto; }
+
 .stage.is-ls-collapsed .content { left: 52px; }
 .stage.is-rs-closed .content { right: 54px; }
 .content .wg__toolbar { position: fixed; left: var(--widget-toolbar-left); top: var(--widget-toolbar-top); bottom: auto; z-index: 12; }
