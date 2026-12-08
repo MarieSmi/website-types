@@ -1,0 +1,7 @@
+version = 1
+name = "Типы сайтов"
+
+[[actions]]
+name = "Запустить демо"
+icon = "run"
+command = "node scripts/serve.js 5180"

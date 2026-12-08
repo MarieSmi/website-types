@@ -22,7 +22,7 @@
   }
 
   if (window === host) {
-    const assetRoot = new URL('assets/img/', document.currentScript.src);
+    const assetRoot = new URL('../../assets/img/', document.currentScript.src);
     const values = new Map();
     const groups = [
       ['Клиентам', [
