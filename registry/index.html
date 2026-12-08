@@ -6053,9 +6053,7 @@ button.tpl-cat{ cursor: pointer; }
   Array.prototype.forEach.call(delivery.querySelectorAll('[aria-controls], [aria-labelledby], [data-menu]'), function(n){
     ['aria-controls', 'aria-labelledby', 'data-menu'].forEach(function(a){ if (n.hasAttribute(a)) n.setAttribute(a, n.getAttribute(a) + '--delivery'); });
   });
-  Array.prototype.forEach.call(delivery.querySelectorAll('.tile'), function(t){
-    if (t.dataset.comp !== 'restaurant') t.remove();
-  });
+  delivery.querySelector('.registry').replaceChildren();
   var all = document.querySelectorAll('.screen');
   var last = all[all.length - 1];
   last.parentNode.insertBefore(delivery, last.nextSibling); // в конце: ← → по экранам сайта не задевает
@@ -6629,15 +6627,21 @@ button.tpl-cat{ cursor: pointer; }
     apply(true, false, selection);
   });
 
-  /* все плитки обоих реестров открывают карточку; доля на плитке — отклики к визитам */
-  $$('.tile').forEach(tileInit);
-  // На стартовом экране по одному демосайту каждого типа.
+  var siteRegistry = $('#screen-1 .registry');
+  var menuRegistry = $('#screen-delivery .registry');
   var registrySites = new Set([
     'mili-yar.saby.ws', 'britva-barber.ru', 'sosny-glamping.ru', 'kolos-bakery.saby.ws'
   ]);
-  $$('#screen-1 .tile').forEach(function(tile){
-    tile.hidden = !registrySites.has(tile.dataset.site);
+  $$('.tile', siteRegistry).forEach(function(tile){
+    tile.hidden = !registrySites.has($('.tile__link', tile).textContent.trim());
   });
+  function syncMenuRegistry(){
+    var menuTiles = $$('.tile[data-comp="restaurant"]:not([hidden])', siteRegistry);
+    menuRegistry.replaceChildren(...menuTiles.map(function(tile){ return tile.cloneNode(true); }));
+  }
+  $$('.tile', siteRegistry).forEach(tileInit);
+  syncMenuRegistry();
+  new MutationObserver(syncMenuRegistry).observe(siteRegistry, { childList: true });
   function tileInit(tile){
     var link = $('.tile__link', tile).textContent.trim();
     var title = $('.tile__title', tile).textContent.trim();
@@ -7298,16 +7302,11 @@ button.tpl-cat{ cursor: pointer; }
     delete window.REG_PAGES[link];
     var html = window.REG_TILE({ comp: comp, title: d.title, link: link, share: '', num: '0', visits: '0',
       shot: window.REG_TPL_MINI ? window.REG_TPL_MINI(d.tpl, d.kind) : '' });
-    $$('.tile[data-site="' + link + '"]').forEach(function(t){ t.remove(); }); // повторная публикация с тем же адресом
-    ['screen-1', 'screen-delivery'].forEach(function(id){
-      if (id === 'screen-delivery' && comp !== 'restaurant') return;
-      var reg = $('#' + id + ' .registry');
-      if (!reg) return;
-      reg.insertAdjacentHTML('afterbegin', html);
-      var tile = reg.firstElementChild;
-      if (id === 'screen-1') MODELS[link] = build(tile, Object.keys(MODELS).length);
-      tileInit(tile);
-    });
+    $$('.tile[data-site="' + link + '"]', siteRegistry).forEach(function(t){ t.remove(); }); // повторная публикация с тем же адресом
+    siteRegistry.insertAdjacentHTML('afterbegin', html);
+    var tile = siteRegistry.firstElementChild;
+    MODELS[link] = build(tile, Object.keys(MODELS).length);
+    tileInit(tile);
     current = link;
     // «Параметры сайта» конструктора: домен (галочка без подключения — сайт не опубликован), страницы каталога и товара
     var p = d.params;
@@ -7646,7 +7645,7 @@ button.tpl-cat{ cursor: pointer; }
     if (!b) return;
     dlg.hidden = true;
     if (b.dataset.tileDelete === 'yes' && target)
-      document.querySelectorAll('.tile[data-site="' + target.dataset.site + '"]').forEach(function(x){ x.remove(); });
+      document.querySelectorAll('#screen-1 .tile[data-site="' + target.dataset.site + '"]').forEach(function(x){ x.remove(); });
     target = null;
   });
   document.addEventListener('keydown', function(e){
