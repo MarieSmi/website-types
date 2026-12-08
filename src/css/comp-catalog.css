@@ -2,6 +2,10 @@
    Общие для «Параметров сайта» конструктора и «Данных» реестра. Чекбокс — checkbox из ui-kit (components/checkbox/checkbox.css подключает страница).
    Сама группа .comp-cat — скрытый маркер: от свойств до «Точек продаж» — 16 */
 .comp-cat, .comp-cat[hidden] { display: none; }
+.comp-cat[data-cat-inline]:not([hidden]) { display: block; }
+.comp-cat[data-cat-inline] .comp-cat__checks { flex-direction: column; gap: 12px; }
+.comp-cat__source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+.comp-cat__source > .icon { color: var(--icon-label_icon-color); font-size: 20px; }
 .comp-cat + .sales-settings__sub { margin-top: 16px; }
 /* «Доступно клиенту» — метка в колонке меток; группа чекбоксов ui-kit (outlined) в колонке значений в одну строку через 12, не влезли — переносятся, между рядами 8 */
 .comp-props:has(.comp-cat__checks) { grid-auto-rows: minmax(24px, auto); } /* строка свойств — 24, группа чекбоксов — выше */

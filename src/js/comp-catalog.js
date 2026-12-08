@@ -50,6 +50,24 @@
     if (!group) return;
     if (id) group.dataset.catComp = id; else id = group.dataset.catComp;
     var t = TYPES[id];
+    if (group.hasAttribute('data-cat-inline')){
+      group.hidden = !t;
+      if (!t) return;
+      if (!state[id]) state[id] = t.toggles.map(function(){ return false; });
+      var order = id === 'restaurant' ? [0, 2, 1] : [0, 1];
+      group.innerHTML = '<div class="comp-cat__checks" data-cat-comp="' + id + '">' +
+        order.map(function(i){
+          var tg = t.toggles[i], v = view(id, i);
+          return '<label class="switch' + (tg.needs == null ? '' : ' switch--outlined') + '">' +
+            '<input class="switch__input" type="checkbox" role="switch" data-cat-toggle="' + i + '"' +
+            (v.checked ? ' checked' : '') + (v.disabled ? ' disabled' : '') + '>' +
+            '<span class="switch__button"></span><span class="switch__caption">' + esc(tg.name) + '</span></label>';
+        }).join('') + '</div>' +
+        '<div class="comp-cat__source"><span class="icon" aria-hidden="true">&#xEB66;</span>' +
+        '<span>' + (id === 'restaurant' ? 'Товары' : 'Услуги') + ' выбираются из</span>' +
+        '<button class="comp-cat__price" type="button" data-catalog-price="' + id + '" aria-haspopup="dialog" aria-controls="regSalesPicker">Каталога</button></div>';
+      return;
+    }
     // «Выбор товара из» — строкой свойств (.comp-props перед группой): подпись в колонке меток, прайс — в колонке значений
     var props = group.previousElementSibling;
     if (props && props.classList.contains('comp-props')){
@@ -92,7 +110,7 @@
       var v = view(id, +el.dataset.catToggle);
       el.checked = v.checked;
       el.disabled = v.disabled;
-      el.closest('.checkbox').classList.toggle('is-readonly', v.disabled);
+      el.closest('.checkbox')?.classList.toggle('is-readonly', v.disabled);
     });
   });
 

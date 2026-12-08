@@ -65,6 +65,7 @@
     ],
     links: [
       { title: 'Сайты - Васильева Елена', href: 'https://axure.tensor.ru/sabycrm-inter/%D1%81%D0%B0%D0%B9%D1%82%D1%8B.html' },
+      { title: 'Демо Popups', href: 'https://irinakratyuk.github.io/popups/' },
     ],
     team: [
       { label: 'Design', name: 'Смирнова Мария', links: [
@@ -2820,8 +2821,7 @@
     return row;
   }
   function lsRender() {
-    PageGroups.render(lsList, lsOrdered().map((page) => ({ row: lsRow(page), group: lsGroupOf(page) })),
-      Object.fromEntries(Object.entries(COMP).map(([id, component]) => [id, component.name])));
+    lsList.replaceChildren(...lsOrdered().map(lsRow));
     lsRenderLines();
     siteShowPage(lsPage(lsActive));
     siteProductSyncShop();

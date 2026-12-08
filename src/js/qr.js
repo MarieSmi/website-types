@@ -8,10 +8,10 @@
   'use strict';
   // Текст таблички и куда привязывать — по типу сайта (компоненту)
   var TYPES = {
-    restaurant: { title: 'Меню', to: 'точке продаж' },
-    delivery: { title: 'Меню', to: 'точке продаж' },
-    services: { title: 'Каталог', to: 'филиалу' },
-    hotel: { title: 'Бронь', to: 'объекту размещения' }
+    restaurant: { title: 'Меню', to: 'точке продаж', caption: 'Отсканируйте код', accent: '#5c452e', background: '#d3bda7' },
+    delivery: { title: 'Меню', to: 'точке продаж', caption: 'Отсканируйте код и сделайте заказ', background: '#f1f1f1' },
+    services: { title: 'Каталог', to: 'филиалу', caption: 'Отсканируйте код и запишитесь', background: '#ececec' },
+    hotel: { title: 'Бронь', to: 'объекту размещения', caption: 'Отсканируйте код и оформите бронь', background: '#f1f1f1' }
   };
   var type = function(id){ return TYPES[id] || TYPES.restaurant; };
   // путь к картинкам: страница реестра лежит в registry/
@@ -20,6 +20,14 @@
   function sync(row, id){
     if (!row) return;
     row.dataset.qrComp = id;
+    if (row.hasAttribute('data-qr-inline')){
+      var t = type(id);
+      row.innerHTML = plate(true) + options('<header class="qr-inline__head"><strong>Табличка с QR-кодом</strong>' + icons() + '</header>', t);
+      row.querySelector('.qr-plate__title').textContent = t.title;
+      row.querySelector('.qr-plate').style.setProperty('--qr-bg', t.background);
+      row.querySelector('.qr-plate__caption').textContent = t.caption;
+      row.querySelector('.qr-plate__number').hidden = id !== 'restaurant';
+    }
     var bind = row.querySelector('[data-qr-bind]');
     if (bind){ bind.title = 'Привязать к ' + type(id).to; bind.setAttribute('aria-label', bind.title); }
   }
@@ -40,18 +48,35 @@
       '<span>' + name + '</span>' + (sub === false ? '' : '<span class="arrow-button arrow-button--link arrow-button--size-s" aria-hidden="true"></span>') + '</button>';
   }
   // вложенный список: «Назад» кита (стрелка в круге) с названием цвета, под ним — строки без шеврона
-  function showSub(key){
-    var d = SUBS[key], box = dlg.querySelector('.qr-dlg__sub');
+  function showSub(editor, key){
+    var d = SUBS[key], box = editor.querySelector('.qr-dlg__sub');
     box.innerHTML = '<button type="button" class="back back--size-xl back--color-default back--icon-primary back--functional-button back--style-default qr-dlg__back" data-qr-back>' +
         '<span class="back__icon" aria-hidden="true"></span><span class="back__caption">' + d.name + '</span></button>' +
       d.items.map(function(it){ return color(it[0], it[1], false); }).join('');
-    dlg.querySelector('.qr-dlg__main').hidden = true;
+    editor.querySelector('.qr-dlg__main').hidden = true;
     box.hidden = false;
   }
-  function showMain(){
-    if (!dlg) return;
-    dlg.querySelector('.qr-dlg__sub').hidden = true;
-    dlg.querySelector('.qr-dlg__main').hidden = false;
+  function showMain(editor){
+    editor.querySelector('.qr-dlg__sub').hidden = true;
+    editor.querySelector('.qr-dlg__main').hidden = false;
+  }
+  function plate(inline){
+    return '<div class="qr-plate"><button type="button" class="qr-plate__edit" aria-label="Изменить">&#xe660;</button>' +
+      (inline ? '<span class="qr-plate__number">14</span><div class="qr-plate__face">' : '') +
+      '<span class="qr-plate__title"></span><img class="qr-plate__code" src="' + base + 'assets/img/qr.svg" alt="QR-код сайта">' +
+      (inline ? '</div><span class="qr-plate__caption"></span>' : '') + '</div>';
+  }
+  function options(header, t){
+    return '<div class="qr-dlg__opts">' + header +
+      '<div class="qr-dlg__style"><button type="button" class="qr-dlg__style-name">Стиль</button>' +
+        '<button type="button" class="arrow-button arrow-button--left" aria-label="Предыдущий стиль"></button>' +
+        '<button type="button" class="arrow-button" aria-label="Следующий стиль"></button></div>' +
+      '<div class="qr-dlg__main">' +
+        color('Акцентный', t ? t.accent || 'var(--primary-color, #ff743c)' : '#25505f', 'accent') +
+        color('Текст', '#1a1a1a', 'text') +
+        '<div class="qr-dlg__group">Другие элементы</div>' +
+        color('Фон страницы', t ? t.background : null, t ? false : undefined) +
+      '</div><div class="qr-dlg__sub" hidden></div></div>';
   }
   function build(){
     dlg = document.createElement('section');
@@ -70,16 +95,7 @@
         '</div>' +
       '</header>' +
       '<div class="pe__body"><div class="pe__card qr-dlg__card">' +
-        '<div class="qr-plate"><button type="button" class="qr-plate__edit" aria-label="Изменить">&#xe660;</button><span class="qr-plate__title"></span><img class="qr-plate__code" src="' + base + 'assets/img/qr.svg" alt="QR-код сайта"></div>' +
-        '<div class="qr-dlg__opts">' +
-          '<div class="qr-dlg__style"><button type="button" class="qr-dlg__style-name">Стиль</button>' +
-            '<button type="button" class="arrow-button arrow-button--left" aria-label="Предыдущий стиль"></button>' +
-            '<button type="button" class="arrow-button" aria-label="Следующий стиль"></button></div>' +
-          '<div class="qr-dlg__main">' +
-          color('Акцентный', '#25505f', 'accent') + color('Текст', '#1a1a1a', 'text') +
-          '<div class="qr-dlg__group">Другие элементы</div>' +
-          color('Фон страницы', null) +
-        '</div><div class="qr-dlg__sub" hidden></div></div>' +
+        plate(false) + options('') +
       '</div></div>';
     // в конструкторе — рядом с окном «Опубликовать» (в той же рамке демо), в реестре — в body
     var pub = document.getElementById('pub');
@@ -92,7 +108,7 @@
     var bind = dlg.querySelector('[data-qr-bind]');
     bind.title = 'Привязать к ' + t.to;
     bind.setAttribute('aria-label', bind.title);
-    showMain();
+    showMain(dlg);
     closePrint(); // и наоборот: окно печати уступает место окну таблички
     dlg.hidden = false;
   }
@@ -103,7 +119,7 @@
   var lastRow = null; // строка QR, из которой открыто окно таблички: по ней кнопки окна ищут точки своего блока
   var alertEl = null;
   function hasPoints(row){
-    var block = row && row.closest('.sales-settings');
+    var block = row && row.closest('.sales-settings, .reg-nav-component');
     return !!(block && block.querySelector('.sales-row'));
   }
   function showAlert(){
@@ -136,7 +152,7 @@
      В карточке — основная (первая) точка продаж блока и превью таблички на всю оставшуюся высоту. «Сохранить» и «Печать» пока без действия */
   var printEl = null;
   function mainPoint(row){
-    var n = row.closest('.sales-settings').querySelector('.sales-row .sales-row__name > span');
+    var n = row.closest('.sales-settings, .reg-nav-component').querySelector('.sales-row .sales-row__name > span');
     return n ? n.textContent : '';
   }
   // «Печать» — кнопка кита btn--outlined btn--style-primary btn--size-m. В конструкторе button.css кита подключён (там есть #confirm),
@@ -163,18 +179,38 @@
       var pub = document.getElementById('pub');
       (pub ? pub.parentNode : document.body).appendChild(printEl);
     }
-    var point = mainPoint(row);
-    printEl.querySelector('.qr-print__point').textContent = point;
-    printEl.querySelector('.qr-print__point').title = point;
-    printEl.querySelector('.qr-plate__title').textContent = type(row.dataset.qrComp).title;
+    var point = printFromInline ? '' : mainPoint(row);
+    var pointLabel = printEl.querySelector('.qr-print__point');
+    pointLabel.hidden = !point;
+    pointLabel.textContent = point;
+    pointLabel.title = point;
+    var preview = printEl.querySelector('.qr-print__preview');
+    if (printFromInline){
+      var copy = row.cloneNode(false);
+      copy.removeAttribute('id');
+      var previewPlate = row.querySelector('.qr-plate').cloneNode(true);
+      previewPlate.querySelector('.qr-plate__edit').remove();
+      copy.append(previewPlate);
+      preview.replaceChildren(copy);
+    } else {
+      preview.innerHTML = '<div class="qr-plate qr-plate--mini"><span class="qr-plate__title"></span><img class="qr-plate__code" src="' + base + 'assets/img/qr.svg" alt="QR-код сайта"></div>';
+      preview.querySelector('.qr-plate__title').textContent = type(row.dataset.qrComp).title;
+    }
     // окно таблички уступает место окну печати того же размера (offset* — без масштаба рамки демо)
-    if (dlg && !dlg.hidden){ printEl.style.width = dlg.offsetWidth + 'px'; printEl.style.height = dlg.offsetHeight + 'px'; }
+    if (printFromInline){
+      printEl.style.width = '320px';
+      printEl.style.height = '340px';
+    } else if (dlg && !dlg.hidden){
+      printEl.style.width = dlg.offsetWidth + 'px';
+      printEl.style.height = dlg.offsetHeight + 'px';
+    }
     close();
     printEl.hidden = false;
   }
   function closePrint(){ if (printEl) printEl.hidden = true; }
   // крестик и Esc окна печати возвращают окно таблички в том же виде, в каком его оставили
-  function backToTable(){ closePrint(); if (dlg) dlg.hidden = false; }
+  var printFromInline = false;
+  function backToTable(){ closePrint(); if (dlg && !printFromInline) dlg.hidden = false; }
 
   document.addEventListener('click', function(e){
     if (e.target.closest('[data-qr-alert-ok]')) { closeAlert(); return; }
@@ -182,16 +218,21 @@
     var act = e.target.closest('[data-qr-bind], [data-qr-print]');
     if (act){
       var r = act.closest('.comp-qr') || lastRow;
-      if (!hasPoints(r)) showAlert();
-      else if (act.hasAttribute('data-qr-print')) showPrint(r); // «Привязать» с точками — пока без действия
+      var inline = r?.hasAttribute('data-qr-inline');
+      if (act.hasAttribute('data-qr-print') && (inline || hasPoints(r))){
+        printFromInline = inline;
+        showPrint(r);
+      } else if (!hasPoints(r)) showAlert();
       return;
     }
     var th = e.target.closest('[data-qr-open]');
     if (th){ var row = th.closest('.comp-qr'); lastRow = row; open(row && row.dataset.qrComp); return; }
     if (e.target.closest('[data-qr-done], [data-qr-close]')) { close(); return; }
+    var editor = e.target.closest('[data-qr-inline], #qrDlg');
+    if (!editor) return;
     var sub = e.target.closest('[data-qr-sub]');
-    if (sub && dlg && dlg.contains(sub)) { showSub(sub.dataset.qrSub); return; }
-    if (e.target.closest('[data-qr-back]')) showMain();
+    if (sub) { showSub(editor, sub.dataset.qrSub); return; }
+    if (e.target.closest('[data-qr-back]')) showMain(editor);
   });
   // Esc закрывает только окно QR: «Параметры» под ним остаются открыты
   window.addEventListener('keydown', function(e){

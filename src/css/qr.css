@@ -81,3 +81,15 @@
 .qr-color > span:nth-child(2) { flex: 1 1 0; min-width: 0; }
 .qr-color .pe__swatch { width: 32px; height: 32px; border-radius: 50%; }
 .qr-color .pe__swatch--empty { background: linear-gradient(135deg, transparent 47%, var(--border-unaccented_border-color, #e0e0e0) 47% 53%, transparent 53%); } /* «нет цвета» диагональю */
+
+[data-qr-inline] { flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+[data-qr-inline] .qr-plate { justify-content: flex-start; gap: 4px; padding: 10px 0; overflow: hidden; }
+.qr-inline__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 18px; }
+.qr-inline__head strong { margin-right: 4px; font-size: 15px; }
+.qr-inline__head .qr-act { color: var(--icon-icon-color, #333); }
+.qr-plate__face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 202px; height: 202px; flex: none; border-radius: 50%; background: var(--background-background-color, #fff); }
+.qr-plate__caption { max-width: 120px; color: white; text-align: center; font-size: 12px; line-height: 14px; }
+.qr-plate__number { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #5c452e; color: #1a1a1a; font-size: 26px; font-weight: 700; }
+.qr-plate__number[hidden] { display: none; }
+[data-qr-comp="hotel"] .qr-plate__title { text-transform: none; }
+[data-qr-inline] .qr-plate__edit { z-index: 1; }
