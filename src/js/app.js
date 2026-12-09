@@ -20,9 +20,9 @@
   // disabled — сценарий пока не сделан
   const siteScenarios = {
     'type-menu': 'kolos-bakery.saby.ws',
-    'type-services': 'britva-barber.ru',
+    'type-services': 'britva-barber.saby.ws',
     'type-delivery': 'mili-yar.saby.ws',
-    'type-hotels': 'sosny-glamping.ru',
+    'type-hotels': 'sosny-glamping.saby.ws',
   };
   const scenarioBySiteType = {
     restaurant: 'type-menu',
@@ -242,10 +242,9 @@
       siteContent.append(preview);
     } else if (e.data?.type === 'reg:open-constructor' && e.data.site) {
       // сайт, опубликованный из шаблона: шаблон в работе («Использовать» уже нажато), точки — как при публикации
-      tplOpen(e.data.tpl, e.data.title, e.data.kind);
+      tplOpen(e.data.tpl, e.data.title, e.data.kind, e.data.comp, e.data.pages, e.data.components);
       stage.classList.remove('is-tpl-view');
       tplSite = e.data.site;
-      restoreComponents(e.data.components);
       selectConstructorScenario(e.data.comp);
     } else if (e.data?.type === 'reg:open-constructor') {
       if (e.data.request != null && e.data.request !== constructorSwitchId) return;
@@ -253,7 +252,9 @@
       restoreComponents(e.data.components);
       selectConstructorScenario(e.data.comp);
     }
-    else if (e.data?.type === 'reg:open-template') tplOpen(e.data.tpl, e.data.name, e.data.kind);
+    else if (e.data?.type === 'reg:open-blank') {
+      openSampleSite({ site: 'draft:blank', title: 'Новый сайт', pages: [{ name: 'Главная' }], components: [] });
+    } else if (e.data?.type === 'reg:open-template') tplOpen(e.data.tpl, e.data.name, e.data.kind, e.data.comp, e.data.pages);
   });
   // Галочка и крестик в шапке конструктора — обратно в «Реестр сайтов».
   // Зашли из шаблона (просмотр или взят в работу, сайта ещё нет): крестик — в реестр (стартовый экран, панель «Шаблоны»
@@ -261,7 +262,9 @@
   // параметры сайта переносит только галочка, крестик выходит без сохранения
   for (const btn of document.querySelectorAll('.ch-save > .btn:not(.ch-use):not(.ch-publish)')) btn.addEventListener('click', () => {
     const save = btn.classList.contains('ch-done');
-    if (stage.classList.contains('is-tpl') && !tplSite) {
+    if (constructorSample === 'draft:blank') {
+      if (save) { tplToRegistry(false); return; }
+    } else if (stage.classList.contains('is-tpl') && !tplSite) {
       if (save && !stage.classList.contains('is-tpl-view')) { tplToRegistry(false); return; }
     } else {
       regToCard = constructorSample || tplSite || true;
@@ -282,7 +285,7 @@
     const pages = {};
     for (const kind of Object.keys(pagePicks)) pages[kind] = lsPage(pagePicks[kind])?.name ?? null;
     // список страниц — набор и порядок как в левой панели: свои страницы сайта, потом группы компонентов
-    const list = lsOrdered().map((p) => ({ id: p.id, name: p.name, group: lsGroupOf(p) ?? null, off: p.off, addr: p.addr, access: p.access, noindex: p.noindex, mode: p.mode, seo: p.seo, seoDescription: p.seoDescription }));
+    const list = lsOrdered().map((p) => ({ id: p.id, name: p.name, group: lsGroupOf(p) ?? null, comp: p.comp, home: p.home, off: p.off, addr: p.addr, access: p.access, noindex: p.noindex, mode: p.mode, seo: p.seo, seoDescription: p.seoDescription }));
     const components = Object.keys(COMP).filter((id) => compOn.has(id)).map((id) => ({
       id,
       points: exportPoints(id),
@@ -545,7 +548,7 @@
     $('#compChips').replaceChildren(...chips);
     renderExtraComponentChips();
   }
-  const extraComponentSite = () => tplSite || (stage.classList.contains('is-tpl') ? 'draft:' + stage.dataset.tpl : 'mili-yar.saby.ws');
+  const extraComponentSite = () => (!constructorDemo && constructorSample) || tplSite || (stage.classList.contains('is-tpl') ? 'draft:' + stage.dataset.tpl : 'mili-yar.saby.ws');
   function removeExtraComponent(id, name) {
     const site = extraComponentSite();
     confirmAsk({ message: `Отключить компонент «${name}»?`, answers: [['yes', 'Да', true], ['cancel', 'Отмена']] },
@@ -1462,6 +1465,10 @@
   }
   function renderConstructorHeader() {
     let header = $('#constructorSiteHeader');
+    if (stage.classList.contains('is-tpl')) {
+      header?.remove();
+      return;
+    }
     if (!constructorScenario) {
       header?.remove();
       if (siteContent.dataset.siteNavigation) {
@@ -3452,14 +3459,7 @@
         const page = (name, extra) => ({ id: lsNextId++, name, off: false, mode: 'page', fixed: true, ...extra });
         lsPages.push(page('О нас', { about: true }), page('Профиль', { blank: true, compWidget: 'Профиль покупателя' }));
         salesSaved = [];
-        if (tplOpening) {
-          const menu = page('Меню', { menu: true, group: 'restaurant' });
-          const product = page('Карточка товара', { blank: true, product: true, key: true, group: 'restaurant' });
-          lsPages.push(menu, product);
-          compOn.add('restaurant');
-          pagePicks.catalog = menu.id;
-          pagePicks.product = product.id;
-        } else {
+        if (!tplOpening) {
           catalogHomeSet(true);
           catalogAdded = false;
           siteCatalogShow(false);
@@ -3544,17 +3544,15 @@
   }
 
   // ---------- Просмотр шаблона сайта ----------
-  // Шаблон «Электронного меню» с панели «Шаблоны» реестра открывается на весь экран: шапка, панель страниц и сайт.
-  // Сайт — «Мили» из сценария «В конструкторе», каталог у всех шаблонов один; разные только шапка сайта и баннер
-  // (.stage[data-tpl] в styles.css). Просмотр — тот же конструктор без правки: правой панели, команд правки и ховера виджетов нет.
+  // Шаблон открывается на весь экран со страницами сайта-образца своего типа.
+  // Просмотр использует конструктор без команд редактирования.
   // «Использовать» снимает только просмотр: шаблон остаётся, экран становится обычным конструктором.
   const chTitle = $('.ch-title');
   let chTitleText = ''; // название сайта в шапке до просмотра: крестик его возвращает
-  const TPL_NAV = ['Главная', 'О нас', 'Профиль', 'Меню']; // страницы сайта, как в конструкторе; «Карточка товара» в меню не выводится
   const TPL_TG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 4.3 2.9 11.4c-1.1.4-1.1 1.6 0 1.9l4.6 1.5 1.8 5.5c.2.7 1.1.9 1.6.4l2.6-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6l3.1-14.8c.2-1-.7-1.7-1.4-1.4Zm-11.8 10 8.7-6.6-7 7.7-.3 3.1-1.4-4.2Z"/></svg>';
   for (const header of document.querySelectorAll('.site-header')) {
     header.append(
-      el('nav', 'tpl-nav', TPL_NAV.map((name) => `<span>${name}</span>`).join('')),
+      el('nav', 'tpl-nav'),
       el('div', 'tpl-head',
         '<span class="tpl-head__phone"><span class="tpl-head__ico" aria-hidden="true">&#xe636;</span>+7 (4852) 11-22-33</span>' +
         '<span class="tpl-head__soc tpl-head__soc--vk" aria-label="ВКонтакте">VK</span>' +
@@ -3584,27 +3582,62 @@
     TPL_CATALOG.map(([name, groups]) => `<div class="tpl-catalog__h">${name}</div>` +
       groups.map(([sub, items]) => `<div class="tpl-catalog__sub">${sub}</div><div class="tpl-catalog__cards">${items.map(tplCard).join('')}</div>`).join('')).join('')));
 
-  function tplOpen(n, name, kind) {
+  function tplOpen(n, name, kind, component, pages, settings) {
+    if (!pages?.length || !COMP[component]) return;
     tplOpening = true;
     frame.select('catalog-setup'); // сайт собран, как «В конструкторе»; реестр прячется
     tplOpening = false;
     stage.classList.add('is-tpl', 'is-tpl-view');
+    window.domainSetZone($('.rs-site [data-domain]'), '.saby.ws');
     stage.dataset.tpl = n;
     stage.dataset.tplKind = kind || 'menu'; // набор шаблонов: у отеля свои баннеры (styles.css)
     chTitleText = chTitle.textContent;
     chTitle.textContent = name || 'Шаблон';
+    const catalogIndex = pages.findIndex((p) => (p.comp || p.group) === component && !p.name.startsWith('Карточка '));
+    lsPages = pages.map((p, index) => {
+      const comp = p.comp || p.group;
+      const home = p.home ?? index === 0;
+      const about = p.name === 'О нас';
+      const menu = index === catalogIndex;
+      const product = p.name.startsWith('Карточка ');
+      const compWidget = COMP[comp]?.widgets?.[p.name] ?? {
+        'Профиль': 'Профиль покупателя',
+        'Заказы': component === 'hotel' ? 'Бронирования' : COMP.delivery.widgets['Заказы'],
+        'Записи': COMP.services.widgets['Выбор времени записи'],
+      }[p.name];
+      return { ...p, id: lsNextId++, comp, group: p.id ? p.group ?? '' : '', home, about, menu,
+        product, compWidget: menu ? undefined : compWidget, blank: !home && !about && !menu,
+        fixed: true, mode: p.mode || 'page' };
+    });
     const home = lsPages.find((p) => p.home);
-    // В шаблоне каталог использует демоданные, как в превью.
-    salesRender();
-    lsActive = home.id;
+    const catalog = lsPages[catalogIndex];
+    const product = lsPages.find((p) => p.product && p.comp === component);
+    catalogHomeSet(!!catalog?.home);
+    catalogAdded = !!catalog;
+    siteCatalogShow(catalogAdded);
+    const navigationPages = lsPages.filter((p) => !p.product && !p.off);
+    for (const nav of document.querySelectorAll('.tpl-nav, .site-footer__nav')) {
+      nav.replaceChildren(...navigationPages.map((p) => {
+        const label = el('span', nav.classList.contains('site-footer__nav') ? 'site-menu' : '');
+        label.textContent = p.name;
+        return label;
+      }));
+    }
+    siteContent.dataset.siteNavigation = 'on';
+    lsActive = (home ?? lsPages[0]).id;
     siteShown = null;
-    lsRender();
+    restoreComponents(settings ?? [{ id: component, pages: { catalog: catalog?.name, product: product?.name } }], false);
     siteContent.scrollTop = 0;
   }
-  function openSampleSite({ site, title, pages, components, demo }, readyPreview) {
+  function openSampleSite({ site, title, pages, components, demo, domain }, readyPreview) {
     frame.select('catalog-setup');
     constructorSample = site;
     constructorDemo = demo;
+    siteContent.classList.toggle('is-blank-site', !demo);
+    if (!demo) {
+      const address = $('.rs-site [data-domain]');
+      window.domainSetState(address, domain || { type: 'saby', zone: '.saby.ru', value: site === 'draft:blank' ? pubRand() : site.replace(/\.saby\.ru$/, ''), state: site === 'draft:blank' ? 'Default' : 'Connected' });
+    }
     if (demo) siteContent.dataset.sampleType = demo.comp;
     chTitleText = chTitle.textContent;
     chTitle.textContent = title;
@@ -3645,6 +3678,7 @@
     if (!constructorSample) return;
     constructorSample = null;
     constructorDemo = null;
+    siteContent.classList.remove('is-blank-site');
     delete siteContent.dataset.sampleType;
     chTitle.textContent = chTitleText;
     $('#sampleSiteContent')?.remove();
@@ -3653,6 +3687,7 @@
     if (!stage.classList.contains('is-tpl')) return;
     tplSite = null;
     stage.classList.remove('is-tpl', 'is-tpl-view');
+    window.domainSetZone($('.rs-site [data-domain]'), '.saby.ru');
     delete stage.dataset.tpl;
     delete stage.dataset.tplKind;
     chTitle.textContent = chTitleText;
@@ -3694,7 +3729,7 @@
   $('.pub__publish', pub).addEventListener('click', () => {
     // «Мили» уже в реестре: публикуются правки — назад на её карточку, как по галочке
     // домен на карточке — из окна, сайт опубликован
-    if (!stage.classList.contains('is-tpl')) {
+    if (!stage.classList.contains('is-tpl') && constructorSample !== 'draft:blank') {
       pubClose();
       regToCard = true;
       regState = regParams(true);
@@ -3718,7 +3753,7 @@
     const params = regParams(publish);
     if (params.domain) params.domain.value = name;
     // точки продаж — те, что настроены в «Параметрах сайта» конструктора (в шаблоне их нет)
-    regPublish = { link, title: chTitle.textContent, tpl: Number(stage.dataset.tpl) || 1, kind: stage.dataset.tplKind || 'menu',
+    regPublish = { link, title: chTitle.textContent, tpl: Number(stage.dataset.tpl) || 1, kind: constructorSample === 'draft:blank' ? null : stage.dataset.tplKind || 'menu',
       points: params.points, params, save: !publish };
     tplSite = null;
     frame.select('sites');

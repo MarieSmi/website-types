@@ -288,6 +288,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .site-feedback .site-feedback__title { flex: 0 1 300px; --in-h: 33px; font-size: 20px; font-weight: 600; }
 .site-feedback__close { --btn-is: 24px; --btn-if: "cbuc-icons24"; flex: none; }
 .site-blank:not(.is-window) .site-feedback__close, .site-ext .site-feedback__close { display: none; }
+.is-blank-site :is(.site-header, .site-footer) { display: none; }
 .site-feedback__actions { display: flex; align-items: center; justify-content: space-between; margin: 30px 0 14px; padding-left: 8px; }
 .site-feedback__attach { --btn-is: 24px; --btn-if: "cbuc-icons24"; --s-icon: var(--text-unaccented_text-color); }
 .site-feedback__send { --btn-h: 28px; --btn-is: 16px; --btn-if: "cbuc-icons24"; flex: none; border-radius: 50%; }

@@ -15,7 +15,7 @@
 
   function st(el){
     var s = states.get(el);
-    if (!s){ s = { type: 'saby', state: 'Default', value: '', timer: 0 }; states.set(el, s); }
+    if (!s){ s = { type: 'saby', state: 'Default', value: '', zone: '.saby.ru', timer: 0 }; states.set(el, s); }
     return s;
   }
   var link = '<span class="dom__link">инструкции</span>';
@@ -34,14 +34,14 @@
     var other = s.type === 'saby' ? 'Свой домен' : 'Домен от Saby';
     var name = s.value;
     if (s.type === 'saby') switch (s.state){
-      case 'NotFilled':   return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Введите домен — адрес примет вид домен.saby.ru', c: 'danger' };
+      case 'NotFilled':   return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Введите домен — адрес примет вид домен' + s.zone, c: 'danger' };
       case 'FormatError': return { b: btn('off', 'Подключить') + btn('pale', other, 'type'), t: 'Используйте латинские буквы, цифры, дефис и подчёркивание', c: 'danger' };
       case 'Pending':     return { b: spin() + btn('off', other), t: 'Проверка домена…' };
       case 'NotFree':     return { b: btn('off', 'Подключить') + btn('pale', other, 'type'), t: 'Этот домен уже занят', c: 'danger' };
-      case 'Filled':      return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Домен ' + name + '.saby.ru доступен', c: 'success' };
+      case 'Filled':      return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Домен ' + name + s.zone + ' доступен', c: 'success' };
       case 'Connecting':  return { b: spin() + btn('ghost', other), t: 'Подключение домена…' };
       case 'Connected':   return { b: btn('pale', 'Изменить', 'edit') + btn('label', other, 'type'), t: 'Домен подключён' };
-      default:            return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Подключите домен на saby.ru или настройте свой по ' + link };
+      default:            return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Подключите домен на ' + s.zone.slice(1) + ' или настройте свой по ' + link };
     }
     switch (s.state){
       case 'NotFilled':   return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Введите домен — например, tensor.ru', c: 'danger' };
@@ -64,8 +64,9 @@
     el.classList.toggle('dom--warning', !saby && (s.state === 'Connecting' || s.state === 'WaitingDNS'));
     input.placeholder = saby ? 'mycompany' : 'mydomain.ru';
     input.readOnly = locked;
-    var shown = saby && s.state === 'Connected' ? s.value + '.saby.ru' : s.value;
+    var shown = saby && s.state === 'Connected' ? s.value + s.zone : s.value;
     if (input.value !== shown) input.value = shown;
+    zone.textContent = s.zone;
     zone.hidden = !saby || s.state === 'Connected';
     el.querySelector('.dom__btns').innerHTML = v.b;
     var status = el.querySelector('.dom__status');
@@ -119,6 +120,7 @@
   function connected(el){
     var addr = el.dataset.siteAddress, s = st(el);
     var saby = /\.saby\.ru$/i.test(addr);
+    s.zone = /\.ws$/i.test(addr) ? '.saby.ws' : '.saby.ru';
     s.type = saby ? 'saby' : 'custom';
     s.value = saby ? addr.replace(/\.saby\.ru$/i, '') : addr;
     s.state = 'siteOff' in el.dataset ? 'Default' : 'Connected';
@@ -127,6 +129,7 @@
        карточка реестра после выхода из конструктора показывает то же. Незавершённые проверки — назад в Filled */
     if (el.dataset.siteState) try {
       var d = JSON.parse(el.dataset.siteState);
+      if (d.zone === '.saby.ws' || d.zone === '.saby.ru') s.zone = d.zone;
       s.type = d.type === 'custom' ? 'custom' : 'saby';
       s.value = d.value || '';
       s.state = ['Pending', 'Connecting'].indexOf(d.state) > -1 ? (s.value ? 'Filled' : 'Default') : d.state || 'Default';
@@ -134,7 +137,11 @@
     render(el);
   }
   // состояние редактора для передачи в реестр (../app.js: выход из конструктора на карточку сайта)
-  window.domainState = function(el){ var s = st(el); return { type: s.type, value: s.value, state: s.state }; };
+  window.domainState = function(el){ var s = st(el); return { type: s.type, value: s.value, state: s.state, zone: s.zone }; };
+  window.domainSetZone = function(el, zone){
+    st(el).zone = zone;
+    render(el);
+  };
   window.domainSetState = function(el, value){
     Object.assign(st(el), value, { auto: false });
     render(el);

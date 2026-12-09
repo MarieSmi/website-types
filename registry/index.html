@@ -1016,6 +1016,11 @@ html, body{
    собирается из демо-данных SITES в скрипте. У каждого сайта свой шаблон
    (.mk--menu, --dark, --overlay, --clinic, --booking, --catalog). */
 .tile__shot--mock{ overflow: hidden; background: #fff; }
+.mk--city-guide{ display: grid; grid-template-columns: 1fr 44%; background: #f0eee3; color: #233d33; }
+.mk-city-guide__copy{ align-self: center; padding: 14px; }
+.mk-city-guide__title{ display: block; font: bold 22px/1.05 Georgia, serif; }
+.mk-city-guide__copy p{ margin: 8px 0 0; font-size: 10px; }
+.mk-city-guide__photo{ width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .mk{ position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; font-size: 8px; line-height: 1.25; color: #222; }
 .constructor-site-preview { position: fixed; inset: 0; z-index: 1000; overflow: auto; background: #fff; }
 .constructor-site-preview > .mk { min-height: 100%; height: auto; zoom: 2; }
@@ -3642,7 +3647,7 @@ button.tpl-cat{ cursor: pointer; }
       <span class="master__name">Сайт</span><span class="master__count">1 667 626</span>
     </li>
     <li class="master__item">
-      <span class="master__name">Главная s-billing.saby.ws</span><span class="master__count">851 546</span>
+      <span class="master__name">Главная s-billing.saby.ru</span><span class="master__count">851 546</span>
     </li>
     <li class="master__item">
       <span class="master__name">Цена</span><span class="master__count">601 245</span>
@@ -3749,14 +3754,14 @@ button.tpl-cat{ cursor: pointer; }
                   </div>
                 </div>
                 <div class="tile__row">
-                  <span class="tile__link">s-billing.saby.ws</span>
+                  <span class="tile__link">s-billing.saby.ru</span>
                   <div class="tile__visits">
                     <span class="tile__num">0</span>
                     <i class="icon icon--label" aria-hidden="true">&#xEB6B;</i>
                   </div>
                 </div>
               </div>
-              <div class="tile__shot" style="background-image:var(--shot-billing)" role="img" aria-label="Превью сайта s-billing.saby.ws"></div>
+              <div class="tile__shot" style="background-image:var(--shot-billing)" role="img" aria-label="Превью сайта s-billing.saby.ru"></div>
               <div class="tile__options">
                 <button class="tile__opt" type="button" aria-label="Открыть сайт"><i class="icon" aria-hidden="true">&#xE9BC;</i></button>
                 <button class="tile__opt" type="button" aria-label="Ещё"><i class="icon" aria-hidden="true">&#xE9D9;</i></button>
@@ -3799,14 +3804,14 @@ button.tpl-cat{ cursor: pointer; }
                   </div>
                 </div>
                 <div class="tile__row">
-                  <a class="tile__link" href="#/screen-1">mili-rest.ru</a>
+                  <a class="tile__link" href="#/screen-1">mili-rest.saby.ws</a>
                   <div class="tile__visits">
                     <span class="tile__num">344 521</span>
                     <i class="icon icon--label" aria-hidden="true">&#xEB6B;</i>
                   </div>
                 </div>
               </div>
-              <div class="tile__shot" style="background-image:var(--shot-mili)" role="img" aria-label="Превью сайта mili-rest.ru"></div>
+              <div class="tile__shot" style="background-image:var(--shot-mili)" role="img" aria-label="Превью сайта mili-rest.saby.ws"></div>
               <div class="tile__options">
                 <button class="tile__opt" type="button" aria-label="Открыть сайт"><i class="icon" aria-hidden="true">&#xE9BC;</i></button>
                 <button class="tile__opt" type="button" aria-label="Ещё"><i class="icon" aria-hidden="true">&#xE9D9;</i></button>
@@ -3849,14 +3854,14 @@ button.tpl-cat{ cursor: pointer; }
                   </div>
                 </div>
                 <div class="tile__row">
-                  <a class="tile__link" href="#/screen-1">parkotelmsk.ru</a>
+                  <a class="tile__link" href="#/screen-1">parkotelmsk.saby.ws</a>
                   <div class="tile__visits">
                     <span class="tile__num">115 234</span>
                     <i class="icon icon--label" aria-hidden="true">&#xEB6B;</i>
                   </div>
                 </div>
               </div>
-              <div class="tile__shot" style="background-image:var(--shot-park)" role="img" aria-label="Превью сайта parkotelmsk.ru"></div>
+              <div class="tile__shot" style="background-image:var(--shot-park)" role="img" aria-label="Превью сайта parkotelmsk.saby.ws"></div>
               <div class="tile__options">
                 <button class="tile__opt" type="button" aria-label="Открыть сайт"><i class="icon" aria-hidden="true">&#xE9BC;</i></button>
                 <button class="tile__opt" type="button" aria-label="Ещё"><i class="icon" aria-hidden="true">&#xE9D9;</i></button>
@@ -3939,7 +3944,7 @@ button.tpl-cat{ cursor: pointer; }
 
                 <article class="card pagecard">
                   <div class="pagecard__row">
-                    <h3 class="pagecard__title">Главная <span>s-billing.saby.ws</span></h3>
+                    <h3 class="pagecard__title">Главная <span>s-billing.saby.ru</span></h3>
                     <span class="pagecard__stats">
                       <span class="pagecard__share" title="Отношение количества визитов к количеству откликов">1,4%</span>
                       <span class="pagecard__num" title="Отклики">2 035</span>
@@ -3947,7 +3952,7 @@ button.tpl-cat{ cursor: pointer; }
                     </span>
                   </div>
                   <div class="pagecard__row">
-                    <a class="pagecard__link" href="#/screen-2">s-billing.saby.ws</a>
+                    <a class="pagecard__link" href="#/screen-2">s-billing.saby.ru</a>
                     <span class="pagecard__stats">
                       <span class="pagecard__online" title="Сейчас на сайте">42</span>
                       <span class="pagecard__num" title="Визиты">7 546</span>
@@ -3967,7 +3972,7 @@ button.tpl-cat{ cursor: pointer; }
                     </span>
                   </div>
                   <div class="pagecard__row">
-                    <a class="pagecard__link" href="#/screen-2">s-billing.saby.ws/price</a>
+                    <a class="pagecard__link" href="#/screen-2">s-billing.saby.ru/price</a>
                     <span class="pagecard__stats">
                       <span class="pagecard__online" title="Сейчас на сайте">89</span>
                       <span class="pagecard__num" title="Визиты">4 245</span>
@@ -3983,7 +3988,7 @@ button.tpl-cat{ cursor: pointer; }
                     <h3 class="pagecard__title">Контакты</h3>
                   </div>
                   <div class="pagecard__row">
-                    <a class="pagecard__link" href="#/screen-2">s-billing.saby.ws/contacts</a>
+                    <a class="pagecard__link" href="#/screen-2">s-billing.saby.ru/contacts</a>
                     <span class="pagecard__stats">
                       <span class="pagecard__online" title="Сейчас на сайте">12</span>
                       <span class="pagecard__num" title="Визиты">3 835</span>
@@ -5498,7 +5503,7 @@ button.tpl-cat{ cursor: pointer; }
             <div class="tpl__title" data-tpl-title></div>
             <div class="tpl__right">
               <div class="search search--tpl">Найти</div>
-              <button class="btn btn--outlined" type="button">С чистого листа</button>
+              <button class="btn btn--outlined" type="button" data-tpl-blank>С чистого листа</button>
             </div>
           </header>
           <div class="tpl__list" data-tpl-list></div>
@@ -5793,7 +5798,7 @@ button.tpl-cat{ cursor: pointer; }
       items: [['Капкейк с клубникой', 'Сливочный крем и свежая клубника', '190', 'site/demo/dish-6.jpg'],
               ['Панна-котта', 'Ванильные сливки и ягодный соус', '240', 'site/demo/dish-4.jpg'],
               ['Эспрессо', 'Двойная порция, арабика', '120', 'site/demo/dish-3.jpg']] },
-    { comp: 'restaurant', title: 'Суши Тайм', link: 'sushitime.ru', share: '12%', num: '447', visits: '203 118', layout: 'dark',
+    { comp: 'restaurant', title: 'Суши Тайм', link: 'sushitime.saby.ws', share: '12%', num: '447', visits: '203 118', layout: 'dark',
       accent: '#e23744', logo: 'SUSHI TIME', menu: ['Роллы', 'Сеты', 'Горячее', 'Акции'], phone: '8 800 555-24-24', cta: 'Корзина',
       hero: 'Роллы и сеты за 45 минут', sub: 'Свежая рыба, доставка бесплатно от 1 500 ₽', btn: 'Заказать', btn2: 'Акции', img: ['site/catalog/tuna.png'],
       items: [['Тартар из тунца', '590 ₽', 'site/catalog/tuna.png'], ['Севиче из лангустинов', '540 ₽', ['site/catalog/langoustine.png', 'top']],
@@ -5805,7 +5810,7 @@ button.tpl-cat{ cursor: pointer; }
       items: [['Матча-латте', 'На овсяном молоке', '280', 'site/demo/dish-1.jpg'],
               ['Эспрессо', 'Зёрна свежей обжарки', '150', 'site/demo/dish-3.jpg'],
               ['Лимонад', 'Цитрус и мята', '200', 'site/demo/dish-5.jpg']] },
-    { comp: 'services', title: 'Барбершоп «Бритва»', link: 'britva-barber.ru', share: '6%', num: '188', visits: '40 905', layout: 'overlay',
+    { comp: 'services', title: 'Барбершоп «Бритва»', link: 'britva-barber.saby.ws', share: '6%', num: '188', visits: '40 905', layout: 'overlay',
       accent: '#c9a45c', logo: 'БРИТВА', menu: ['Услуги', 'Мастера', 'Цены', 'Контакты'], cta: 'Записаться',
       label: 'Барбершоп · с 2016 года', hero: 'Стрижка и бритьё у своего мастера', btn: 'Выбрать время', img: 'bg/04.jpg',
       items: [['Артём', 'сегодня 14:00'], ['Илья', 'сегодня 16:30'], ['Денис', 'завтра 10:15'], ['Марк', 'завтра 12:00']] },
@@ -5814,7 +5819,7 @@ button.tpl-cat{ cursor: pointer; }
       label: '−10% на первый приём', hero: 'Лечение без боли и очередей', sub: 'Профгигиена за 1 час — 3 500 ₽', btn: 'Записаться к врачу', btn2: 'Цены',
       badges: ['Без боли', 'Гарантия 3 года', 'Рассрочка'], img: 'bg/06.jpg',
       items: [['Ольга Ким', 'Терапевт', '09:00'], ['Сергей Лаптев', 'Хирург', '10:40'], ['Анна Белова', 'Ортодонт', '11:30'], ['Павел Орлов', 'Гигиенист', '12:00']] },
-    { comp: 'hotel', title: 'Глэмпинг «Сосны»', link: 'sosny-glamping.ru', share: '3%', num: '71', visits: '18 044', layout: 'booking',
+    { comp: 'hotel', title: 'Глэмпинг «Сосны»', link: 'sosny-glamping.saby.ws', share: '3%', num: '71', visits: '18 044', layout: 'booking',
       accent: '#2f6b3f', logo: 'Сосны', menu: ['Домики', 'Отдых', 'Как добраться'], cta: 'Войти',
       hero: 'Домики в горах у леса', img: 'bg/02.jpg',
       fields: [['Заезд', '12 дек'], ['Выезд', '14 дек'], ['Гости', '2 взрослых']], btn: 'Найти',
@@ -5941,7 +5946,7 @@ button.tpl-cat{ cursor: pointer; }
         '</div>' +
       '</div>' +
       '<div class="tile__shot tile__shot--mock' + (d.shot ? ' tile__shot--tpl' : '') + '" role="img" aria-label="Превью сайта ' + esc(d.link) + '">' +
-        (d.shot || sitePreview(d)) +
+        (d.shot || (d.comp ? sitePreview(d) : '')) +
       '</div>' +
       '<div class="tile__options">' +
         '<button class="tile__opt" type="button" aria-label="Открыть сайт"><i class="icon" aria-hidden="true">&#xE9BC;</i></button>' +
@@ -6290,7 +6295,7 @@ button.tpl-cat{ cursor: pointer; }
   /* Список страниц из конструктора (../src/js/app.js regParams, list): адрес сайта → [{ name, group }] — набор и порядок
      левой панели конструктора. Страница, что есть в EXTRA, берёт оттуда путь, долю и время; новая — придуманные */
   var PAGE_LIST = {};
-  var CONSTRUCTOR_SAMPLES = [window.REG_MILI_LINK, 'kolos-bakery.saby.ws', 'britva-barber.ru', 'lozhka-food.saby.ws', 'sosny-glamping.ru'];
+  var CONSTRUCTOR_SAMPLES = [window.REG_MILI_LINK, 'kolos-bakery.saby.ws', 'britva-barber.saby.ws', 'lozhka-food.saby.ws', 'sosny-glamping.saby.ws'];
   var GROUP_ORDER = ['restaurant', 'delivery', 'services', 'hotel']; // порядок компонентов, как COMP в ../src/js/app.js
   function listPages(link, x){
     var list = PAGE_LIST[link];
@@ -6309,6 +6314,7 @@ button.tpl-cat{ cursor: pointer; }
   }
   function sitePages(link, x){
     var pages = listPages(link, x);
+    if (SITE_TPL?.[link] && PAGE_LIST[link]) return pages;
     var available = compPages(link, { pages: pages });
     if (!CONSTRUCTOR_SAMPLES.includes(link)) return groupOrder(available);
     return pages.filter(function(p){ return available.includes(p); })
@@ -6325,6 +6331,16 @@ button.tpl-cat{ cursor: pointer; }
       });
     }));
   }
+
+  window.REG_TEMPLATE_SITE = function(kind){
+    var sample = {
+      menu: ['restaurant', 'kolos-bakery.saby.ws'],
+      delivery: ['delivery', 'mili-yar.saby.ws'],
+      services: ['services', 'britva-barber.saby.ws'],
+      hotel: ['hotel', 'sosny-glamping.saby.ws']
+    }[kind];
+    return { comp: sample[0], source: sample[1], pages: EXTRA[sample[1]].pages };
+  };
 
   /* источник: имя, логотип (--logo-…, пусто — «Прямые заходы»), доля, отклики на посетителя */
   var SRC = {
@@ -6360,25 +6376,25 @@ button.tpl-cat{ cursor: pointer; }
         P('Карточка товара', '/product', 17, 2.4, 133, 'delivery'), P('Акции', '/promo', 0, 0, 0)] },
     'saby.ru': { avg: 11900, items: ['Saby Бухгалтерия', 'Saby ЭДО', 'Saby Отчетность', 'Saby Престо'],
       pages: [P('Главная', '', 46, 1, 215), P('Тарифы', '/tariffs', 24, 2.2, 262), P('Решения', '/solutions', 21, .8, 318), P('Контакты', '/contacts', 9, 0, 64)] },
-    'mili-rest.ru': { avg: 3200, items: ['Стейк рибай', 'Паста карбонара', 'Тирамису', 'Бургер с трюфелем'],
+    'mili-rest.saby.ws': { avg: 3200, items: ['Стейк рибай', 'Паста карбонара', 'Тирамису', 'Бургер с трюфелем'],
       pages: [P('Главная', '', 42, .8, 174), P('Бронь стола', '/booking', 17, 2.6, 128), P('Контакты', '/contacts', 10, 0, 48), P('Меню', '/menu', 21, 1.5, 236, 'restaurant'), P('Карточка товара', '/product', 10, 2.2, 133, 'restaurant')] },
     'shefexpress.saby.ws': { avg: 1300, items: ['Бизнес-ланч', 'Плов с бараниной', 'Борщ', 'Цезарь с курицей'],
       pages: [P('Главная', '', 40, .8, 151), P('Доставка', '/delivery', 16, 1.2, 96), P('Контакты', '/contacts', 8, 0, 41), P('Меню', '/menu', 24, 1.5, 236, 'restaurant'), P('Карточка товара', '/product', 12, 2.2, 133, 'restaurant')] },
-    'parkotelmsk.ru': { avg: 14500, items: ['Стандарт', 'Делюкс с видом на парк', 'Семейный люкс'],
+    'parkotelmsk.saby.ws': { avg: 14500, items: ['Стандарт', 'Делюкс с видом на парк', 'Семейный люкс'],
       pages: [P('Главная', '', 45, .7, 205), P('Спа', '/spa', 15, .9, 152), P('Контакты', '/contacts', 10, 0, 58), P('Номера', '/rooms', 18, 1.6, 284, 'hotel'), P('Карточка номера', '/room', 12, 2.8, 196, 'hotel')] },
     'blanchill.saby.ws': { avg: 18000, items: ['Стандарт', 'Люкс'],
       pages: [P('Главная', '', 60, 1, 0), P('Контакты', '/contacts', 10, 0, 0), P('Номера', '/rooms', 18, 1.5, 0, 'hotel'), P('Карточка номера', '/room', 12, 1.5, 0, 'hotel')] },
     'kolos-bakery.saby.ws': { avg: 760, items: ['Капкейк с клубникой', 'Панна-котта', 'Торт «Медовик»', 'Круассаны'],
       pages: [P('Меню', '', 44, .8, 132, 'restaurant'), P('Заказы', '/orders', 18, 2, 221), P('О нас', '/about', 8, 0, 37), P('Профиль', '/profile', 20, 1.5, 236), P('Карточка товара', '/product', 10, 2.2, 133, 'restaurant')] },
-    'sushitime.ru': { avg: 1900, items: ['Сет «Филадельфия»', 'Тартар из тунца', 'Роллы с лососем', 'Севиче из гребешка'],
+    'sushitime.saby.ws': { avg: 1900, items: ['Сет «Филадельфия»', 'Тартар из тунца', 'Роллы с лососем', 'Севиче из гребешка'],
       pages: [P('Главная', '', 38, .8, 143), P('Акции', '/promo', 14, .8, 87), P('Контакты', '/contacts', 8, 0, 35), P('Меню', '/menu', 27, 1.5, 236, 'restaurant'), P('Карточка товара', '/product', 13, 2.2, 133, 'restaurant')] },
     'zerno-coffee.saby.ws': { avg: 420, items: ['Капучино', 'Матча-латте', 'Сырники со сметаной', 'Эспрессо'],
       pages: [P('Главная', '', 50, .8, 98), P('Контакты', '/contacts', 12, 0, 33), P('Меню', '/menu', 26, 1.5, 236, 'restaurant'), P('Карточка товара', '/product', 12, 2.2, 133, 'restaurant')] },
-    'britva-barber.ru': { avg: 1900, items: ['Артём', 'Илья', 'Денис', 'Марк'], svc: ['стрижка', 'стрижка и борода', 'королевское бритьё', 'детская стрижка'],
+    'britva-barber.saby.ws': { avg: 1900, items: ['Артём', 'Илья', 'Денис', 'Марк'], svc: ['стрижка', 'стрижка и борода', 'королевское бритьё', 'детская стрижка'],
       pages: [P('Услуги', '', 41, .8, 117, 'services'), P('Записи', '/booking', 4, 3, 87), P('О нас', '/about', 10, 0, 44), P('Профиль', '/profile', 17, 1.3, 164), P('Специалисты', '/specialists', 12, 1.2, 139, 'services'), P('Филиалы', '/branches', 6, 1.4, 102, undefined, true), P('Карточка товара', '/service', 10, 1.6, 118, 'services')] },
     'dentaplus.saby.ws': { avg: 6800, items: ['Ольга Ким', 'Сергей Лаптев', 'Анна Белова', 'Павел Орлов'], svc: ['лечение кариеса', 'профгигиена', 'консультация ортодонта', 'удаление зуба'],
       pages: [P('Главная', '', 39, .8, 186), P('Цены', '/prices', 12, .6, 141), P('Каталог услуг', '/services', 18, 1.3, 164, 'services'), P('Карточка услуги', '/service', 10, 1.6, 118, 'services'), P('Специалисты', '/specialists', 11, 1.2, 139, 'services'), P('Карточка специалиста', '/specialist', 6, 1.4, 102, 'services'), P('Выбор времени записи', '/booking', 4, 3, 87, 'services')] },
-    'sosny-glamping.ru': { avg: 15800, items: ['Домик с видом на горы', 'Эко-шатёр у ручья'],
+    'sosny-glamping.saby.ws': { avg: 15800, items: ['Домик с видом на горы', 'Эко-шатёр у ручья'],
       pages: [P('Каталог', '', 47, .8, 198, 'hotel'), P('Заказы', '/orders', 22, 1.6, 276), P('О нас', '/about', 17, 0, 83), P('Профиль', '/profile', 8, .6, 100), P('Карточка номера', '/room', 14, 2.4, 188, 'hotel')] },
     'lozhka-food.saby.ws': { avg: 1110, items: ['Пицца пепперони', 'Паста с овощами', 'Утка с пюре', 'Обед дня'],
       pages: [P('Каталог', '', 33, 1.6, 211, 'delivery'), P('Заказы', '/orders', 5, .6, 64, 'delivery'), P('О нас', '/about', 35, .8, 104), P('Профиль', '/profile', 3, .4, 52), P('Филиалы', '/branches', 10, 2.4, 96), P('Карточка товара', '/product', 8, 1, 100, 'delivery'), P('Акции', '/promo', 14, .7, 76)] }
@@ -6584,11 +6600,18 @@ button.tpl-cat{ cursor: pointer; }
   }
 
   /* --- применение ---------------------------------------------------------- */
-  var BILLING = 's-billing.saby.ws';
+  var BILLING = 's-billing.saby.ru';
   var IDS = ['screen-2', 'screen-3', 'screen-4', 'screen-5', 'screen-6', 'screen-7'];
   var ORIG = {};
   IDS.forEach(function(id){ ORIG[id] = $('#' + id + ' .workspace').innerHTML; });
 
+  var BLANK_SITE = 'novyi-sait.saby.ru';
+  EXTRA[BLANK_SITE] = { avg: 0, items: [], pages: [P('Главная', '', 0, 0, 0)] };
+  $('#screen-1 .registry').insertAdjacentHTML('beforeend', window.REG_TILE({ comp: '', title: 'Новый сайт', link: BLANK_SITE, share: '', num: '0', visits: '0',
+    shot: '<div class="mk mk--city-guide"><div class="mk-city-guide__copy">' +
+      '<strong class="mk-city-guide__title">Пешком по городу</strong>' +
+      '<p>Маршруты по тихим улицам, паркам и набережным Ярославля.</p></div>' +
+      '<img class="mk-city-guide__photo" src="../assets/img/site/venues/terrace.jpg" alt=""></div>' }));
   var MODELS = {};
   $$('#screen-1 .tile').forEach(function(tile, k){
     var m = build(tile, k);
@@ -6625,7 +6648,7 @@ button.tpl-cat{ cursor: pointer; }
   var siteRegistry = $('#screen-1 .registry');
   var menuRegistry = $('#screen-delivery .registry');
   var registrySites = new Set([
-    'mili-yar.saby.ws', 'britva-barber.ru', 'sosny-glamping.ru', 'kolos-bakery.saby.ws'
+    'mili-yar.saby.ws', 'britva-barber.saby.ws', 'sosny-glamping.saby.ws', 'kolos-bakery.saby.ws', BLANK_SITE
   ]);
   $$('.tile', siteRegistry).forEach(function(tile){
     tile.hidden = !registrySites.has($('.tile__link', tile).textContent.trim());
@@ -7143,16 +7166,16 @@ button.tpl-cat{ cursor: pointer; }
   function openConstructor(request){
     if (window.parent === window) return;
     var t = SITE_TPL[current];
-    if (CONSTRUCTOR_SAMPLES.includes(current)){
+    if (CONSTRUCTOR_SAMPLES.includes(current) || (MODELS[current] && !MODELS[current].comp)){
       var model = MODELS[current];
       window.parent.postMessage({
         type: 'reg:open-constructor', sample: true, site: current, request: request,
-        title: model.title, pages: model.pages, comp: model.comp, demo: window.REG_SAMPLE_CONTENT[current],
+        title: model.title, pages: PAGE_LIST[current] || model.pages, comp: model.comp, domain: DOMAIN[current], demo: window.REG_SAMPLE_CONTENT[current],
         components: window.regCompSave(),
       }, '*');
     } else if (t){
       var message = { type: 'reg:open-constructor', request: request, comp: MODELS[current]?.comp, components: window.regCompSave() };
-      if (t) Object.assign(message, { site: current, tpl: t.tpl, kind: t.kind, title: t.title });
+      Object.assign(message, { site: current, tpl: t.tpl, kind: t.kind, title: t.title, pages: PAGE_LIST[current] || MODELS[current].pages });
       window.parent.postMessage(message, '*');
     }
   }
@@ -7275,25 +7298,25 @@ button.tpl-cat{ cursor: pointer; }
 
   /* «Опубликовать» в окне шаблона (конструктор, ../src/js/app.js): сайт появляется в реестре первой плиткой
      (сайт «Электронного меню» — и в реестре «Меню»), открывается его карточка на вкладке «Параметры»
-     и окно «Домен будет создан…». Сайт новый — визитов и откликов нет; страницы — шаблона, они же у «Мили»
-     (Главная, О нас, Профиль, Меню, Карточка товара). Превью на плитке — мини-копия шаблона, как на панели «Шаблоны». */
+     и окно «Домен будет создан…». Страницы приходят из конструктора. Превью на плитке — мини-копия шаблона. */
   window.addEventListener('message', function(e){
     if (e.source !== window.parent || !e.data || e.data.type !== 'reg:publish-site') return;
     window.regCompSave?.();
-    var d = e.data, link = d.link, mili = window.REG_MILI_LINK;
+    var d = e.data, link = d.link;
     var from = (location.hash || '').replace(/^#\/?/, '');
     origin = from === 'screen-delivery' ? from : 'screen-1'; // реестр, из которого открыли панель «Шаблоны»
-    var comp = d.kind === 'hotel' ? 'hotel' : 'restaurant';
+    var template = d.kind ? window.REG_TEMPLATE_SITE(d.kind) : null;
+    var comp = template?.comp || '';
     if (d.params && d.params.components) importComponents(link, d.params);
     if (d.params && d.params.list) PAGE_LIST[link] = d.params.list; // страницы — как в списке конструктора
     else delete PAGE_LIST[link];
-    EXTRA[link] ={ avg: EXTRA[mili].avg, items: EXTRA[mili].items, pages: EXTRA[mili].pages };
+    EXTRA[link] = template ? { ...EXTRA[template.source], pages: template.pages } : EXTRA[BLANK_SITE];
     SITE_SALES[link] = d.points || []; // точки — как в конструкторе; не настроены — «Добавьте ваши точки продаж…»
-    SITE_TPL[link] = { tpl: d.tpl, kind: d.kind, title: d.title };
+    if (template) SITE_TPL[link] = { tpl: d.tpl, kind: d.kind, title: d.title };
     // превью страниц на «Страницах» — мини-копия шаблона с плитки (pagecards), не страницы «Мили»
     delete window.REG_PAGES[link];
     var html = window.REG_TILE({ comp: comp, title: d.title, link: link, share: '', num: '0', visits: '0',
-      shot: window.REG_TPL_MINI ? window.REG_TPL_MINI(d.tpl, d.kind) : '' });
+      shot: template && window.REG_TPL_MINI ? window.REG_TPL_MINI(d.tpl, d.kind) : '' });
     $$('.tile[data-site="' + link + '"]', siteRegistry).forEach(function(t){ t.remove(); }); // повторная публикация с тем же адресом
     siteRegistry.insertAdjacentHTML('afterbegin', html);
     var tile = siteRegistry.firstElementChild;
@@ -7516,9 +7539,16 @@ button.tpl-cat{ cursor: pointer; }
     if (back) { show(back.dataset.tplBack); return; }
     /* Шаблон «Электронного меню» или отеля — конструктор (родитель фрейма) открывает его на весь экран в просмотре.
        Панель остаётся открытой: крестик просмотра возвращает прямо к ней. */
+    if (e.target.closest('[data-tpl-blank]')) {
+      if (window.parent !== window) window.parent.postMessage({ type: 'reg:open-blank' }, '*');
+      return;
+    }
     var doc = e.target.closest('[data-tpl-doc]');
     if (doc) {
-      if (window.parent !== window) window.parent.postMessage({ type: 'reg:open-template', tpl: Number(doc.dataset.tplDoc), kind: doc.dataset.tplKind, name: doc.getAttribute('aria-label') }, '*');
+      if (window.parent !== window) {
+        var template = window.REG_TEMPLATE_SITE(doc.dataset.tplKind);
+        window.parent.postMessage({ type: 'reg:open-template', tpl: Number(doc.dataset.tplDoc), kind: doc.dataset.tplKind, name: doc.getAttribute('aria-label'), ...template }, '*');
+      }
       return;
     }
     if (e.target.closest('[data-tpl-close]') || !panel.contains(e.target)) close();
