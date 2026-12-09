@@ -10,6 +10,7 @@
 (function(){
   'use strict';
   var TAKEN = ['tensor', 'saby', 'shop', 'test', 'admin'];   // демо: занятые имена на saby.ru
+  var TEMPLATE_ZONE = '.saby.ws';
   var WAIT = 800;                                          // демо-задержка проверки и подключения, мс
   var states = new WeakMap();
 
@@ -30,8 +31,12 @@
   }
 
   /* Кнопки и подсказка по состоянию — как в вариантах макета */
+  function hasFixedTemplateSuffix(s){
+    return s.zone === TEMPLATE_ZONE && !s.ownDomain;
+  }
+
   function view(s){
-    var other = s.type === 'saby' ? 'Свой домен' : 'Домен от Saby';
+    var other = s.type === 'saby' || hasFixedTemplateSuffix(s) ? 'Свой домен' : 'Домен от Saby';
     var name = s.value;
     if (s.type === 'saby') switch (s.state){
       case 'NotFilled':   return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Введите домен — адрес примет вид домен' + s.zone, c: 'danger' };
@@ -64,10 +69,14 @@
     el.classList.toggle('dom--warning', !saby && (s.state === 'Connecting' || s.state === 'WaitingDNS'));
     input.placeholder = saby ? 'mycompany' : 'mydomain.ru';
     input.readOnly = locked;
-    var shown = saby && s.state === 'Connected' ? s.value + s.zone : s.value;
+    var connected = s.state === 'Connected';
+    var fixedSuffix = !saby && hasFixedTemplateSuffix(s);
+    var shown = s.value;
+    if (connected && saby) shown += s.zone;
+    if (!connected && fixedSuffix && shown.endsWith(TEMPLATE_ZONE)) shown = shown.slice(0, -TEMPLATE_ZONE.length);
     if (input.value !== shown) input.value = shown;
     zone.textContent = s.zone;
-    zone.hidden = !saby || s.state === 'Connected';
+    zone.hidden = connected || !(saby || fixedSuffix);
     el.querySelector('.dom__btns').innerHTML = v.b;
     var status = el.querySelector('.dom__status');
     status.className = 'dom__status' + (v.c ? ' dom__status--' + v.c : '');
@@ -96,6 +105,7 @@
     if (!input || input.readOnly) return;
     var el = input.closest('[data-domain]'), s = st(el);
     s.value = input.value.trim();
+    if (s.value && s.type === 'custom' && hasFixedTemplateSuffix(s)) s.value += TEMPLATE_ZONE;
     s.auto = false; // адрес ввёл человек — больше не подставляем
     check(el);
   });
@@ -130,6 +140,7 @@
     if (el.dataset.siteState) try {
       var d = JSON.parse(el.dataset.siteState);
       if (d.zone === '.saby.ws' || d.zone === '.saby.ru') s.zone = d.zone;
+      s.ownDomain = d.ownDomain === true;
       s.type = d.type === 'custom' ? 'custom' : 'saby';
       s.value = d.value || '';
       s.state = ['Pending', 'Connecting'].indexOf(d.state) > -1 ? (s.value ? 'Filled' : 'Default') : d.state || 'Default';
@@ -137,13 +148,15 @@
     render(el);
   }
   // состояние редактора для передачи в реестр (../app.js: выход из конструктора на карточку сайта)
-  window.domainState = function(el){ var s = st(el); return { type: s.type, value: s.value, state: s.state, zone: s.zone }; };
+  window.domainState = function(el){ var s = st(el); return { type: s.type, value: s.value, state: s.state, zone: s.zone, ownDomain: s.ownDomain === true }; };
   window.domainSetZone = function(el, zone){
-    st(el).zone = zone;
+    var s = st(el);
+    s.zone = zone;
+    s.ownDomain = false;
     render(el);
   };
   window.domainSetState = function(el, value){
-    Object.assign(st(el), value, { auto: false });
+    Object.assign(st(el), { ownDomain: false }, value, { auto: false });
     render(el);
   };
   function suggest(){
@@ -174,7 +187,9 @@
     var el = b.closest('[data-domain]'), s = st(el), act = b.dataset.domAct;
     clearTimeout(s.timer);
     if (act === 'type'){
-      s.type = s.type === 'saby' ? 'custom' : 'saby';
+      var useOwnDomain = s.type === 'saby' || hasFixedTemplateSuffix(s);
+      s.type = useOwnDomain ? 'custom' : 'saby';
+      s.ownDomain = useOwnDomain;
       s.auto = s.type === 'saby'; // «Домен от Saby» — снова адрес из названия сайта, свой домен — пустое поле
       s.value = s.auto ? suggestion() : '';
       set(el, 'Default');

@@ -3744,7 +3744,10 @@
      Адрес — из поля домена, проверки нет */
   function tplToRegistry(publish) {
     const dom = $('.rs-site [data-domain]');
-    const name = $('.dom__text', dom).value.trim() || pubRand();
+    const domain = window.domainState(dom);
+    const name = (domain.type === 'custom' && domain.zone === '.saby.ws' && !domain.ownDomain
+      ? domain.value || pubRand() + domain.zone
+      : $('.dom__text', dom).value.trim() || pubRand());
     const link = dom.classList.contains('dom--saby') ? name + $('.dom__zone', dom).textContent : name;
     ExtraComponents.copy(extraComponentSite(), link);
     for (const component of ['restaurant', 'services']) {
