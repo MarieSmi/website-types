@@ -1878,6 +1878,11 @@ html, body{
 .params.reg-component-settings{ flex-direction: row; flex-wrap: wrap; gap: 16px 24px; padding: var(--o-m); }
 .reg-component-settings > .comp-cat{ flex: 0 1 336px; min-width: 0; max-width: 100%; }
 .reg-component-settings .qr-inline__head{ margin-top: 0; }
+.reg-nav-detail[data-component-settings="root"] :is(#regCompQr, #regSales),
+.reg-nav-detail[data-component-settings="separate"] #regCompCatalog,
+.reg-nav-detail[data-component-settings="root"] .reg-component-settings:has(#regCompCatalog[hidden]){
+  display: none;
+}
 .reg-component-settings .comp-cat__source{ display: grid; grid-template-columns: auto auto minmax(0, 1fr); }
 /* Встроенная форма использует редакторы окна внутри одной карточки. */
 .reg-page{ position: relative; }
@@ -4024,6 +4029,9 @@ button.tpl-cat{ cursor: pointer; }
                     <button class="site-tree__expander ml__arrow" id="regSiteToggle" type="button" aria-label="Страницы сайта" aria-expanded="false" aria-controls="regSitePages"></button>
                   </div>
                   <ul class="site-tree__pages" id="regSitePages" aria-labelledby="regSiteLabel" hidden data-collapsed></ul>
+                </li>
+                <li class="master__item site-tree__site" id="regComponentSettingsNav" data-reg-nav="component-settings" tabindex="0" role="button" hidden>
+                  <span class="master__name ml__caption"></span>
                 </li>
                 <li class="reg-component-pages" id="regRestaurantNav" hidden>
                   <ul class="site-tree__pages" aria-label="Настройки электронного меню">
@@ -6770,6 +6778,8 @@ button.tpl-cat{ cursor: pointer; }
   var parameterPages = [];
   var selectedProperties;
   var typeScenarioActive = false;
+  var separateComponentSettings = false;
+  var componentSettingsNames = { delivery: 'Доставка', services: 'Услуги', restaurant: 'Электронное меню', hotel: 'Отели' };
   var typeScenarioSection = 'general';
   var typeScenarioPages = new Map();
   var openingTypeParameters = false;
@@ -6816,6 +6826,10 @@ button.tpl-cat{ cursor: pointer; }
   window.addEventListener('extra-components-change', renderExtraComponents);
   function renderParameterList(model, selection){
     var list = $('#regSitePages');
+    var componentNav = $('#regComponentSettingsNav');
+    var componentName = separateComponentSettings && componentSettingsNames[window.regPrimaryComponent()];
+    componentNav.hidden = !componentName;
+    $('.master__name', componentNav).textContent = componentName || '';
     var selectedPage = selectedProperties?.key;
     var entries = [];
     var pages = paramsEmbedded && PAGE_LIST[current] ? PAGE_LIST[current].map(function(page){
@@ -6939,7 +6953,11 @@ button.tpl-cat{ cursor: pointer; }
     showPhotoGrid('#regProducts', productPhotos, key === 'products');
     showPhotoGrid('#regVenuePhotos', venuePhotos, key === 'venue-photos');
     var component = $('#regDetail .reg-nav-component');
-    var componentId = key === 'general' && window.regPrimaryComponent();
+    var detail = $('#regDetail');
+    var separate = key === 'component-settings';
+    var componentId = (key === 'general' || separate) && window.regPrimaryComponent();
+    if (separateComponentSettings) detail.dataset.componentSettings = separate ? 'separate' : 'root';
+    else delete detail.dataset.componentSettings;
     if (componentId) window.regCompShow(componentId);
     component.hidden = !componentId;
     $('#regDeliveryHours').hidden = key !== 'delivery-hours';
@@ -7015,7 +7033,7 @@ button.tpl-cat{ cursor: pointer; }
         if (selectedProperties) typeScenarioPages.set(current, selectedProperties.sourceName);
         else {
           typeScenarioPages.clear();
-          typeScenarioSection = row.dataset.regNav;
+          if (row.dataset.regNav !== 'component-settings') typeScenarioSection = row.dataset.regNav;
         }
       }
     }
@@ -7187,8 +7205,13 @@ button.tpl-cat{ cursor: pointer; }
      выход из конструктора (галочка или крестик) — «Страницы» (screen-2);
      «назад» из карточки — в реестр «Сайты» */
   window.addEventListener('message', function(e){
+    if (e.source === window.parent && e.data?.type === 'reg:home'){
+      separateComponentSettings = !!e.data.separate;
+      return;
+    }
     if (e.source !== window.parent || !e.data || e.data.type !== 'reg:open-site') return;
     window.regCompSave?.();
+    separateComponentSettings = !!e.data.separate;
     current = MODELS[e.data.site] || SITE_TPL[e.data.site] ? e.data.site : CONSTRUCTOR_SITE;
     origin = 'screen-1';
     // всё — как в «Параметрах сайта» конструктора (../src/js/app.js, regParams): домен (не подключён — сайт не опубликован:
@@ -7302,6 +7325,7 @@ button.tpl-cat{ cursor: pointer; }
   window.addEventListener('message', function(e){
     if (e.source !== window.parent || !e.data || e.data.type !== 'reg:publish-site') return;
     window.regCompSave?.();
+    separateComponentSettings = !!e.data.separate;
     var d = e.data, link = d.link;
     var from = (location.hash || '').replace(/^#\/?/, '');
     origin = from === 'screen-delivery' ? from : 'screen-1'; // реестр, из которого открыли панель «Шаблоны»

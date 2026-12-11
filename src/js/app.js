@@ -30,6 +30,19 @@
     delivery: 'type-delivery',
     hotel: 'type-hotels',
   };
+  const settingsScenarios = [
+    { id: 'sites', title: 'Реестр сайтов' },
+    { id: 'type-delivery', title: 'Доставка' },
+    { id: 'type-services', title: 'Услуги' },
+    { id: 'type-menu', title: 'Меню' },
+    { id: 'type-hotels', title: 'Отели' },
+  ];
+  const rootSettings = 'Настройки в корне';
+  const separateSettings = 'Настройки отдельно';
+  const separateSuffix = '-separate';
+  const baseScenario = (scenario) => scenario.replace(/-separate$/, '');
+  let separateRegistrySettings = false;
+  const registryScenario = (scenario) => scenario + (separateRegistrySettings ? separateSuffix : '');
   const frame = DemoFrame.mount({
     stage,
     head: { title: '' }, // шапка без названия
@@ -41,15 +54,13 @@
     scenarios: [
       { group: 'Компоненты', items: [
         { id: 'catalog-add', title: 'Добавление виджета', hidden: true }, // пока скрыт
-        { id: 'sites', title: 'Реестр сайтов' }, // старт; отдельный прототип во фрейме, см. regShow
         { id: 'catalog-setup', title: 'В конструкторе', hidden: true },
       ] },
-      { group: 'Типы сайтов', items: [
-        { id: 'type-delivery', title: 'Доставка' },
-        { id: 'type-services', title: 'Услуги' },
-        { id: 'type-menu', title: 'Меню' },
-        { id: 'type-hotels', title: 'Отели' },
-      ] },
+      { group: rootSettings, items: settingsScenarios },
+      { group: separateSettings, items: settingsScenarios.map((item) => ({
+        ...item,
+        id: item.id + separateSuffix,
+      })) },
     ],
     // Окна и внешние виджеты пока внизу панели
     bottomScenarios: [
@@ -96,12 +107,15 @@
     value: { scenario: 'sites' }, // старт — «Реестр сайтов»; конструктор под ним собирается по data-scenario (catalog-setup), см. scenApply внизу
     onScale: (s) => { scale = s; },
     onChange: ({ scenario, variant }) => {
-      const sample = siteScenarios[scenario];
-      if (scenSyncing && (scenario === 'sites' || sample)) return;
+      const base = baseScenario(scenario);
+      const separate = base !== scenario;
+      const sample = siteScenarios[base];
+      if (scenSyncing && (base === 'sites' || sample)) return;
+      if (base === 'sites' || sample) separateRegistrySettings = separate;
       cancelConstructorSwitch();
       if (sample && constructorScenario && !regToCard) {
         const request = ++constructorSwitchId;
-        $('#reg').contentWindow.postMessage({ type: 'reg:open-site', site: sample, inConstructor: true, request }, '*');
+        $('#reg').contentWindow.postMessage({ type: 'reg:open-site', site: sample, inConstructor: true, request, separate }, '*');
         return;
       }
       if (!tplOpening) tplClose(); // любой другой сценарий снимает шаблон
@@ -112,8 +126,8 @@
       }
       stage.dataset.scenario = scenario;
       stage.dataset.variant = variant ?? '';
-      regShow(scenario === 'sites' || !!sample, sample);
-      if (scenSyncing || scenario === 'sites' || sample) return;
+      regShow(base === 'sites' || !!sample, sample, separate);
+      if (scenSyncing || base === 'sites' || sample) return;
       rsCloseParams();
       scenApply(scenario, variant);
     },
@@ -124,15 +138,20 @@
   const scenGroups = [...frame.panel.querySelectorAll('.df-card--scen .df-group')];
 
   // Раздел по умолчанию свёрнут
-  function scenSection(title, nodes) {
+  function scenSection(title, nodes, open = false) {
     const head = el('button', 'pop-sec__head', `<span>${title}</span><span class="ico pop-sec__arrow">&#xE9C2;</span>`);
     head.type = 'button';
     const body = el('div', 'pop-sec__body');
-    body.hidden = true;
+    body.hidden = !open;
+    function sync() {
+      head.setAttribute('aria-expanded', String(!body.hidden));
+      head.querySelector('.pop-sec__arrow').innerHTML = body.hidden ? '&#xE9C2;' : '&#xE9AA;';
+    }
+    sync();
     body.append(...nodes);
     head.addEventListener('click', () => {
       body.hidden = !body.hidden;
-      head.querySelector('.pop-sec__arrow').innerHTML = body.hidden ? '&#xE9C2;' : '&#xE9AA;';
+      sync();
     });
     const section = el('div', 'pop-sec');
     section.append(head, body);
@@ -141,9 +160,15 @@
 
   for (const g of scenGroups) g.classList.add('pop-sub');
   // «Работа с окнами» и «Внешние виджеты» — сворачиваемые разделы на своих местах; заголовок группы становится заголовком раздела
-  for (const g of scenGroups.filter((g) => g.closest('.df-card--bottom'))) {
+  for (const g of scenGroups.slice(1)) {
     const options = g.nextElementSibling;
-    const section = scenSection(g.textContent.trim(), [options]);
+    const title = g.textContent.trim();
+    if (title === rootSettings || title === separateSettings) {
+      const divider = el('div', 'ml__group');
+      divider.setAttribute('role', 'separator');
+      options.firstElementChild.after(divider);
+    }
+    const section = scenSection(title, [options], title === rootSettings);
     g.replaceWith(section);
   }
   scenGroups[0].remove(); // у первой группы («Компоненты») заголовка нет: сценарии идут сразу
@@ -168,7 +193,7 @@
     pendingSamplePreview = null;
   }
 
-  function regShow(on, sample) {
+  function regShow(on, sample, separate = false) {
     const reg = $('#reg');
     if (regToCard) sample = undefined;
     const keepTab = !!sample && !reg.hidden;
@@ -177,7 +202,7 @@
     const site = regPublish;
     regPublish = null;
     if (on && site) {
-      const send = () => reg.contentWindow.postMessage({ type: 'reg:publish-site', ...site }, '*');
+      const send = () => reg.contentWindow.postMessage({ type: 'reg:publish-site', ...site, separate }, '*');
       if (reg.src) send();
       else { reg.src = reg.dataset.src + '#/screen-1'; reg.addEventListener('load', send, { once: true }); }
       reg.hidden = false;
@@ -186,14 +211,16 @@
     const site2 = typeof card === 'string' ? card : null; // карточка сайта из шаблона, иначе — «Мили»
     const params = regState;
     regState = null;
-    const openSite = (screen) => reg.contentWindow.postMessage({ type: 'reg:open-site', screen, site: site2, params, typeScenario: !!sample, keepTab }, '*');
+    const openSite = (screen) => reg.contentWindow.postMessage({ type: 'reg:open-site', screen, site: site2, params, typeScenario: !!sample, keepTab, separate }, '*');
+    const openHome = () => reg.contentWindow.postMessage({ type: 'reg:home', separate }, '*');
     if (on && !reg.src) {
       // сразу на нужном экране, без мелькания стартового; панель «Шаблоны» закрыта
       reg.src = reg.dataset.src + (sample ? '#/screen-3' : card ? '#/screen-2' : '#/screen-1');
       if (card) reg.addEventListener('load', () => openSite(sample ? 'screen-3' : 'screen-2'), { once: true });
+      else if (separate) reg.addEventListener('load', openHome, { once: true });
     } else if (on && card) openSite(sample ? 'screen-3' : 'screen-2');
     // стартовый экран без панели «Шаблоны» — сообщением: у файла (file://) фрейм чужой, его location.hash отсюда не задать
-    else if (on) reg.contentWindow.postMessage({ type: 'reg:home' }, '*');
+    else if (on) openHome();
     reg.hidden = !on;
   }
   // «Оформление» в карточке «Мили» внутри реестра → сценарий «В конструкторе»
@@ -206,7 +233,9 @@
   }
 
   function selectRegistryScenario(scenario) {
-    if (!scenario || frame.value.scenario === scenario) return;
+    if (!scenario) return;
+    scenario = registryScenario(scenario);
+    if (frame.value.scenario === scenario) return;
     scenSyncing = true;
     frame.select(scenario);
     scenSyncing = false;
@@ -272,7 +301,7 @@
     }
     const scenario = Object.keys(siteScenarios).find((key) => siteScenarios[key] === constructorSample);
     tplSite = null;
-    frame.select(scenario || 'sites');
+    frame.select(registryScenario(scenario || 'sites'));
   });
   /* «Параметры сайта» конструктора для карточки в реестре: домен (не подключён — сайт не опубликован), точки продаж
      с прайсами и страницы каталога и товара. publish — «Опубликовать»: домен подключается */
@@ -3733,7 +3762,7 @@
       pubClose();
       regToCard = true;
       regState = regParams(true);
-      frame.select('sites');
+      frame.select(registryScenario('sites'));
       return;
     }
     tplToRegistry(true);
@@ -3759,7 +3788,7 @@
     regPublish = { link, title: chTitle.textContent, tpl: Number(stage.dataset.tpl) || 1, kind: constructorSample === 'draft:blank' ? null : stage.dataset.tplKind || 'menu',
       points: params.points, params, save: !publish };
     tplSite = null;
-    frame.select('sites');
+    frame.select(registryScenario('sites'));
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pubClose(); });
   // «Настройки» в правой панели открывают параметры на их обычном месте
