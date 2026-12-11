@@ -1873,14 +1873,13 @@ html, body{
 .reg-news__calendar-body .reg-news__text{ margin-top: 6px; }
 .reg-news__calendar{ display: grid; place-items: center; justify-self: center; width: min(100%, 104px); aspect-ratio: 1.2; border-top: 20px solid #6251d6; border-radius: 12px; background: #f5f2ff; box-shadow: 0 8px 18px #5745ae44; color: #6251d6; font-size: clamp(24px, 4vw, 48px); line-height: 1; }
 .reg-news__card.reg-news__card--outing{ background: linear-gradient(110deg, #e5f2ec, #c4e4da); }
-.reg-nav-component:not([hidden]){ width: 100%; display: flex; flex-direction: column; gap: var(--o-s); margin-top: var(--o-s); }
+.reg-nav-component:not([hidden]){ width: 100%; display: flex; flex-direction: column; gap: var(--o-s); }
+.reg-nav-detail:not([data-component-settings="separate"]) > .reg-nav-component{ margin-top: var(--o-s); }
 .reg-nav-component > .params.sales-settings{ margin-top: 0; }
 .params.reg-component-settings{ flex-direction: row; flex-wrap: wrap; gap: 16px 24px; padding: var(--o-m); }
 .reg-component-settings > .comp-cat{ flex: 0 1 336px; min-width: 0; max-width: 100%; }
 .reg-component-settings .qr-inline__head{ margin-top: 0; }
-.reg-nav-detail[data-component-settings="root"] :is(#regCompQr, #regSales),
-.reg-nav-detail[data-component-settings="separate"] #regCompCatalog,
-.reg-nav-detail[data-component-settings="root"] .reg-component-settings:has(#regCompCatalog[hidden]){
+.reg-nav-detail[data-component-settings="root"] > .reg-nav-component{
   display: none;
 }
 .reg-component-settings .comp-cat__source{ display: grid; grid-template-columns: auto auto minmax(0, 1fr); }
@@ -7083,7 +7082,7 @@ button.tpl-cat{ cursor: pointer; }
   });
   function reportCardType(){
     if (paramsEmbedded || window.parent === window || !IDS.includes(location.hash.slice(2))) return;
-    window.parent.postMessage({ type: 'reg:show-card', comp: MODELS[current]?.comp }, '*');
+    window.parent.postMessage({ type: 'reg:show-card', site: current, comp: MODELS[current]?.comp }, '*');
   }
 
   window.addEventListener('hashchange', function(){

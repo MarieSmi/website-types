@@ -23,6 +23,7 @@
     'type-services': 'britva-barber.saby.ws',
     'type-delivery': 'mili-yar.saby.ws',
     'type-hotels': 'sosny-glamping.saby.ws',
+    'type-blank': 'novyi-sait.saby.ru',
   };
   const scenarioBySiteType = {
     restaurant: 'type-menu',
@@ -36,7 +37,11 @@
     { id: 'type-services', title: 'Услуги' },
     { id: 'type-menu', title: 'Меню' },
     { id: 'type-hotels', title: 'Отели' },
+    { id: 'type-blank', title: 'Сайт не по шаблону' },
   ];
+  function scenarioForCard(comp, site) {
+    return site === siteScenarios['type-blank'] ? 'type-blank' : scenarioBySiteType[comp];
+  }
   const rootSettings = 'Настройки в корне';
   const separateSettings = 'Настройки отдельно';
   const separateSuffix = '-separate';
@@ -225,8 +230,8 @@
   }
   // «Оформление» в карточке «Мили» внутри реестра → сценарий «В конструкторе»
   // Шаблон на панели «Шаблоны» реестра → конструктор на весь экран в просмотре шаблона (tplOpen)
-  function selectConstructorScenario(comp) {
-    constructorScenario = scenarioBySiteType[comp] ?? null;
+  function selectConstructorScenario(comp, site) {
+    constructorScenario = scenarioForCard(comp, site) ?? null;
     selectRegistryScenario(constructorScenario);
     siteShown = null;
     siteShowPage(lsPage(lsActive));
@@ -247,13 +252,13 @@
     if (e.data?.type === 'reg:show-home') {
       if (!reg.hidden) selectRegistryScenario('sites');
     } else if (e.data?.type === 'reg:show-card') {
-      if (!reg.hidden) selectRegistryScenario(scenarioBySiteType[e.data.comp] ?? 'sites');
+      if (!reg.hidden) selectRegistryScenario(scenarioForCard(e.data.comp, e.data.site) ?? 'sites');
     } else if (e.data?.type === 'reg:open-constructor' && e.data.sample) {
       const data = e.data;
       if (data.request != null && data.request !== constructorSwitchId) return;
       if (data.request == null || !data.demo) {
         openSampleSite(data);
-        selectConstructorScenario(data.comp);
+        selectConstructorScenario(data.comp, data.site);
         return;
       }
       const preview = document.createElement('iframe');
@@ -264,7 +269,7 @@
         if (pendingSamplePreview !== preview || data.request !== constructorSwitchId) return;
         pendingSamplePreview = null;
         openSampleSite(data, preview);
-        selectConstructorScenario(data.comp);
+        selectConstructorScenario(data.comp, data.site);
       }, { once: true });
       preview.src = 'registry/index.html?site-preview=' + encodeURIComponent(data.site);
       pendingSamplePreview = preview;
