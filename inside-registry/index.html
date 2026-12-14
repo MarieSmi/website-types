@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inside — Конструктор — Сайты</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/tokens.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/master-list/master-list.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/input/input.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/checkbox/checkbox.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/button/button.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="navigation-menu.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/menu/menu.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/close-button/close-button.css" />
+    <link rel="stylesheet" href="sort.css" />
+    <script src="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/menu/menu.js" defer></script>
+    <script src="data.js" defer></script>
+    <script src="navigation-menu.js" defer></script>
+    <script src="registry.js" defer></script>
+    <script src="sort.js" defer></script>
+    <script src="filters.js" defer></script>
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="stage" data-figma-node="40:27302">
+        <aside class="navigation">
+          <div class="logo">
+            <img src="assets/d1f63.svg" width="32" height="32" alt="" /><span
+              ><b>saby</b>inside</span
+            ><img
+              class="logo-arrow"
+              src="assets/b84ab.svg"
+              width="8"
+              height="16"
+              alt=""
+            />
+          </div>
+          <div class="role">
+            <i class="burger"></i><span>АДМИНИСТРАТОР</span>
+          </div>
+          <nav id="navigation" aria-label="Разделы"></nav>
+        </aside>
+        <main>
+          <header>
+            <button disabled class="add" aria-label="Добавить">
+              <img src="assets/14005.svg" width="16" height="16" alt="" />
+            </button>
+            <div class="header-right">
+              <div class="registry-search">
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="Найти"
+                  aria-label="Найти сайт"
+                  autocomplete="off"
+                /><button id="search-clear" aria-label="Очистить поиск" hidden>
+                  <i class="icon24" aria-hidden="true">&#xe66c;</i></button
+                ><button id="search-submit" aria-label="Поиск">
+                  <i class="icon24" aria-hidden="true">&#xe662;</i>
+                </button>
+              </div>
+              <button class="tool filter-trigger" aria-label="Фильтр">
+                <i class="icon24" aria-hidden="true">&#xe94c;</i>
+              </button>
+            </div>
+          </header>
+          <div class="tabs-space"></div>
+          <div class="registry">
+            <aside class="regions ml" id="regions" aria-label="Регионы"></aside>
+            <section class="detail" aria-label="Сайты">
+              <div class="columns">
+                <span>Последний визит</span><span>Посетители</span
+                ><span>Отклики</span>
+              </div>
+              <div id="rows" role="list" aria-label="Список сайтов"></div>
+            </section>
+          </div>
+        </main>
+        <aside class="toolbar" aria-label="Панель инструментов">
+          <div class="top-tools">
+            <button disabled class="user" aria-label="Пользователь CC">
+              CC<span></span></button
+            ><button type="button" class="tool sort-trigger" aria-label="Сортировать" popovertarget="sort-menu"></button
+            ><button disabled class="tool icon24" aria-label="Панель"></button
+            ><button disabled class="tool icon24" aria-label="Ссылка"></button>
+          </div>
+          <div class="informers">
+            <button disabled class="date" aria-label="16, четверг">
+              <span>16</span><small>чт</small></button
+            ><button disabled class="round icon" aria-label="Телефон"></button
+            ><button disabled class="round icon" aria-label="Сообщения">
+              </button
+            ><button disabled class="help" aria-label="Помощь">
+              <img src="assets/cecd5.svg" width="12" height="16" alt="" />
+            </button>
+          </div>
+        </aside>
+        <section id="sort-menu" class="ui-menu ui-menu--header" popover aria-labelledby="sort-title">
+          <div class="ui-menu__header">
+            <span id="sort-title" class="ui-menu__title">Сортировать</span>
+            <button type="button" class="close-button close-button--link-button" popovertarget="sort-menu" popovertargetaction="hide" aria-label="Закрыть сортировку"></button>
+          </div>
+          <ul class="ui-menu__list" aria-label="Порядок сортировки"></ul>
+        </section>
+      </div>
+    </div>
+  </body>
+</html>

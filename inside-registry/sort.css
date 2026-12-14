@@ -1,0 +1,93 @@
+#sort-menu {
+  --ui-menu-width: 304px;
+  --sort-close-center-top: calc(var(--offset-offset_s) + var(--components-popup-menu-header_min-height_sticky) / 2);
+  --sort-close-center-right: calc(var(--offset-offset_s) + var(--offset-offset_3xs) + var(--components-popup-inline_height_closebutton) / 2);
+  position-anchor: --registry-sort-trigger;
+  inset: calc(anchor(center) - var(--sort-close-center-top)) calc(anchor(center) - var(--sort-close-center-right)) auto auto;
+  margin: 0;
+}
+
+#sort-menu .ui-menu__header {
+  padding-inline: calc(var(--offset-offset_xl) + var(--offset-offset_2xs)) var(--offset-offset_3xs);
+}
+
+#sort-title {
+  letter-spacing: 0.1em;
+}
+
+#sort-menu .sort-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--inline_height-inline_height_l);
+  column-gap: var(--offset-offset_3xs);
+  align-items: center;
+  padding-inline-end: 0;
+  cursor: default;
+}
+
+#sort-menu .sort-option > .ui-menu__choice {
+  align-self: stretch;
+  min-inline-size: 0;
+  cursor: pointer;
+}
+
+#sort-menu .sort-option:is(:hover, :focus-within) > .sort-direction:not(:hover, :active) {
+  --btn-bg-r: var(--background-background-color);
+}
+
+.sort-symbol {
+  display: inline-flex;
+  flex: none;
+  margin-inline-end: var(--offset-offset_s);
+  color: var(--icon-secondary_icon-color);
+}
+
+#sort-menu .ui-menu__choice-icon {
+  display: inline-flex;
+  inline-size: var(--icon-icon_size-icon-size_m);
+}
+
+[data-sort-symbol="responses"] > .icon24 {
+  clip-path: inset(0 12px 0 0);
+}
+
+.sort-arrow {
+  flex: none;
+  clip-path: inset(0 0 0 12px);
+}
+
+.is-descending > .sort-arrow {
+  transform: scaleY(-1);
+}
+
+.sort-direction > .sort-arrow {
+  display: block;
+  inline-size: 12px;
+  block-size: var(--icon-icon_size-icon-size_m);
+  overflow: hidden;
+  clip-path: none;
+}
+
+.sort-direction .icon24 {
+  display: block;
+  inline-size: var(--icon-icon_size-icon-size_m);
+  line-height: var(--icon-icon_size-icon-size_m);
+  translate: -12px 0;
+}
+
+.sort-trigger {
+  position: relative;
+  anchor-name: --registry-sort-trigger;
+}
+
+.sort-trigger > .sort-symbol {
+  margin-right: 0;
+}
+
+.sort-trigger:has(> .sort-arrow) > .sort-symbol {
+  clip-path: inset(0 12px 0 0);
+}
+
+.sort-trigger > .sort-arrow {
+  position: absolute;
+  inset: 4px 4px auto auto;
+}

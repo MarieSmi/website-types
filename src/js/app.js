@@ -42,17 +42,17 @@
   function scenarioForCard(comp, site) {
     return site === siteScenarios['type-blank'] ? 'type-blank' : scenarioBySiteType[comp];
   }
-  const rootSettings = 'Настройки в корне';
-  const separateSettings = 'Настройки отдельно';
+  const separateSettings = 'SabyDesign - Сайты';
+  const insideGroup = 'inside';
+  const insideScenario = 'inside-sites';
+  const showcaseScenario = 'inside-showcase-sites';
   const separateSuffix = '-separate';
   const baseScenario = (scenario) => scenario.replace(/-separate$/, '');
-  let separateRegistrySettings = false;
-  const registryScenario = (scenario) => scenario + (separateRegistrySettings ? separateSuffix : '');
+  const registryScenario = (scenario) => scenario + separateSuffix;
   const frame = DemoFrame.mount({
     stage,
     head: { title: '' }, // шапка без названия
     devices: [
-      { id: 'laptop', icon: 'laptop', label: 'Ноутбук', disabled: true },
       { id: 'monitor', icon: 'monitor', label: 'Монитор', size: '1600х900', name: 'монитор' },
     ],
     device: 'monitor',
@@ -61,11 +61,14 @@
         { id: 'catalog-add', title: 'Добавление виджета', hidden: true }, // пока скрыт
         { id: 'catalog-setup', title: 'В конструкторе', hidden: true },
       ] },
-      { group: rootSettings, items: settingsScenarios },
       { group: separateSettings, items: settingsScenarios.map((item) => ({
         ...item,
         id: item.id + separateSuffix,
       })) },
+      { group: insideGroup, items: [
+        { id: insideScenario, title: 'Конструктор - Сайты' },
+        { id: showcaseScenario, title: 'Витрина - Сайты' },
+      ] },
     ],
     // Окна и внешние виджеты пока внизу панели
     bottomScenarios: [
@@ -99,7 +102,7 @@
     ],
     links: [
       { title: 'Сайты - Васильева Елена', href: 'https://axure.tensor.ru/sabycrm-inter/%D1%81%D0%B0%D0%B9%D1%82%D1%8B.html' },
-      { title: 'Демо Popups', href: 'https://irinakratyuk.github.io/popups/' },
+      { title: 'Макет «Обратная связь»', href: 'https://irinakratyuk.github.io/popups/' },
     ],
     team: [
       { label: 'Design', name: 'Смирнова Мария', links: [
@@ -109,14 +112,13 @@
         { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a2074d-afd2-7c2b-a0bb-3d52051c939a&client=3' },
       ] },
     ],
-    value: { scenario: 'sites' }, // старт — «Реестр сайтов»; конструктор под ним собирается по data-scenario (catalog-setup), см. scenApply внизу
+    value: { scenario: insideScenario },
     onScale: (s) => { scale = s; },
     onChange: ({ scenario, variant }) => {
       const base = baseScenario(scenario);
       const separate = base !== scenario;
       const sample = siteScenarios[base];
       if (scenSyncing && (base === 'sites' || sample)) return;
-      if (base === 'sites' || sample) separateRegistrySettings = separate;
       cancelConstructorSwitch();
       if (sample && constructorScenario && !regToCard) {
         const request = ++constructorSwitchId;
@@ -132,10 +134,31 @@
       stage.dataset.scenario = scenario;
       stage.dataset.variant = variant ?? '';
       regShow(base === 'sites' || !!sample, sample, separate);
-      if (scenSyncing || base === 'sites' || sample) return;
+      const insideRegistry = $('#inside-reg');
+      const inside = scenario === insideScenario || scenario === showcaseScenario;
+      insideRegistry.hidden = !inside;
+      if (!insideRegistry.hidden && !insideRegistry.hasAttribute('src')) {
+        insideRegistry.src = insideRegistry.dataset.src;
+      }
+      if (inside) syncInsideSection();
+      if (scenSyncing || base === 'sites' || sample || inside) return;
       rsCloseParams();
       scenApply(scenario, variant);
     },
+  });
+
+  const insideRegistry = $('#inside-reg');
+  function syncInsideSection() {
+    if (insideRegistry.hidden) return;
+    const section = stage.dataset.scenario === showcaseScenario ? 'showcase' : 'constructor';
+    insideRegistry.contentWindow.postMessage({ type: 'inside:set-section', section }, location.origin);
+  }
+  insideRegistry.addEventListener('load', syncInsideSection);
+  window.addEventListener('message', (event) => {
+    if (event.origin !== location.origin || event.source !== insideRegistry.contentWindow ||
+        insideRegistry.hidden || event.data?.type !== 'inside:select-section') return;
+    if (event.data.section === 'showcase') frame.select(showcaseScenario);
+    if (event.data.section === 'constructor') frame.select(insideScenario);
   });
 
   // Панель сценариев: demo-frame даёт один уровень групп, разделы «Работа с окнами» и «Внешние виджеты» со сворачиванием,
@@ -168,14 +191,16 @@
   for (const g of scenGroups.slice(1)) {
     const options = g.nextElementSibling;
     const title = g.textContent.trim();
-    if (title === rootSettings || title === separateSettings) {
+    if (title === separateSettings) {
       const divider = el('div', 'ml__group');
       divider.setAttribute('role', 'separator');
       options.firstElementChild.after(divider);
     }
-    const section = scenSection(title, [options], title === rootSettings);
+    const section = scenSection(title, [options], title === separateSettings || title === insideGroup);
     g.replaceWith(section);
   }
+  const componentOptions = scenGroups[0].nextElementSibling;
+  if (!componentOptions.firstElementChild) componentOptions.remove();
   scenGroups[0].remove(); // у первой группы («Компоненты») заголовка нет: сценарии идут сразу
 
   // «Реестр сайтов» — прототип mariesmi.github.io/sites во фрейме поверх конструктора: стили и переходы у него свои.
@@ -3566,7 +3591,7 @@
       return;
     }
     const page = lsPage(lsActive);
-    const keepScenario = ['sites', 'catalog-add', 'catalog-setup', 'window-link', 'ext-add', 'ext-added', 'ext-page', 'ext-link'].includes(stage.dataset.scenario);
+    const keepScenario = ['sites', 'catalog-add', 'catalog-setup', 'window-link', 'ext-add', 'ext-added', 'ext-page', 'ext-link'].includes(baseScenario(stage.dataset.scenario));
     // страницы сценария с готовой карточкой (fixed) — не новые
     const isNew = page.blank && !page.fixed;
     const scenario = isNew ? 'new' : keepScenario ? stage.dataset.scenario : 'window-create';
@@ -3801,10 +3826,8 @@
 
   lsSetCollapsed(lsReadCollapsed());
   scenApply(stage.dataset.scenario);
-  // старт — «Реестр сайтов» поверх собранного конструктора
-  // (сборка могла переключить панель на «В конструкторе» через scenSync — возвращаем)
-  if (frame.value.scenario !== 'sites') frame.select('sites');
-  if (stage.dataset.scenario !== 'sites') { stage.dataset.scenario = 'sites'; regShow(true); }
+  // После сборки конструктора открываем стартовый сценарий и загружаем его реестр.
+  frame.select(insideScenario);
   // каталог выше секции с кнопкой дорисовывается вместе с картинками
   window.addEventListener('load', () => {
     if (!['window-link', 'ext-add', 'ext-added', 'ext-link'].includes(stage.dataset.scenario)) return;

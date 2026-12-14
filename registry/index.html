@@ -21,8 +21,12 @@
 <script src="../src/js/site-personal-data.js" defer></script>
 <script src="../src/js/extra-components.js"></script>
 <script>
-  if (new URLSearchParams(location.search).get('embed') === 'params') {
+  const embed = new URLSearchParams(location.search).get('embed');
+  if (embed === 'params') {
     document.documentElement.classList.add('is-params-embed');
+  }
+  if (embed === 'inside') {
+    document.documentElement.classList.add('is-inside-card');
   }
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.13.0/components/input/input.css">
@@ -280,6 +284,18 @@ html, body{
   border-radius: 8px;
   overflow: hidden;
   transform-origin: top left;
+}
+
+.is-inside-card #canvas { width: 100%; height: 100%; border-radius: 0; }
+.is-inside-card:not(.is-inside-ready) #canvas { visibility: hidden; }
+.is-inside-card :is(.accordion, .rail, .sitehead__back, .topbar--site .topbar__right, [data-site-publish], .btn--news-add,
+  .master__options, .component-group__remove, [data-comp-off]) {
+  display: none;
+}
+.is-inside-card .sitehead { padding-left: 12px; cursor: default; }
+.is-inside-card .sitehead:hover .sitehead__title { color: inherit; }
+.is-inside-card #regDetail :is(button:disabled, input:disabled, select:disabled) {
+  cursor: default;
 }
 
 /* Экран. Все семь лежат друг на друге, видимый — один. */
@@ -6413,14 +6429,14 @@ button.tpl-cat{ cursor: pointer; }
     'Тарасова Ксения', 'Комаров Глеб', 'Зайцева Полина', 'Медведев Илья', 'Сорокина Вера', 'Гусев Тимур', 'Карпова Алина'];
 
   /* всё, что видно на экранах сайта, — из визитов (V) и откликов (R) плитки */
-  function build(tile, k){
+  function build(tile, k, visitors){
     var link = $('.tile__link', tile).textContent.trim();
     var x = EXTRA[link];
     if (!x) return null;
     var type = TYPES[tile.dataset.comp] || TYPES.business;
     var nums = $$('.tile__num', tile);
     var V = num(nums[1].textContent), R = num(nums[0].textContent);
-    var U = Math.round(V / 1.38);                        // посетители: в среднем 1,38 визита
+    var U = visitors ?? Math.round(V / 1.38);            // посетители: в среднем 1,38 визита
     var fresh = Math.round(U * .72);
     var Sl = Math.round(R * type.conv);                  // продажи — часть откликов
     var sales = Sl * x.avg;
@@ -6682,6 +6698,7 @@ button.tpl-cat{ cursor: pointer; }
 
   var current = BILLING, origin = 'screen-1';
   var paramsEmbedded = document.documentElement.classList.contains('is-params-embed');
+  var insideCard = document.documentElement.classList.contains('is-inside-card');
   var embedImported = false;
   var embedSnapshot = {};
   window.regCatalogSite = function(){ return current; };
@@ -6716,7 +6733,7 @@ button.tpl-cat{ cursor: pointer; }
   var SITE_SALES = {}; // адрес сайта из шаблона → его точки продаж [{ name, price }]
   var SITE_TPL = {};   // адрес сайта из шаблона → { tpl, kind, title }: «Оформление» открывает его в конструкторе
   try {
-    var saved = JSON.parse(sessionStorage.getItem('reg-site') || 'null');
+    var saved = !insideCard && JSON.parse(sessionStorage.getItem('reg-site') || 'null');
     if (saved && (saved.site === BILLING || MODELS[saved.site])) { current = saved.site; origin = saved.origin || origin; }
   } catch (e) {}
 
@@ -6777,7 +6794,7 @@ button.tpl-cat{ cursor: pointer; }
   var parameterPages = [];
   var selectedProperties;
   var typeScenarioActive = false;
-  var separateComponentSettings = false;
+  var separateComponentSettings = insideCard;
   var componentSettingsNames = { delivery: 'Доставка', services: 'Услуги', restaurant: 'Электронное меню', hotel: 'Отели' };
   var typeScenarioSection = 'general';
   var typeScenarioPages = new Map();
@@ -7081,7 +7098,7 @@ button.tpl-cat{ cursor: pointer; }
     }
   });
   function reportCardType(){
-    if (paramsEmbedded || window.parent === window || !IDS.includes(location.hash.slice(2))) return;
+    if (insideCard || paramsEmbedded || window.parent === window || !IDS.includes(location.hash.slice(2))) return;
     window.parent.postMessage({ type: 'reg:show-card', site: current, comp: MODELS[current]?.comp }, '*');
   }
 
@@ -7114,8 +7131,17 @@ button.tpl-cat{ cursor: pointer; }
       if (id === 'screen-3' && window.regCompSet) window.regCompSet(siteComponents(),
         COMPONENT_SETTINGS[current] || (SITE_SALES[current] ? [{ id: 'restaurant', points: SITE_SALES[current], pages: PAGES[current] }] : []));
       var back = $('.sitehead', s);
-      back.setAttribute('href', '#/' + origin);
-      back.dataset.goto = origin;
+      if (insideCard) {
+        back.removeAttribute('href');
+        delete back.dataset.goto;
+        $$('.topbar__left > button, [data-site-design]', s).forEach(function(button){
+          button.setAttribute('aria-disabled', 'true');
+          button.tabIndex = -1;
+        });
+      } else {
+        back.setAttribute('href', '#/' + origin);
+        back.dataset.goto = origin;
+      }
       // адрес в редакторе домена — тот же, что подписан на плитке (подключённый домен, см. ../src/js/domain.js)
       var dom = $('[data-domain]', s);
       if (dom) dom.dataset.siteAddress = current;
@@ -7200,6 +7226,77 @@ button.tpl-cat{ cursor: pointer; }
   document.addEventListener('click', function(e){
     if (e.target.closest('.topbar--site [data-site-design]')) openConstructor();
   });
+
+  if (insideCard) {
+    var insideTemplates = {
+      'Доставка из ресторана': ['lozhka-food.saby.ws', 'Доставка из ресторана'],
+      'Красота': ['britva-barber.saby.ws', 'Салон красоты'],
+      'Услуги': ['britva-barber.saby.ws', 'Услуги и специалисты'],
+      'Отель': ['sosny-glamping.saby.ws', 'Номера и бронирование']
+    };
+
+    function lockSettings(){
+      var detail = $('#regDetail');
+      if (!detail) return;
+      $$('input, textarea, select, button, a[href], [tabindex], [contenteditable]', detail).forEach(function(control){
+        if (control.matches('input:not([type=checkbox],[type=radio],[type=file]), textarea')) control.readOnly = true;
+        else if (control.matches('[data-personal-document] > .btn--style-link')) {
+          control.setAttribute('aria-disabled', 'true');
+          control.tabIndex = -1;
+        }
+        else if (control.matches('input, select, button')) control.disabled = true;
+        else if (control.matches('a[href], [contenteditable]')) control.inert = true;
+        else control.tabIndex = -1;
+      });
+    }
+
+    document.addEventListener('click', function(e){
+      if (!e.target.closest('#regDetail, .topbar--site button[aria-disabled="true"]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+    document.addEventListener('keydown', function(e){
+      if (e.target.closest?.('#regDetail') && ['Enter', ' '].includes(e.key)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+
+    window.addEventListener('message', function(e){
+      if (e.source !== window.parent || e.origin !== location.origin ||
+          e.data?.type !== 'inside:open-site' || !e.data.site ||
+          document.documentElement.classList.contains('is-inside-ready')) return;
+      var site = e.data.site;
+      var existing = Object.values(MODELS).find(function(model){ return model.title === site.name; });
+      if (existing) current = existing.link;
+      else {
+        var [sample, label] = site.template
+          ? insideTemplates[site.template] || insideTemplates['Услуги']
+          : [BLANK_SITE, ''];
+        var source = window.REG_SAMPLE_CONTENT[sample] || { comp: '', shot: '' };
+        var visitors = num(site.visitors);
+        current = (slug(site.name) || 'site') + '-' + num(site.id) + '.example';
+        var tile = document.createElement('template');
+        tile.innerHTML = window.REG_TILE(Object.assign({}, source, {
+          title: site.name, logo: site.name, link: current, hero: site.name,
+          sub: site.address, label: label, share: '', num: num(site.responses),
+          visits: Math.round(visitors * 1.38)
+        }));
+        var example = EXTRA[sample];
+        EXTRA[current] = site.template === 'Красота' ? Object.assign({}, example, {
+          svc: ['стрижка и укладка', 'уход за волосами', 'маникюр', 'макияж']
+        }) : example;
+        MODELS[current] = build(tile.content.firstElementChild, num(site.id), visitors);
+        UNPUBLISHED[current] = !site.published;
+      }
+      apply(false, true);
+      lockSettings();
+      new MutationObserver(lockSettings).observe($('#regDetail'), { childList: true, subtree: true });
+      location.hash = '#/screen-2';
+      document.documentElement.classList.add('is-inside-ready');
+    });
+  }
+
   /* Карточка этого сайта по команде снаружи фрейма: после загрузки страницы — вкладка «Параметры» (screen-3),
      выход из конструктора (галочка или крестик) — «Страницы» (screen-2);
      «назад» из карточки — в реестр «Сайты» */
