@@ -106,7 +106,7 @@
     ],
     team: [
       { label: 'Design', name: 'Смирнова Мария', links: [
-        { title: 'Описание', href: 'https://project.sbis.ru/shared/disk/805483e0-8fbd-4b4a-8470-c879cfa44a94' },
+        { title: 'Описание', href: 'https://project.saby.ru/shared/disk/3d0bef02-c3a8-4cc0-b8c3-96c8c1ff87d9' },
       ] },
       { label: 'Develop', name: 'Сухоручкин Андрей', links: [
         { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a2074d-afd2-7c2b-a0bb-3d52051c939a&client=3' },
@@ -161,47 +161,13 @@
     if (event.data.section === 'constructor') frame.select(insideScenario);
   });
 
-  // Панель сценариев: demo-frame даёт один уровень групп, разделы «Работа с окнами» и «Внешние виджеты» со сворачиванием,
-  // заголовок первой группы убираем.
-  const scenGroups = [...frame.panel.querySelectorAll('.df-card--scen .df-group')];
-
-  // Раздел по умолчанию свёрнут
-  function scenSection(title, nodes, open = false) {
-    const head = el('button', 'pop-sec__head', `<span>${title}</span><span class="ico pop-sec__arrow">&#xE9C2;</span>`);
-    head.type = 'button';
-    const body = el('div', 'pop-sec__body');
-    body.hidden = !open;
-    function sync() {
-      head.setAttribute('aria-expanded', String(!body.hidden));
-      head.querySelector('.pop-sec__arrow').innerHTML = body.hidden ? '&#xE9C2;' : '&#xE9AA;';
-    }
-    sync();
-    body.append(...nodes);
-    head.addEventListener('click', () => {
-      body.hidden = !body.hidden;
-      sync();
-    });
-    const section = el('div', 'pop-sec');
-    section.append(head, body);
-    return section;
-  }
-
-  for (const g of scenGroups) g.classList.add('pop-sub');
-  // «Работа с окнами» и «Внешние виджеты» — сворачиваемые разделы на своих местах; заголовок группы становится заголовком раздела
-  for (const g of scenGroups.slice(1)) {
-    const options = g.nextElementSibling;
-    const title = g.textContent.trim();
-    if (title === separateSettings) {
-      const divider = el('div', 'ml__group');
-      divider.setAttribute('role', 'separator');
-      options.firstElementChild.after(divider);
-    }
-    const section = scenSection(title, [options], title === separateSettings || title === insideGroup);
-    g.replaceWith(section);
-  }
-  const componentOptions = scenGroups[0].nextElementSibling;
+  const [componentGroup, settingsGroup] = frame.panel.querySelectorAll('.df-card--scen .df-group');
+  const divider = el('div', 'ml__group');
+  divider.setAttribute('role', 'separator');
+  settingsGroup.nextElementSibling.firstElementChild.after(divider);
+  const componentOptions = componentGroup.nextElementSibling;
   if (!componentOptions.firstElementChild) componentOptions.remove();
-  scenGroups[0].remove(); // у первой группы («Компоненты») заголовка нет: сценарии идут сразу
+  componentGroup.remove(); // у первой группы («Компоненты») заголовка нет: сценарии идут сразу
 
   // «Реестр сайтов» — прототип mariesmi.github.io/sites во фрейме поверх конструктора: стили и переходы у него свои.
   // Грузится при первом открытии. После загрузки страницы сценарий начинается со стартового экрана реестра;

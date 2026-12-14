@@ -715,6 +715,35 @@ const blankSites = [
   })),
 ];
 const sites = [...templateSites];
+
+const showcaseTypesByTemplate = {
+  "Услуги": "services",
+  "Красота": "services",
+  "Отель": "hotel",
+  "Доставка из ресторана": "delivery",
+};
+
+const showcaseDetailsByName = {
+  "Эстетика": { category: "Салон красоты" },
+  "Биллинговые системы": { type: "services", category: "Сайт компании" },
+  "Биллинговые системы  2.0": { type: "services", category: "Сайт компании" },
+  "Озеры": { type: "restaurant", category: "Детские сады" },
+  "Виктория": { type: "restaurant", category: "Медицинские услуги" },
+  "“Дом моды”": { type: "services", category: "Магазины одежды" },
+  "Деревенька": { category: "Рестораны" },
+  "Доктор Мяу": { type: "services", category: "Ветеринарные услуги" },
+  "Авангард": { category: "Сайт компании" },
+  "Дом у реки": { type: "hotel", category: "Отдых" },
+  "У Михалыча": { type: "restaurant", category: "Кафе" },
+  "Рога и копыта": { category: "Сайт компании" },
+};
+
+for (const site of sites) {
+  if (!site.template) continue;
+  const details = showcaseDetailsByName[site.name];
+  site.showcaseType = details?.type ?? showcaseTypesByTemplate[site.template];
+  site.category = details?.category ?? site.template;
+}
 blankSites.forEach((site, index) => {
   // Первый сайт с чистого листа в третьей строке, следующие через четыре сайта с шаблоном.
   sites.splice(2 + index * 5, 0, site);

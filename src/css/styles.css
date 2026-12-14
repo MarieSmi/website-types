@@ -888,15 +888,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .df-panel .df-card--bottom { display: none; } /* «Работа с окнами/страницами» и «Внешние виджеты» скрыты на демо */
 .df-team__label { display: grid; width: auto; } /* в ките 54px: отступ до имён — только gap 8 из .df-team */
 .df-team__label::after { content: "Develop"; height: 0; overflow: hidden; visibility: hidden; } /* колонка подписей по самой широкой: имена дизайнеров и разработчика на одной линии */
-/* .df-panel — чтобы перекрыть сброс кнопок в demo-frame (.df-panel button) */
-.df-panel .pop-sec__head { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 6px 6px; font-size: 14px; letter-spacing: -.1974px; text-transform: uppercase; color: var(--text-text-color); }
-.df-panel .pop-sec:first-child .pop-sec__head { padding-top: 6px; }
-.pop-sec, .pop-sec__body { display: flex; flex-direction: column; gap: 2px; } /* как .df-card--scen: заголовок и белая группа */
-.pop-sec__body[hidden] { display: none; }
-.pop-sec__arrow { color: #8991a9; } /* icon/label_icon-color */
-/* отступы — из .df-group кита, регистр обычный: заглавными только разделы */
-.df-group.pop-sub { display: flex; align-items: center; justify-content: space-between; min-height: 24px; text-transform: none; }
-.df-group.pop-sub:first-child { padding-top: 0; }
+.df-card--scen > .df-group:first-child { padding-top: 6px; }
 /* неактивный сценарий: в ките disabled только снимает ховер, цвета — readonly-токены */
 .df-radio:disabled .df-radio__text { color: var(--text-readonly_text-color); }
 .df-radio:disabled .df-radio__box::before { border-color: var(--border-readonly_border-color); }

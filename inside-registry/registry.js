@@ -17,6 +17,7 @@ const search = document.getElementById("search");
 const filterButton = document.querySelector(".filter-trigger");
 const regionList = document.getElementById("regions");
 const registryDetail = document.querySelector(".detail");
+const resultsColumn = document.getElementById("results-column");
 let region = 0;
 
 for (const site of sites) {
@@ -161,8 +162,21 @@ function highlightMatch(value, query) {
   return result + esc(text.slice(start));
 }
 
-function siteRow(site, query) {
+const showcaseTypeIcons = {
+  services: ["EB5F", "Сайт услуг"],
+  hotel: ["E64E", "Сайт отеля"],
+  restaurant: ["E93D", "Электронное меню"],
+  delivery: ["E683", "Сайт доставки"],
+};
+
+function siteStatusIcon(kind, glyph, label) {
+  return `<span class="site-status__${kind}" role="img" aria-label="${esc(label)}" title="${esc(label)}">${iconHtml(glyph)}</span>`;
+}
+
+function siteRow(site, query, showcase) {
   const highlight = (value) => highlightMatch(value, query);
+  const type = showcase && showcaseTypeIcons[site.showcaseType];
+  const verified = site.verified ? siteStatusIcon("verified", "EB4D", "Проверено дизайнером") : "";
   return `<div class="site-row" role="listitem" data-site-id="${site.id}">
     <span class="site-row__check checkbox checkbox--outlined" aria-hidden="true">
       <span class="checkbox__box"></span>
@@ -174,12 +188,17 @@ function siteRow(site, query) {
       </span>
       ${site.company ? `<span class="company-line"><span class="company">${highlight(site.company)}</span><span class="inn">${highlight(site.inn)}</span></span>` : ""}
     </span></span>
-    <span class="site-status">${site.verified ? `<span role="img" aria-label="Проверено дизайнером">${iconHtml("EB4D")}</span>` : ""}</span>
+    <span class="site-status">
+      ${type ? siteStatusIcon("type", ...type) : ""}
+      ${verified}
+      ${showcase ? siteStatusIcon("publication", "E9BC", site.published ? "Опубликован" : "Не опубликован") : ""}
+    </span>
     <span class="metrics"><span>${esc(site.date)}</span><span>${esc(site.visitors)}</span><span>${esc(site.responses)}</span></span>
+    ${showcase ? `<span class="site-category" title="${esc(site.category)}">${esc(site.category)}</span>` : ""}
     <span class="site-row__commands" aria-hidden="true">
-      <span class="btn btn--ghost btn--style-label btn--icon">
+      ${showcase ? "" : `<span class="btn btn--ghost btn--style-label btn--icon">
         <span class="btn__icon">${icon(site.published ? "E62F" : "E631")}</span>
-      </span>
+      </span>`}
       <span class="btn btn--ghost btn--style-danger btn--icon">
         <span class="btn__icon">${icon("E65C")}</span>
       </span>
@@ -188,7 +207,10 @@ function siteRow(site, query) {
 }
 
 function render() {
-  const sectionSites = registrySection === "showcase" ? sites.filter((site) => site.template) : sites;
+  const showcase = registrySection === "showcase";
+  registryDetail.classList.toggle("detail--showcase", showcase);
+  resultsColumn.textContent = showcase ? "Заказы" : "Отклики";
+  const sectionSites = showcase ? sites.filter((site) => site.template) : sites;
   const regionCounts = new Map();
   for (const site of sectionSites) {
     regionCounts.set(site.regionId, (regionCounts.get(site.regionId) ?? 0) + 1);
@@ -217,7 +239,7 @@ function render() {
       (filters.published === null || site.published === filters.published),
   );
   sortRegistrySites(visible);
-  rows.innerHTML = visible.map((site) => siteRow(site, query)).join("");
+  rows.innerHTML = visible.map((site) => siteRow(site, query, showcase)).join("");
   emptyResult.hidden = visible.length > 0;
   registryDetail.classList.toggle("empty-registry", !visible.length);
   drawFilterChips();
@@ -281,6 +303,7 @@ function openSiteCard(row) {
   for (const element of cardBackground) element.inert = true;
   siteCard = document.createElement("section");
   siteCard.id = "site-card";
+  siteCard.tabIndex = -1;
   siteCard.setAttribute("role", "dialog");
   siteCard.setAttribute("aria-modal", "true");
   siteCard.setAttribute("aria-label", `Карточка сайта «${site.name}»`);
@@ -299,7 +322,7 @@ function openSiteCard(row) {
   const close = siteCard.querySelector("#card-close");
   close.addEventListener("click", closeSiteCard);
   stage.append(siteCard);
-  close.focus();
+  siteCard.focus({ preventScroll: true });
 }
 
 rows.addEventListener("click", (event) => {
