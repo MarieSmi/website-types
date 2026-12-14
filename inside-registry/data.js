@@ -716,33 +716,32 @@ const blankSites = [
 ];
 const sites = [...templateSites];
 
-const showcaseTypesByTemplate = {
-  "Услуги": "services",
-  "Красота": "services",
-  "Отель": "hotel",
-  "Доставка из ресторана": "delivery",
+const componentsByTemplate = {
+  "Услуги": { id: "services", sample: "britva-barber.saby.ws", label: "Услуги и специалисты" },
+  "Красота": { id: "services", sample: "britva-barber.saby.ws", label: "Салон красоты" },
+  "Отель": { id: "hotel", sample: "sosny-glamping.saby.ws", label: "Номера и бронирование" },
+  "Доставка из ресторана": { id: "delivery", sample: "lozhka-food.saby.ws", label: "Доставка из ресторана" },
 };
 
-const showcaseDetailsByName = {
-  "Эстетика": { category: "Салон красоты" },
-  "Биллинговые системы": { type: "services", category: "Сайт компании" },
-  "Биллинговые системы  2.0": { type: "services", category: "Сайт компании" },
-  "Озеры": { type: "restaurant", category: "Детские сады" },
-  "Виктория": { type: "restaurant", category: "Медицинские услуги" },
-  "“Дом моды”": { type: "services", category: "Магазины одежды" },
-  "Деревенька": { category: "Рестораны" },
-  "Доктор Мяу": { type: "services", category: "Ветеринарные услуги" },
-  "Авангард": { category: "Сайт компании" },
-  "Дом у реки": { type: "hotel", category: "Отдых" },
-  "У Михалыча": { type: "restaurant", category: "Кафе" },
-  "Рога и копыта": { category: "Сайт компании" },
+const showcaseCategoriesByName = {
+  "Эстетика": "Салон красоты",
+  "Биллинговые системы": "Сайт компании",
+  "Биллинговые системы  2.0": "Сайт компании",
+  "Озеры": "Детские сады",
+  "Виктория": "Медицинские услуги",
+  "“Дом моды”": "Магазины одежды",
+  "Деревенька": "Рестораны",
+  "Доктор Мяу": "Ветеринарные услуги",
+  "Авангард": "Сайт компании",
+  "Дом у реки": "Отдых",
+  "У Михалыча": "Кафе",
+  "Рога и копыта": "Сайт компании",
 };
 
 for (const site of sites) {
   if (!site.template) continue;
-  const details = showcaseDetailsByName[site.name];
-  site.showcaseType = details?.type ?? showcaseTypesByTemplate[site.template];
-  site.category = details?.category ?? site.template;
+  site.component = componentsByTemplate[site.template];
+  site.category = showcaseCategoriesByName[site.name] ?? site.template;
 }
 blankSites.forEach((site, index) => {
   // Первый сайт с чистого листа в третьей строке, следующие через четыре сайта с шаблоном.

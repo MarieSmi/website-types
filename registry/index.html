@@ -7228,13 +7228,6 @@ button.tpl-cat{ cursor: pointer; }
   });
 
   if (insideCard) {
-    var insideTemplates = {
-      'Доставка из ресторана': ['lozhka-food.saby.ws', 'Доставка из ресторана'],
-      'Красота': ['britva-barber.saby.ws', 'Салон красоты'],
-      'Услуги': ['britva-barber.saby.ws', 'Услуги и специалисты'],
-      'Отель': ['sosny-glamping.saby.ws', 'Номера и бронирование']
-    };
-
     function lockSettings(){
       var detail = $('#regDetail');
       if (!detail) return;
@@ -7267,19 +7260,20 @@ button.tpl-cat{ cursor: pointer; }
           e.data?.type !== 'inside:open-site' || !e.data.site ||
           document.documentElement.classList.contains('is-inside-ready')) return;
       var site = e.data.site;
-      var existing = Object.values(MODELS).find(function(model){ return model.title === site.name; });
+      var component = site.component;
+      var existing = Object.values(MODELS).find(function(model){
+        return model.title === site.name && (model.comp || '') === (component?.id || '');
+      });
       if (existing) current = existing.link;
       else {
-        var [sample, label] = site.template
-          ? insideTemplates[site.template] || insideTemplates['Услуги']
-          : [BLANK_SITE, ''];
+        var sample = component?.sample || BLANK_SITE;
         var source = window.REG_SAMPLE_CONTENT[sample] || { comp: '', shot: '' };
         var visitors = num(site.visitors);
         current = (slug(site.name) || 'site') + '-' + num(site.id) + '.example';
         var tile = document.createElement('template');
         tile.innerHTML = window.REG_TILE(Object.assign({}, source, {
           title: site.name, logo: site.name, link: current, hero: site.name,
-          sub: site.address, label: label, share: '', num: num(site.responses),
+          sub: site.address, comp: component?.id || '', label: component?.label || '', share: '', num: num(site.responses),
           visits: Math.round(visitors * 1.38)
         }));
         var example = EXTRA[sample];

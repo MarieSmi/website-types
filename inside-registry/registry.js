@@ -175,7 +175,7 @@ function siteStatusIcon(kind, glyph, label) {
 
 function siteRow(site, query, showcase) {
   const highlight = (value) => highlightMatch(value, query);
-  const type = showcase && showcaseTypeIcons[site.showcaseType];
+  const type = showcase && showcaseTypeIcons[site.component?.id];
   const verified = site.verified ? siteStatusIcon("verified", "EB4D", "Проверено дизайнером") : "";
   return `<div class="site-row" role="listitem" data-site-id="${site.id}">
     <span class="site-row__check checkbox checkbox--outlined" aria-hidden="true">
@@ -193,8 +193,9 @@ function siteRow(site, query, showcase) {
       ${verified}
       ${showcase ? siteStatusIcon("publication", "E9BC", site.published ? "Опубликован" : "Не опубликован") : ""}
     </span>
-    <span class="metrics"><span>${esc(site.date)}</span><span>${esc(site.visitors)}</span><span>${esc(site.responses)}</span></span>
-    ${showcase ? `<span class="site-category" title="${esc(site.category)}">${esc(site.category)}</span>` : ""}
+    <span class="metrics"><span>${esc(site.date)}</span><span>${esc(site.visitors)}</span><span>${esc(site.responses)}</span>
+      ${showcase ? `<span class="site-category" title="${esc(site.category)}">${esc(site.category)}</span>` : ""}
+    </span>
     <span class="site-row__commands" aria-hidden="true">
       ${showcase ? "" : `<span class="btn btn--ghost btn--style-label btn--icon">
         <span class="btn__icon">${icon(site.published ? "E62F" : "E631")}</span>
