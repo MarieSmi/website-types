@@ -10,6 +10,7 @@ const templateSites = [
     visitors: "6 678",
     responses: "",
     template: "Услуги",
+    network: true,
     verified: "",
     id: 0,
     regionId: 1,
@@ -24,6 +25,9 @@ const templateSites = [
     visitors: "12",
     responses: "",
     template: "Доставка из ресторана",
+    siteType: "restaurant",
+    network: true,
+    externalDomain: true,
     verified: "",
     id: 1,
     regionId: 1,
@@ -115,6 +119,7 @@ const templateSites = [
     visitors: "5",
     responses: "1",
     template: "Отель",
+    externalDomain: true,
     verified: "",
     id: 6,
     regionId: 4,
@@ -741,6 +746,7 @@ const showcaseCategoriesByName = {
 for (const site of sites) {
   if (!site.template) continue;
   site.component = componentsByTemplate[site.template];
+  site.siteType ??= site.component?.id;
   site.category = showcaseCategoriesByName[site.name] ?? site.template;
 }
 blankSites.forEach((site, index) => {

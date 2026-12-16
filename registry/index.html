@@ -6956,9 +6956,7 @@ button.tpl-cat{ cursor: pointer; }
       item.setAttribute('aria-pressed', item === row);
     });
     selectedProperties = parameterPages[row.dataset.pageIndex];
-    var designButton = $('#screen-3 [data-site-design]');
     var addButton = $('#screen-3 .btn--news-add');
-    if (designButton) designButton.hidden = key !== 'general' && !(selectedProperties && !selectedProperties.group);
     if (addButton) {
       var addLabel = { news: 'Добавить новость', products: 'Добавить товар', 'venue-photos': 'Добавить фотографию' }[key];
       addButton.hidden = !addLabel;

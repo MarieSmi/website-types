@@ -4,7 +4,41 @@ const emptyFilters = () => ({
   companies: [],
   verified: null,
   published: null,
+  siteType: null,
+  network: null,
+  externalDomain: null,
 });
+const filterFlags = [
+  ["verified", "Проверенные", "Непроверенные"],
+  ["published", "Опубликованные", "Неопубликованные"],
+];
+const showcaseFlags = [
+  ["network", "Сетевые"],
+  ["externalDomain", "С внешними доменами"],
+];
+const siteTypeLabels = {
+  restaurant: "Электронное меню",
+  delivery: "Сайты доставки",
+  services: "Сайты услуг",
+  hotel: "Отели",
+};
+function visibleFilters({ siteType, network, externalDomain, ...common }) {
+  return registrySection === "showcase"
+    ? { ...common, siteType, network, externalDomain }
+    : common;
+}
+function selectedConditions(value) {
+  const conditions = filterFlags
+    .filter(([field]) => value[field] !== null)
+    .map(([field, yes, no]) => ({ field, label: value[field] ? yes : no }));
+  if (registrySection === "showcase") {
+    if (value.siteType)
+      conditions.push({ field: "siteType", label: siteTypeLabels[value.siteType] });
+    for (const [field, label] of showcaseFlags)
+      if (value[field]) conditions.push({ field, label });
+  }
+  return conditions;
+}
 const copyFilters = (value) => ({
   ...value,
   templates: [...value.templates],
@@ -15,10 +49,6 @@ let filters = emptyFilters(),
   filterOpen = false,
   templateDraft = null;
 function drawFilterChips() {
-  filterButton.classList.toggle(
-    "has-filters",
-    JSON.stringify(filters) !== JSON.stringify(emptyFilters()),
-  );
   let chips = document.getElementById("filter-chips");
   if (!chips) {
     chips = document.createElement("div");
@@ -26,64 +56,26 @@ function drawFilterChips() {
     chips.setAttribute("aria-label", "Применённые фильтры");
     filterButton.before(chips);
   }
-  const entries = [
-    ...filters.templates.map((value) => ({
-      field: "templates",
-      value,
-      label: value,
-    })),
-    ...filters.companies.map((value) => ({
-      field: "companies",
-      value,
-      label: value,
-    })),
-    ...["verified", "published"]
-      .filter((field) => filters[field] !== null)
-      .map((field) => ({
-        field,
-        label:
-          field === "verified"
-            ? filters[field]
-              ? "Проверенные"
-              : "Непроверенные"
-            : filters[field]
-              ? "Опубликованные"
-              : "Неопубликованные",
-      })),
+  const labels = [
+    ...filters.templates,
+    ...filters.companies,
+    ...selectedConditions(filters).map(({ label }) => label),
   ];
-  chips.innerHTML = entries
-    .map(
-      ({ field, value, label }) =>
-        '<div class="filter-chip"><button class="filter-chip-label" data-edit-filter title="' +
-        esc(label) +
-        '">' +
-        esc(label) +
-        '</button><button class="filter-chip-clear" data-remove-filter="' +
-        field +
-        '" ' +
-        (value !== undefined ? 'data-value="' + esc(value) + '"' : "") +
-        ' aria-label="Убрать фильтр ' +
-        esc(label) +
-        '">' +
-        iconHtml("E66C") +
-        "</button></div>",
-    )
-    .join("");
+  chips.innerHTML = labels.length ? `
+    <div class="filter-chip">
+      <button type="button" class="filter-chip-label" data-edit-filter>${esc(labels.join(", "))}</button>
+      <button type="button" class="filter-chip-clear" data-clear-filters aria-label="Сбросить применённые фильтры">${iconHtml("E66C")}</button>
+    </div>`.trim() : "";
 }
 document.addEventListener("click", (event) => {
-  const remove = event.target.closest("[data-remove-filter]");
-  if (remove) {
-    const field = remove.dataset.removeFilter;
-    if (Array.isArray(filters[field]))
-      filters[field] = filters[field].filter(
-        (value) => value !== remove.dataset.value,
-      );
-    else filters[field] = null;
+  if (event.target.closest("[data-clear-filters]")) {
+    filters = { ...filters, ...visibleFilters(emptyFilters()) };
     render();
     if (filterOpen) {
       draft = copyFilters(filters);
       drawFilter();
     }
+    filterButton.focus();
     return;
   }
   if (event.target.closest("[data-edit-filter]") && !filterOpen)
@@ -200,6 +192,35 @@ function layoutFilterValues() {
 }
 const filterValuesObserver = new ResizeObserver(layoutFilterValues);
 document.fonts.ready.then(layoutFilterValues);
+function availableConditions(showcase) {
+  const flags = filterFlags
+    .filter(([field]) => draft[field] === null)
+    .map(([field, label]) => `<span><button data-flag="${field}" data-value="true" aria-pressed="false">${label}</button><b aria-hidden="true"></b><button data-flag="${field}" data-value="false" aria-pressed="false">Нет</button></span>`)
+    .join("");
+  if (!showcase) return flags;
+
+  const chip = (label, attributes) => `<button type="button" class="chips chips--add chips--add-filter" title="${label}" ${attributes}><span class="chips__caption">${label}</span></button>`;
+  const types = draft.siteType ? "" : `
+    ${chip("Сайты", 'id="site-type-trigger" popovertarget="site-type-menu"')}
+    <div id="site-type-menu" class="ui-menu" popover role="group" aria-label="Типы сайтов">
+      <ul class="ui-menu__list">
+        ${Object.entries(siteTypeLabels).map(([type, label]) =>
+          `<li><label class="ui-menu__item ui-menu__choice">
+            <input type="radio" class="ui-menu__radio" name="site-type" value="${type}">
+            <span class="ui-menu__radio-marker" aria-hidden="true"></span>
+            <span class="ui-menu__choice-text">${label}</span>
+          </label></li>`
+        ).join("")}
+      </ul>
+      <button type="button" class="close-button close-button--external ui-menu__external-close" popovertarget="site-type-menu" popovertargetaction="hide" aria-label="Закрыть меню типов сайтов"></button>
+    </div>`;
+  const right = showcaseFlags.filter(([field]) => !draft[field]).map(([field, label]) =>
+    chip(label, `data-flag="${field}" data-value="true"`)
+  ).join("");
+  if (!flags && !types && !right) return "";
+  return `<div class="filter-options-column">${types}${flags}</div><div class="filter-options-column">${right}</div>`;
+}
+
 function drawFilter() {
   let panel = document.getElementById("filter-panel");
   if (!panel) {
@@ -213,28 +234,19 @@ function drawFilter() {
     );
     stage.append(panel);
   }
-  const flagLabels = [
-    ["verified", "Проверенные", "Непроверенные"],
-    ["published", "Опубликованные", "Неопубликованные"],
-  ];
-  const selectedFlags = flagLabels
-    .filter(([field]) => draft[field] !== null)
-    .map(
-      ([field, yes, no]) =>
-        '<div class="filter-selected-condition"><button class="filter-condition-label">' +
-        (draft[field] ? yes : no) +
-        '</button><button class="filter-condition-remove" data-remove-flag="' +
-        field +
-        '" aria-label="Убрать условие ' +
-        (draft[field] ? yes : no) +
-        '">' +
-        iconHtml("E66C") +
-        "</button></div>",
-    )
-    .join("");
+  const showcase = registrySection === "showcase";
+  panel.classList.toggle("filter-panel--showcase", showcase);
+  const selectedFlags = selectedConditions(draft).map(({ field, label }) => {
+    const caption = showcase
+      ? `<span>${label}</span>`
+      : `<button class="filter-condition-label">${label}</button>`;
+    return `<div class="filter-selected-condition">${caption}<button class="filter-condition-remove" data-remove-flag="${field}" aria-label="Убрать условие ${label}">${iconHtml("E66C")}</button></div>`;
+  }).join("");
+  const available = availableConditions(showcase);
+  const current = JSON.stringify(visibleFilters(draft));
   const dirty =
-    JSON.stringify(draft) !== JSON.stringify(emptyFilters()) ||
-    JSON.stringify(draft) !== JSON.stringify(filters);
+    current !== JSON.stringify(visibleFilters(emptyFilters())) ||
+    current !== JSON.stringify(visibleFilters(filters));
   panel.innerHTML =
     '<div class="filter-main"><div class="filter-title"><img src="assets/6d0b9.svg" width="14" height="14" alt=""><span>ФИЛЬТР</span><div class="filter-actions" ' +
     (!dirty ? "hidden" : "") +
@@ -247,25 +259,9 @@ function drawFilter() {
     filterField("companies", "Организация", "Выберите организацию") +
     selectedFlags +
     '</div></div><div class="filter-extra" ' +
-    (flagLabels.every(([field]) => draft[field] !== null) ? "hidden" : "") +
+    (!available ? "hidden" : "") +
     '><div>МОЖНО ОТОБРАТЬ</div><div class="filter-flags">' +
-    flagLabels
-      .filter(([field]) => draft[field] === null)
-      .map(
-        ([field, label]) =>
-          '<span><button data-flag="' +
-          field +
-          '" data-value="true" aria-pressed="' +
-          (draft[field] === true) +
-          '">' +
-          label +
-          '</button><b aria-hidden="true"></b><button data-flag="' +
-          field +
-          '" data-value="false" aria-pressed="' +
-          (draft[field] === false) +
-          '">Нет</button></span>',
-      )
-      .join("") +
+    available +
     "</div></div>";
   filterValuesObserver.disconnect();
   panel
@@ -350,6 +346,13 @@ filterButton.addEventListener("click", () => {
 document.addEventListener("input", (event) => {
   if (event.target.matches("[data-lookup-input]")) searchLookup(event.target);
 });
+document.addEventListener("change", (event) => {
+  const type = event.target.closest("#site-type-menu .ui-menu__radio:checked");
+  if (!type) return;
+  draft.siteType = type.value;
+  drawFilter();
+  document.querySelector('[data-remove-flag="siteType"]').focus();
+});
 document.addEventListener("keydown", (event) => {
   const input = event.target.closest("[data-lookup-input]");
   if (!input) return;
@@ -399,7 +402,7 @@ document.addEventListener("keydown", (event) => {
 });
 document.addEventListener("click", (event) => {
   const wasInsideFilter = Boolean(
-    event.target.closest("#filter-panel, #template-panel, #company-panel"),
+    event.target.closest("#filter-panel, #template-panel, #company-panel, [data-edit-filter]"),
   );
   if (event.target.closest("[data-close-suggestions]")) {
     hideSuggestions();
@@ -438,7 +441,7 @@ document.addEventListener("click", (event) => {
   if (!event.target.closest(".lookup-field")) hideSuggestions();
   if (event.target.closest("#filter-close")) closeFilter();
   if (event.target.closest("#filter-reset")) {
-    draft = emptyFilters();
+    draft = { ...draft, ...visibleFilters(emptyFilters()) };
     drawFilter();
   }
   if (event.target.closest("#filter-apply")) {
@@ -449,8 +452,11 @@ document.addEventListener("click", (event) => {
   }
   const removeFlag = event.target.closest("[data-remove-flag]");
   if (removeFlag) {
-    draft[removeFlag.dataset.removeFlag] = null;
+    const field = removeFlag.dataset.removeFlag;
+    draft[field] = null;
     drawFilter();
+    if (registrySection === "showcase")
+      document.querySelector(field === "siteType" ? "#site-type-trigger" : `[data-flag="${field}"]`)?.focus();
     return;
   }
   const flag = event.target.closest("[data-flag]");
@@ -459,6 +465,8 @@ document.addEventListener("click", (event) => {
       value = flag.dataset.value === "true";
     draft[field] = draft[field] === value ? null : value;
     drawFilter();
+    if (registrySection === "showcase")
+      document.querySelector(`[data-remove-flag="${field}"]`)?.focus();
   }
   if (
     filterOpen &&
@@ -747,6 +755,7 @@ function enhanceSearchFields(root = document) {
 enhanceSearchFields();
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || !filterOpen) return;
+  if (document.querySelector("#site-type-menu:popover-open")) return;
   if (document.getElementById("template-panel")) closeTemplates();
   else if (document.getElementById("company-panel")) closeCompanies();
   else {

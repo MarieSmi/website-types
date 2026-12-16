@@ -60,6 +60,7 @@ function switchRegistrySection(section) {
   const restoreFocus = sectionMenu?.contains(document.activeElement);
   closeSectionMenu();
   if (siteCard) closeSiteCard();
+  if (filterOpen) closeFilter();
   registrySection = section;
   drawNavigation();
   if (restoreFocus) nav.querySelector(`[data-section="${section}"]`).focus();
@@ -175,7 +176,7 @@ function siteStatusIcon(kind, glyph, label) {
 
 function siteRow(site, query, showcase) {
   const highlight = (value) => highlightMatch(value, query);
-  const type = showcase && showcaseTypeIcons[site.component?.id];
+  const type = showcase && showcaseTypeIcons[site.siteType];
   const verified = site.verified ? siteStatusIcon("verified", "EB4D", "Проверено дизайнером") : "";
   return `<div class="site-row" role="listitem" data-site-id="${site.id}">
     <span class="site-row__check checkbox checkbox--outlined" aria-hidden="true">
@@ -237,7 +238,12 @@ function render() {
         filters.companies.includes(site.company || "")) &&
       (filters.verified === null ||
         Boolean(site.verified) === filters.verified) &&
-      (filters.published === null || site.published === filters.published),
+      (filters.published === null || site.published === filters.published) &&
+      (!showcase || (
+        (!filters.siteType || site.siteType === filters.siteType) &&
+        (!filters.network || site.network) &&
+        (!filters.externalDomain || site.externalDomain)
+      )),
   );
   sortRegistrySites(visible);
   rows.innerHTML = visible.map((site) => siteRow(site, query, showcase)).join("");
