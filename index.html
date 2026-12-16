@@ -418,13 +418,15 @@
               <!-- Редактор домена (Figma DRIJUUCPNarHomYAJ5eMqn, 14:1683) — та же разметка, что на вкладке «Данные» реестра; стили src/css/domain.css, поведение src/js/domain.js -->
               <div class="dom dom--saby" data-domain>
                 <div class="dom__form">
-                  <label class="dom__input"><input class="dom__text" type="text" placeholder="mycompany" aria-label="Адрес сайта" spellcheck="false" autocomplete="off"><span class="dom__zone">.saby.ru</span></label>
+                  <div class="dom__field">
+                    <label class="dom__input"><input class="dom__text" type="text" placeholder="mycompany" aria-label="Адрес сайта" aria-describedby="builderDomainStatus" spellcheck="false" autocomplete="off"><span class="dom__zone">.saby.ru</span></label>
+                    <div class="dom__status" id="builderDomainStatus">Подключите домен на saby.ru или настройте свой по <span class="dom__link">инструкции</span></div>
+                  </div>
                   <div class="dom__btns">
                     <button class="dom__btn dom__btn--primary" type="button" data-dom-act="connect">Подключить</button>
                     <button class="dom__btn dom__btn--pale" type="button" data-dom-act="type">Свой домен</button>
                   </div>
                 </div>
-                <div class="dom__status">Подключите домен на saby.ru или настройте свой по <span class="dom__link">инструкции</span></div>
               </div>
               <span class="rs-site__label">Владелец</span><span class="rs-site__owner"><span class="rs-site__val">Тензор, ООО</span><span class="ico rs-site__clear" aria-hidden="true">&#xE66C;</span></span>
               <span class="rs-site__label">Иконка сайта (favicon)</span><button class="rs-site__favicon" type="button" aria-label="Иконка сайта (favicon)"><img src="assets/img/favicon.png" width="26" height="26" alt=""></button>

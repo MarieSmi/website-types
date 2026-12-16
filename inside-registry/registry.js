@@ -18,7 +18,16 @@ const filterButton = document.querySelector(".filter-trigger");
 const regionList = document.getElementById("regions");
 const registryDetail = document.querySelector(".detail");
 const resultsColumn = document.getElementById("results-column");
+const bulkToggle = document.getElementById("bulk-toggle");
+const bulkActions = document.getElementById("bulk-actions");
 let region = 0;
+
+bulkToggle.addEventListener("click", () => {
+  const active = bulkActions.hidden;
+  bulkActions.hidden = !active;
+  bulkToggle.setAttribute("aria-pressed", String(active));
+  bulkToggle.textContent = icon(active ? "EB8E" : "E644");
+});
 
 for (const site of sites) {
   site.regionId ??= 1;

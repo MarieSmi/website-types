@@ -1770,7 +1770,6 @@ html, body{
 .is-params-embed, .is-params-embed body{ background: transparent; }
 .is-params-embed #canvas{ width: 100%; height: 100%; border-radius: 0; }
 .is-publish-params :is(#canvas, #screen-3, #screen-3 > .workspace){ background: transparent; }
-.is-publish-params .master--data .master__item:not(:hover, .master__item--selected, .is-hover, .is-drag){ background: transparent; }
 .is-params-embed.is-overlay-open #canvas{
   left: var(--params-left);
   top: var(--params-top);
@@ -1785,10 +1784,6 @@ html, body{
 .is-params-embed .master--data{ width: 200px; }
 .is-params-embed #regDetail{ margin-top: 0; padding-top: 0; overflow-wrap: anywhere; }
 .is-params-embed :is(.rs-site__props, .comp-props){ white-space: normal; grid-auto-rows: minmax(24px, auto); }
-.is-params-embed #regSite .dom__form{ flex-wrap: wrap; }
-/* 440 px минус две кнопки по 124 px и зазоры 10 и 8 px. */
-.is-params-embed #regSite .dom__input{ flex: 0 0 174px; max-width: 100%; }
-.is-params-embed #regSite .dom__btns{ flex-wrap: wrap; max-width: 100%; }
 .is-params-embed #regSite .rs-site__props{ container: site-properties / inline-size; }
 /* Около 150 px на метку с зазором и 440 px на редактор. */
 @container site-properties (width < 590px){
@@ -4090,13 +4085,15 @@ button.tpl-cat{ cursor: pointer; }
                   <!-- Редактор домена (Figma DRIJUUCPNarHomYAJ5eMqn, 14:1683). Состояние Default; дальше — скрипт «Редактор домена» -->
                   <div class="dom dom--saby" data-domain>
                     <div class="dom__form">
-                      <label class="dom__input"><input class="dom__text" type="text" placeholder="mycompany" aria-label="Адрес сайта" spellcheck="false" autocomplete="off"><span class="dom__zone">.saby.ru</span></label>
+                      <div class="dom__field">
+                        <label class="dom__input"><input class="dom__text" type="text" placeholder="mycompany" aria-label="Адрес сайта" aria-describedby="regDomainStatus" spellcheck="false" autocomplete="off"><span class="dom__zone">.saby.ru</span></label>
+                        <div class="dom__status" id="regDomainStatus">Подключите домен на saby.ru или настройте свой по <span class="dom__link">инструкции</span></div>
+                      </div>
                       <div class="dom__btns">
                         <button class="dom__btn dom__btn--primary" type="button" data-dom-act="connect">Подключить</button>
                         <button class="dom__btn dom__btn--pale" type="button" data-dom-act="type">Свой домен</button>
                       </div>
                     </div>
-                    <div class="dom__status">Подключите домен на saby.ru или настройте свой по <span class="dom__link">инструкции</span></div>
                   </div>
                   <span class="rs-site__label">Владелец</span><span class="rs-site__owner"><span class="rs-site__val">Тензор, ООО</span><i class="icon rs-site__clear" aria-hidden="true">&#xE66C;</i></span>
                   <span class="rs-site__label">Иконка сайта (favicon)</span><button class="rs-site__favicon" type="button" aria-label="Иконка сайта (favicon)"><img src="../assets/img/favicon.png" width="26" height="26" alt=""></button>
@@ -6794,7 +6791,7 @@ button.tpl-cat{ cursor: pointer; }
   var parameterPages = [];
   var selectedProperties;
   var typeScenarioActive = false;
-  var separateComponentSettings = insideCard;
+  var separateComponentSettings = insideCard || paramsEmbedded;
   var componentSettingsNames = { delivery: 'Доставка', services: 'Услуги', restaurant: 'Электронное меню', hotel: 'Отели' };
   var typeScenarioSection = 'general';
   var typeScenarioPages = new Map();
