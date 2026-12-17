@@ -4034,8 +4034,8 @@ html, body{
                   <div class="dom dom--saby" data-domain>
                     <div class="dom__form">
                       <div class="dom__field">
-                        <label class="dom__input"><input class="dom__text" type="text" placeholder="mycompany" aria-label="Адрес сайта" aria-describedby="regDomainStatus" spellcheck="false" autocomplete="off"><span class="dom__zone">.saby.ru</span></label>
-                        <div class="dom__status" id="regDomainStatus">Подключите домен на saby.ru или настройте свой по <span class="dom__link">инструкции</span></div>
+                        <label class="dom__input"><input class="dom__text" type="text" placeholder="mycompany" aria-label="Адрес сайта" aria-describedby="regDomainStatus" spellcheck="false" autocomplete="off"><span class="dom__zone" aria-hidden="true">.saby.ws</span></label>
+                        <div class="dom__status" id="regDomainStatus">Подключите домен на saby.ws или настройте свой по <span class="dom__link">инструкции</span></div>
                       </div>
                       <div class="dom__btns">
                         <button class="dom__btn dom__btn--primary" type="button" data-dom-act="connect">Подключить</button>
@@ -7087,7 +7087,10 @@ html, body{
       }
       // адрес в редакторе домена — тот же, что подписан на плитке (подключённый домен, см. ../src/js/domain.js)
       var dom = $('[data-domain]', s);
-      if (dom) dom.dataset.siteAddress = current;
+      if (dom) {
+        dom.dataset.siteAddress = current;
+        dom.dataset.siteComponent = m?.comp || '';
+      }
       // снят с публикации: домен не подключён, в шапке — «Опубликовать»; «Снять с публикации» в правой панели — только у опубликованного
       var off = !!UNPUBLISHED[current];
       if (dom && off) dom.dataset.siteOff = '';
@@ -7160,7 +7163,7 @@ html, body{
         components: window.regCompSave(),
       }, '*');
     } else if (t){
-      var message = { type: 'reg:open-constructor', request: request, comp: MODELS[current]?.comp, components: window.regCompSave() };
+      var message = { type: 'reg:open-constructor', request: request, comp: MODELS[current]?.comp, components: window.regCompSave(), domain: DOMAIN[current] };
       Object.assign(message, { site: current, tpl: t.tpl, kind: t.kind, title: t.title, pages: PAGE_LIST[current] || MODELS[current].pages });
       window.parent.postMessage(message, '*');
     }

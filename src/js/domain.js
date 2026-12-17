@@ -1,5 +1,5 @@
 /* Редактор домена — состояния компонента DomainSetupForm (Figma DRIJUUCPNarHomYAJ5eMqn, 14:1683).
-   type: saby — поле + зона .saby.ru, custom — свой домен.
+   Адрес от Saby: имя в зоне .saby.ws или путь после префикса компонента.
    saby:   Default → ввод → Pending («Проверка домена…») → Filled (свободен) / NotFree (занят); недопустимые
            символы — FormatError; «Подключить» с пустым полем — NotFilled; из Filled — Connecting → Connected.
    custom: Default / Filled по вводу; «Подключить»: пусто — NotFilled, без зоны — FormatError,
@@ -9,14 +9,20 @@
    Фокус скрипт не трогает: поле остаётся тем же узлом, меняются только классы, кнопки и подсказка. */
 (function(){
   'use strict';
-  var TAKEN = ['tensor', 'saby', 'shop', 'test', 'admin'];   // демо: занятые имена на saby.ru
-  var TEMPLATE_ZONE = '.saby.ws';
+  var TAKEN = ['tensor', 'saby', 'shop', 'test', 'admin'];
+  var ZONE = '.saby.ws';
+  var PREFIXES = {
+    restaurant: 'sabyget.ru/menu/',
+    delivery: 'sabyget.ru/delivery/',
+    services: 'sabyget.ru/services/',
+    hotel: 'sabyget.ru/hotel/'
+  };
   var WAIT = 800;                                          // демо-задержка проверки и подключения, мс
   var states = new WeakMap();
 
   function st(el){
     var s = states.get(el);
-    if (!s){ s = { type: 'saby', state: 'Default', value: '', zone: '.saby.ru', timer: 0 }; states.set(el, s); }
+    if (!s){ s = { type: 'saby', state: 'Default', value: '', prefix: '', timer: 0 }; states.set(el, s); }
     return s;
   }
   var link = '<span class="dom__link">инструкции</span>';
@@ -31,26 +37,33 @@
   }
 
   /* Кнопки и подсказка по состоянию — как в вариантах макета */
-  function hasFixedTemplateSuffix(s){
-    return s.zone === TEMPLATE_ZONE && !s.ownDomain;
+  function hasFixedPrefix(s){
+    return s.prefix && !s.ownDomain;
+  }
+
+  function fullAddress(s, value){
+    if (hasFixedPrefix(s)) return s.prefix + value;
+    return s.type === 'saby' ? value + ZONE : value;
   }
 
   function view(s){
-    var other = s.type === 'saby' || hasFixedTemplateSuffix(s) ? 'Свой домен' : 'Домен от Saby';
-    var name = s.value;
+    var prefixed = hasFixedPrefix(s);
+    var other = s.type === 'saby' || prefixed ? 'Свой домен' : 'Домен от Saby';
+    var empty = prefixed ? 'Введите имя сайта — например, ' + s.prefix + 'mysite' : 'Введите домен — адрес примет вид домен' + ZONE;
+    var format = 'Используйте латинские буквы, цифры, дефис и подчёркивание';
     if (s.type === 'saby') switch (s.state){
-      case 'NotFilled':   return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Введите домен — адрес примет вид домен' + s.zone, c: 'danger' };
-      case 'FormatError': return { b: btn('off', 'Подключить') + btn('pale', other, 'type'), t: 'Используйте латинские буквы, цифры, дефис и подчёркивание', c: 'danger' };
+      case 'NotFilled':   return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: empty, c: 'danger' };
+      case 'FormatError': return { b: btn('off', 'Подключить') + btn('pale', other, 'type'), t: format, c: 'danger' };
       case 'Pending':     return { b: spin() + btn('off', other), t: 'Проверка домена…' };
       case 'NotFree':     return { b: btn('off', 'Подключить') + btn('pale', other, 'type'), t: 'Этот домен уже занят', c: 'danger' };
-      case 'Filled':      return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Домен ' + name + s.zone + ' доступен', c: 'success' };
+      case 'Filled':      return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Домен ' + fullAddress(s, s.value) + ' доступен', c: 'success' };
       case 'Connecting':  return { b: spin() + btn('ghost', other), t: 'Подключение домена…' };
       case 'Connected':   return { b: btn('pale', 'Изменить', 'edit') + btn('label', other, 'type'), t: 'Домен подключён' };
-      default:            return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Подключите домен на ' + s.zone.slice(1) + ' или настройте свой по ' + link };
+      default:            return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Подключите домен на ' + (prefixed ? 'sabyget.ru' : ZONE.slice(1)) + ' или настройте свой по ' + link };
     }
     switch (s.state){
-      case 'NotFilled':   return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Введите домен — например, tensor.ru', c: 'danger' };
-      case 'FormatError': return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: 'Укажите полный адрес — например, tensor.ru', c: 'danger' };
+      case 'NotFilled':   return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: prefixed ? empty : 'Введите домен — например, tensor.ru', c: 'danger' };
+      case 'FormatError': return { b: btn('primary', 'Подключить', 'connect') + btn('pale', other, 'type'), t: prefixed ? format : 'Укажите полный адрес — например, tensor.ru', c: 'danger' };
       case 'Connecting':  return { b: spin() + btn('off', 'Изменить'), t: 'Проверка DNS-записей…' };
       case 'WaitingDNS':  return { b: btn('primary', 'Проверить', 'check') + btn('pale', 'Изменить', 'edit'), t: 'Выполните настройки по ' + link + '. Обновление DNS — до 48 часов' };
       case 'Connected':   return { b: btn('pale', 'Изменить', 'edit'), t: 'Домен подключён' };
@@ -67,16 +80,16 @@
     el.classList.toggle('dom--bold', locked);
     el.classList.toggle('dom--success', s.state === 'Connected');
     el.classList.toggle('dom--warning', !saby && (s.state === 'Connecting' || s.state === 'WaitingDNS'));
-    input.placeholder = saby ? 'mycompany' : 'mydomain.ru';
+    var prefixed = hasFixedPrefix(s);
+    input.placeholder = prefixed ? '' : saby ? 'mycompany' : 'mydomain.ru';
     input.readOnly = locked;
     var connected = s.state === 'Connected';
-    var fixedSuffix = !saby && hasFixedTemplateSuffix(s);
-    var shown = s.value;
-    if (connected && saby) shown += s.zone;
-    if (!connected && fixedSuffix && shown.endsWith(TEMPLATE_ZONE)) shown = shown.slice(0, -TEMPLATE_ZONE.length);
+    var shown = connected ? fullAddress(s, s.value) : s.value;
     if (input.value !== shown) input.value = shown;
-    zone.textContent = s.zone;
-    zone.hidden = connected || !(saby || fixedSuffix);
+    zone.classList.toggle('dom__zone--prefix', Boolean(prefixed));
+    zone.textContent = prefixed ? s.prefix : ZONE;
+    zone.hidden = connected || !(saby || prefixed);
+    input.setAttribute('aria-label', prefixed && !connected ? 'Адрес сайта после ' + s.prefix : 'Адрес сайта');
     el.querySelector('.dom__btns').innerHTML = v.b;
     var status = el.querySelector('.dom__status');
     status.className = 'dom__status' + (v.c ? ' dom__status--' + v.c : '');
@@ -105,7 +118,6 @@
     if (!input || input.readOnly) return;
     var el = input.closest('[data-domain]'), s = st(el);
     s.value = input.value.trim();
-    if (s.value && s.type === 'custom' && hasFixedTemplateSuffix(s)) s.value += TEMPLATE_ZONE;
     s.auto = false; // адрес ввёл человек — больше не подставляем
     check(el);
   });
@@ -124,40 +136,47 @@
     while (!rand || TAKEN.indexOf(rand) > -1) rand = randName();
     return rand;
   }
-  /* У сайта уже есть адрес (data-site-address — в реестре его ставит карточка сайта по подписи плитки):
-     редактор сразу в состоянии Connected с этим адресом. *.saby.ru — домен от Saby, остальное — свой домен.
-     data-site-off — сайт снят с публикации: адрес тот же, но домен не подключён (Default). */
+  function fromAddress(address, component, unpublished){
+    var legacySuffix = /(?:\.saby\.(?:ru|ws)|\.example)$/i.exec(address);
+    var prefix = Object.values(PREFIXES).find(function(value){ return address.startsWith(value); }) ||
+      (legacySuffix && PREFIXES[component]) || '';
+    var value = prefix && address.startsWith(prefix) ? address.slice(prefix.length)
+      : legacySuffix ? address.slice(0, -legacySuffix[0].length) : address;
+    return {
+      prefix: prefix, type: prefix || !legacySuffix ? 'custom' : 'saby',
+      ownDomain: !prefix && !legacySuffix, value: value, state: unpublished ? 'Default' : 'Connected'
+    };
+  }
+
+  function applyState(el, value){
+    var s = st(el);
+    clearTimeout(s.timer);
+    Object.assign(s, { prefix: '', ownDomain: false }, value, { auto: false });
+    render(el);
+  }
+
   function connected(el){
-    var addr = el.dataset.siteAddress, s = st(el);
-    var saby = /\.saby\.ru$/i.test(addr);
-    s.zone = /\.ws$/i.test(addr) ? '.saby.ws' : '.saby.ru';
-    s.type = saby ? 'saby' : 'custom';
-    s.value = saby ? addr.replace(/\.saby\.ru$/i, '') : addr;
-    s.state = 'siteOff' in el.dataset ? 'Default' : 'Connected';
-    s.auto = false;
+    var value = fromAddress(el.dataset.siteAddress, el.dataset.siteComponent, 'siteOff' in el.dataset);
     /* data-site-state — домен, как его оставили в «Параметрах сайта» конструктора (JSON { type, value, state }):
        карточка реестра после выхода из конструктора показывает то же. Незавершённые проверки — назад в Filled */
     if (el.dataset.siteState) try {
       var d = JSON.parse(el.dataset.siteState);
-      if (d.zone === '.saby.ws' || d.zone === '.saby.ru') s.zone = d.zone;
-      s.ownDomain = d.ownDomain === true;
-      s.type = d.type === 'custom' ? 'custom' : 'saby';
-      s.value = d.value || '';
-      s.state = ['Pending', 'Connecting'].indexOf(d.state) > -1 ? (s.value ? 'Filled' : 'Default') : d.state || 'Default';
+      value = { ...value, ...d };
+      value.state = ['Pending', 'Connecting'].indexOf(d.state) > -1 ? (value.value ? 'Filled' : 'Default') : d.state || 'Default';
     } catch (err) {}
-    render(el);
+    applyState(el, value);
   }
   // состояние редактора для передачи в реестр (../app.js: выход из конструктора на карточку сайта)
-  window.domainState = function(el){ var s = st(el); return { type: s.type, value: s.value, state: s.state, zone: s.zone, ownDomain: s.ownDomain === true }; };
-  window.domainSetZone = function(el, zone){
+  window.domainState = function(el){
+    if (el.dataset.siteAddress && !states.has(el)) connected(el);
     var s = st(el);
-    s.zone = zone;
-    s.ownDomain = false;
-    render(el);
+    return { type: s.type, value: s.value, state: s.state, prefix: s.prefix, ownDomain: s.ownDomain === true };
   };
-  window.domainSetState = function(el, value){
-    Object.assign(st(el), { ownDomain: false }, value, { auto: false });
-    render(el);
+  window.domainSetState = applyState;
+  window.domainFromAddress = fromAddress;
+  window.domainAddress = fullAddress;
+  window.domainReset = function(el, component){
+    applyState(el, { type: 'saby', value: suggestion(), state: 'Default', prefix: PREFIXES[component] || '' });
   };
   function suggest(){
     document.querySelectorAll('[data-domain][data-site-address]').forEach(function(el){
@@ -187,7 +206,7 @@
     var el = b.closest('[data-domain]'), s = st(el), act = b.dataset.domAct;
     clearTimeout(s.timer);
     if (act === 'type'){
-      var useOwnDomain = s.type === 'saby' || hasFixedTemplateSuffix(s);
+      var useOwnDomain = s.type === 'saby' || hasFixedPrefix(s);
       s.type = useOwnDomain ? 'custom' : 'saby';
       s.ownDomain = useOwnDomain;
       s.auto = s.type === 'saby'; // «Домен от Saby» — снова адрес из названия сайта, свой домен — пустое поле
@@ -200,7 +219,10 @@
       later(el, function(s){ s.state = 'Connected'; });
     } else if (act === 'connect'){
       if (!s.value){ set(el, 'NotFilled'); return; }
-      if (s.type === 'custom' && !/^[a-zа-яё0-9-]+(\.[a-zа-яё0-9-]+)+$/i.test(s.value)){ set(el, 'FormatError'); return; }
+      if (s.type === 'custom'){
+        var pattern = hasFixedPrefix(s) ? /^[a-z0-9_-]+$/i : /^[a-zа-яё0-9-]+(\.[a-zа-яё0-9-]+)+$/i;
+        if (!pattern.test(s.value)){ set(el, 'FormatError'); return; }
+      }
       set(el, 'Connecting');
       later(el, function(s){ s.state = s.type === 'saby' ? 'Connected' : 'WaitingDNS'; });
     }

@@ -270,6 +270,7 @@
       tplOpen(e.data.tpl, e.data.title, e.data.kind, e.data.comp, e.data.pages, e.data.components);
       stage.classList.remove('is-tpl-view');
       tplSite = e.data.site;
+      if (e.data.domain) window.domainSetState($('.rs-site [data-domain]'), e.data.domain);
       selectConstructorScenario(e.data.comp);
     } else if (e.data?.type === 'reg:open-constructor') {
       if (e.data.request != null && e.data.request !== constructorSwitchId) return;
@@ -3613,7 +3614,7 @@
     frame.select('catalog-setup'); // сайт собран, как «В конструкторе»; реестр прячется
     tplOpening = false;
     stage.classList.add('is-tpl', 'is-tpl-view');
-    window.domainSetZone($('.rs-site [data-domain]'), '.saby.ws');
+    window.domainReset($('.rs-site [data-domain]'), component);
     stage.dataset.tpl = n;
     stage.dataset.tplKind = kind || 'menu'; // набор шаблонов: у отеля свои баннеры (styles.css)
     chTitleText = chTitle.textContent;
@@ -3654,15 +3655,14 @@
     restoreComponents(settings ?? [{ id: component, pages: { catalog: catalog?.name, product: product?.name } }], false);
     siteContent.scrollTop = 0;
   }
-  function openSampleSite({ site, title, pages, components, demo, domain }, readyPreview) {
+  function openSampleSite({ site, title, pages, components, comp, demo, domain }, readyPreview) {
     frame.select('catalog-setup');
     constructorSample = site;
     constructorDemo = demo;
     siteContent.classList.toggle('is-blank-site', !demo);
-    if (!demo) {
-      const address = $('.rs-site [data-domain]');
-      window.domainSetState(address, domain || { type: 'saby', zone: '.saby.ru', value: site === 'draft:blank' ? pubRand() : site.replace(/\.saby\.ru$/, ''), state: site === 'draft:blank' ? 'Default' : 'Connected' });
-    }
+    const address = $('.rs-site [data-domain]');
+    if (site === 'draft:blank') window.domainReset(address);
+    else window.domainSetState(address, domain || window.domainFromAddress(site, comp || demo?.comp));
     if (demo) siteContent.dataset.sampleType = demo.comp;
     chTitleText = chTitle.textContent;
     chTitle.textContent = title;
@@ -3712,7 +3712,7 @@
     if (!stage.classList.contains('is-tpl')) return;
     tplSite = null;
     stage.classList.remove('is-tpl', 'is-tpl-view');
-    window.domainSetZone($('.rs-site [data-domain]'), '.saby.ru');
+    window.domainReset($('.rs-site [data-domain]'));
     delete stage.dataset.tpl;
     delete stage.dataset.tplKind;
     chTitle.textContent = chTitleText;
@@ -3770,10 +3770,8 @@
   function tplToRegistry(publish) {
     const dom = $('.rs-site [data-domain]');
     const domain = window.domainState(dom);
-    const name = (domain.type === 'custom' && domain.zone === '.saby.ws' && !domain.ownDomain
-      ? domain.value || pubRand() + domain.zone
-      : $('.dom__text', dom).value.trim() || pubRand());
-    const link = dom.classList.contains('dom--saby') ? name + $('.dom__zone', dom).textContent : name;
+    const name = domain.value || pubRand();
+    const link = window.domainAddress(domain, name);
     ExtraComponents.copy(extraComponentSite(), link);
     for (const component of ['restaurant', 'services']) {
       CompCatalog.setPrice(link, component, CompCatalog.getPrice(extraComponentSite(), component));
