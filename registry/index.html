@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="../src/css/component-list.css">
 <link rel="stylesheet" href="../src/css/confirmation-dialog.css">
 <script src="../src/js/publication-confirmation.js"></script>
+<script src="../src/js/delivery-card-commands.js"></script>
 <link rel="stylesheet" href="../src/css/site-personal-data.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/close-button/close-button.css">
 <script src="../src/js/site-personal-data.js" defer></script>
@@ -275,6 +276,10 @@ html, body{
 }
 
 #canvasWrap{ display: contents; }
+
+.delivery-card-commands{ position:absolute; inset:0; z-index:20; width:100%; height:100%; border:0; }
+.delivery-card-commands[hidden]{ display:none; }
+.delivery-card-commands[data-mode="notice"]{ clip-path:inset(calc(100% - 88px) 0 0 calc(100% - 360px)); }
 
 #canvas{
   position: absolute;
@@ -1785,6 +1790,7 @@ html, body{
 .is-params-embed #screen-3 .content{ gap: var(--o-s); padding: 0 var(--o-s) var(--o-s) 4px; }
 .is-params-embed .master--data{ width: 200px; }
 .is-params-embed #regDetail{ margin-top: 0; padding-top: 0; overflow-wrap: anywhere; }
+.is-publish-params #regDetail{ margin-bottom: calc(-1 * var(--o-s)); }
 .is-params-embed :is(.rs-site__props, .comp-props){ white-space: normal; grid-auto-rows: minmax(24px, auto); }
 .is-params-embed #regSite .rs-site__props{ container: site-properties / inline-size; }
 /* Около 150 px на метку с зазором и 440 px на редактор. */
@@ -7027,6 +7033,7 @@ html, body{
     markTiles();
     reportCardType();
     var m = current === BILLING ? null : MODELS[current];
+    syncDeliveryCommands?.(m);
     IDS.forEach(function(id){
       if (keepParams && id === 'screen-3') return;
       var s = document.getElementById(id);
@@ -7360,10 +7367,13 @@ html, body{
   var domainInfo = document.getElementById('domain-info');
   domainInfo.addEventListener('click', function(e){ if (e.target.closest('[data-domain-info-ok]')) domainInfo.hidden = true; });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') domainInfo.hidden = true; });
+  var syncDeliveryCommands = !insideCard && !paramsEmbedded
+    ? mountDeliveryCardCommands(canvas, () => MODELS[current])
+    : null;
   var publicationConfirmation = mountPublicationConfirmation(document.getElementById('unpublish'), function(published){
     if (published !== null) setPublished(published);
     if (insideCard) window.parent.postMessage({ type: 'inside:publication-closed', published: !UNPUBLISHED[current] }, location.origin);
-  }, { standalone: !insideCard });
+  });
   function setPublished(published){
     UNPUBLISHED[current] = !published;
     domainTo(published ? 'Connected' : 'Default');
@@ -7378,8 +7388,9 @@ html, body{
     });
   }
   document.addEventListener('click', function(e){
-    if (e.target.closest('.rail__btn[aria-label="Снять с публикации"]')) publicationConfirmation.open(true);
-    else if (e.target.closest('[data-site-publish]')) setPublished(true);
+    if (e.target.closest('.rail__btn[aria-label="Снять с публикации"]')) {
+      publicationConfirmation.open(true, { showWarning: !insideCard && MODELS[current]?.comp !== 'delivery' });
+    } else if (e.target.closest('[data-site-publish]')) setPublished(true);
   });
   // домен из конструктора — тот же адрес, меняется только подключение
   function domainTo(state){ if (DOMAIN[current]) DOMAIN[current].state = state; }

@@ -103,6 +103,7 @@
   background: #f8f8f8;
   box-shadow: -3px 0 8px #00000012;
 }
+.card-command:focus { outline: none; }
 .card-seo { width: min(652px, 100%); }
 .card-command .command-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .card-command .template-header { padding-right: var(--offset-offset_m, 12px); }
@@ -197,6 +198,7 @@
 }
 .settings-sections.ml { gap: var(--offset-offset_3xs, 2px); padding-top: var(--offset-offset_s, 8px); }
 .settings-sections .ml__item { min-height: 31px; align-items: center; padding-block: 4px 3px; }
+.settings-sections .ml__item:disabled { cursor: default; }
 .settings-sections .ml__item[aria-current]::before { top: 50%; transform: translateY(-50%); }
 .settings-sections .ml__caption { padding-block: 0; white-space: normal; }
 .settings-integrations {

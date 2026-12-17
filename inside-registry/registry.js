@@ -402,6 +402,7 @@ function mountCardMoreMenu(card, site) {
 function showCardCommandPanel(host, panel, trigger, closeId) {
   const background = [...host.children].filter((element) => !element.inert);
   for (const element of background) element.inert = true;
+  panel.tabIndex = -1;
   host.append(panel);
 
   const closeButton = panel.querySelector(`#${closeId}`);
@@ -417,7 +418,7 @@ function showCardCommandPanel(host, panel, trigger, closeId) {
       close();
     }
   });
-  closeButton.focus({ preventScroll: true });
+  panel.focus({ preventScroll: true });
 }
 
 function openSeoPanel(card, site, trigger) {
@@ -489,7 +490,25 @@ function mountCopyNotice(host, trigger, getUrl) {
   host.append(notice);
   const message = notice.querySelector(".rp-copy-notice__message");
   const check = notice.querySelector(".rp-copy-notice__check");
-  trigger.addEventListener("click", async () => {
+  const closeButton = notice.querySelector(".rp-copy-notice__close");
+  const visibleDurationMs = 4000;
+  let dismissTimer;
+  function dismiss(restoreFocus) {
+    clearTimeout(dismissTimer);
+    notice.hidden = true;
+    message.textContent = "";
+    if (restoreFocus) trigger?.focus({ preventScroll: true });
+  }
+  function show(copied) {
+    if (!notice.isConnected) return;
+    clearTimeout(dismissTimer);
+    notice.classList.toggle("is-error", !copied);
+    check.hidden = !copied;
+    notice.hidden = false;
+    message.textContent = copied ? "Скопировано в буфер обмена" : "Не удалось скопировать";
+    dismissTimer = setTimeout(() => dismiss(document.activeElement === closeButton), visibleDurationMs);
+  }
+  trigger?.addEventListener("click", async () => {
     let copied = false;
     try {
       await navigator.clipboard.writeText(getUrl());
@@ -497,17 +516,10 @@ function mountCopyNotice(host, trigger, getUrl) {
     } catch {
       // Браузер может запретить запись в буфер обмена.
     }
-    if (!notice.isConnected) return;
-    notice.classList.toggle("is-error", !copied);
-    check.hidden = !copied;
-    notice.hidden = false;
-    message.textContent = copied ? "Скопировано в буфер обмена" : "Не удалось скопировать";
+    show(copied);
   });
-  notice.querySelector(".rp-copy-notice__close").addEventListener("click", () => {
-    notice.hidden = true;
-    message.textContent = "";
-    trigger.focus({ preventScroll: true });
-  });
+  closeButton.addEventListener("click", () => dismiss(true));
+  return show;
 }
 
 function closeSiteCard() {

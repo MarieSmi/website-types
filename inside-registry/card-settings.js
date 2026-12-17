@@ -243,7 +243,7 @@ function openCardSettings(card, trigger) {
       <div class="settings-content">${cardSettingsIntegrations()}</div>
       <nav class="ml settings-sections" aria-label="Разделы настроек">
         <button type="button" class="ml__item" data-settings-section="integrations" aria-current="page"><span class="ml__caption">Интеграции</span></button>
-        <button type="button" class="ml__item" data-settings-section="access"><span class="ml__caption">Кто имеет доступ</span></button>
+        <button type="button" class="ml__item" data-settings-section="access" disabled><span class="ml__caption">Кто имеет доступ</span></button>
       </nav>
     </div>
   </div>

@@ -1,25 +1,30 @@
-function mountConfirmationDialog(layer, onClose, { danger = false, details = "" } = {}) {
+function mountConfirmationDialog(layer, onClose) {
   const titleId = layer.id + "-msg";
   const detailsId = layer.id + "-details";
   layer.innerHTML = `
-    <div class="dlg${danger ? " dlg--danger" : ""}" role="dialog" aria-modal="true" aria-labelledby="${titleId}"
-      ${details ? `aria-describedby="${detailsId}"` : ""}>
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="${titleId}">
       <div class="dlg__head"><span class="dlg__marker"></span></div>
       <div class="dlg__content">
         <p class="dlg__message" id="${titleId}"></p>
-        ${details ? `<p class="dlg__details" id="${detailsId}"></p>` : ""}
+        <p class="dlg__details" id="${detailsId}" hidden></p>
       </div>
       <div class="dlg__footer">
         <button class="dlg__btn dlg__btn--primary" type="button" data-confirmation-answer="yes">Да</button>
         <button class="dlg__btn" type="button" data-confirmation-answer="no">Нет</button>
       </div>
     </div>`;
-  const title = layer.querySelector(".dlg__message");
-  if (details) layer.querySelector(".dlg__details").textContent = details;
+  const popup = layer.querySelector(".dlg");
+  const title = popup.querySelector(".dlg__message");
+  const description = popup.querySelector(".dlg__details");
 
-  function open(message) {
+  function open(message, { danger = false, details = "" } = {}) {
     if (!layer.hidden) return;
     title.textContent = message;
+    description.textContent = details;
+    description.hidden = !details;
+    popup.classList.toggle("dlg--danger", danger);
+    if (details) popup.setAttribute("aria-describedby", detailsId);
+    else popup.removeAttribute("aria-describedby");
     layer.hidden = false;
   }
 
@@ -47,17 +52,21 @@ function publicationConfirmationMessage(published) {
   return published ? "Снять сайт с публикации?" : "Опубликовать сайт?";
 }
 
-function mountPublicationConfirmation(layer, onClose, { standalone = false } = {}) {
+function mountPublicationConfirmation(layer, onClose) {
   let nextPublished;
-  const dialog = mountConfirmationDialog(layer, (confirmed) => onClose(confirmed ? nextPublished : null), {
-    danger: standalone,
-    details: standalone ? "После этого пользователи не смогут\nувидеть ваш сайт" : "",
-  });
+  const dialog = mountConfirmationDialog(layer, (confirmed) => onClose(confirmed ? nextPublished : null));
   return {
-    open(published) {
+    open(published, { showWarning = false } = {}) {
       if (!layer.hidden) return;
       nextPublished = !published;
-      dialog.open(standalone ? "Вы действительно хотите\nснять сайт с публикации?" : publicationConfirmationMessage(published));
+      if (showWarning) {
+        dialog.open("Вы действительно хотите\nснять сайт с публикации?", {
+          danger: true,
+          details: "После этого пользователи не смогут\nувидеть ваш сайт",
+        });
+      } else {
+        dialog.open(publicationConfirmationMessage(published));
+      }
     },
     close: dialog.close,
   };
