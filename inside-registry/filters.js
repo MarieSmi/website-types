@@ -57,7 +57,7 @@ function drawFilterChips() {
     filterButton.before(chips);
   }
   const labels = [
-    ...filters.templates,
+    ...filters.templates.map(templateLabel),
     ...filters.companies,
     ...selectedConditions(filters).map(({ label }) => label),
   ];
@@ -94,20 +94,21 @@ function closeFilter() {
 }
 function filterField(field, title, placeholder) {
   const values = draft[field];
+  const label = field === "templates" ? templateLabel : (value) => value;
   const entries = values
     .slice(0, 2)
     .map(
       (value) =>
         '<span class="lookup-entry"><span class="lookup-value" title="' +
-        esc(value) +
+        esc(label(value)) +
         '">' +
-        esc(value) +
+        esc(label(value)) +
         '</span><button class="lookup-remove" data-remove-lookup="' +
         field +
         '" data-value="' +
         esc(value) +
         '" aria-label="Убрать ' +
-        esc(value) +
+        esc(label(value)) +
         '">' +
         iconHtml("E66C") +
         "</button></span>",
@@ -278,7 +279,7 @@ const extraCompanies = [
 ];
 function lookupValues(field) {
   return field === "templates"
-    ? templateCatalog.map((t) => t.name)
+    ? templateCatalog.map(templateValue)
     : [
         ...new Set([
           ...sites.map((s) => s.company).filter(Boolean),
@@ -297,13 +298,14 @@ function hideSuggestions() {
 function searchLookup(input, showAll = false) {
   const field = input.dataset.lookupInput,
     query = input.value.trim().toLocaleLowerCase("ru");
+  const label = field === "templates" ? templateLabel : (value) => value;
   hideSuggestions();
   const list = document.getElementById("suggestions-" + field);
   if (!query && !showAll) return;
   const values = lookupValues(field).filter(
     (value) =>
       !draft[field].includes(value) &&
-      value.toLocaleLowerCase("ru").includes(query),
+      (value.toLocaleLowerCase("ru").includes(query) || label(value).toLocaleLowerCase("ru").includes(query)),
   );
   list.innerHTML =
     '<button type="button" class="lookup-suggestions-close" data-close-suggestions aria-label="Закрыть подсказки"><img src="assets/navigation-menu-close.svg" width="12" height="12" alt=""></button><div class="lookup-suggestions-options" role="listbox">' +
@@ -316,7 +318,7 @@ function searchLookup(input, showAll = false) {
           '" data-value="' +
           esc(value) +
           '">' +
-          esc(value) +
+          esc(label(value)) +
           "</button>",
       )
       .join("") +
@@ -560,11 +562,9 @@ function openCompanies() {
     } else if (event.target.closest("#company-close")) closeCompanies();
   });
 }
-const templateCatalog = [
-  { name: "Доставка из ресторана", image: "7182c.png", color: "#d9dbc7" },
-  { name: "Отель", image: "60285.png", color: "#eae1d7" },
-  { name: "Услуги", image: "787d1.png", color: "#f7e2c5" },
-];
+const templateCatalog = window.TemplateCatalog;
+const templateValue = (template) => template.filterValue ?? template.name;
+const templateLabel = (value) => templateCatalog.find((template) => templateValue(template) === value)?.name ?? value;
 function closeTemplates() {
   document.getElementById("template-panel")?.remove();
   templateDraft = null;
@@ -578,30 +578,22 @@ function openTemplates() {
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", "Выбор шаблонов");
   panel.innerHTML =
-    '<div class="template-main"><div class="template-header"><h2>Шаблон</h2><input id="template-search" type="search" placeholder="Найти" aria-label="Найти шаблон"><button id="template-save" aria-label="Сохранить выбор шаблонов">' +
+    '<div class="template-main"><div class="template-header"><h2>Шаблоны</h2><input id="template-search" type="search" placeholder="Найти" aria-label="Найти шаблон"><button id="template-save" aria-label="Сохранить выбор шаблонов">' +
     iconHtml("E75E", "icon24") +
     '</button></div><div id="template-selection" hidden><label class="checkbox checkbox--filled"><input id="template-all" class="checkbox__input" type="checkbox" aria-label="Выбрать все шаблоны"><span class="checkbox__box" aria-hidden="true"></span></label><span id="template-count"></span><button id="template-clear" aria-label="Снять выделение шаблонов">' +
     iconHtml("E66C") +
     '</button></div><div class="template-grid">' +
     templateCatalog
-      .map(
-        (t) =>
-          '<label class="template-tile checkbox checkbox--outlined" style="background:' +
-          t.color +
-          ";--template-bg:" +
-          t.color +
-          '" data-template-name="' +
-          esc(t.name) +
-          '"><strong>' +
-          esc(t.name) +
-          '</strong><div class="template-image"><img src="assets/' +
-          t.image +
-          '" alt=""></div><input class="checkbox__input" type="checkbox" data-template="' +
-          esc(t.name) +
-          '" aria-label="' +
-          esc(t.name) +
-          '"><span class="checkbox__box" aria-hidden="true"></span></label>',
-      )
+      .map((template) => {
+        const name = esc(template.name);
+        const crop = template.crop ? ` style="object-fit:fill; ${template.crop}"` : "";
+        return `<label class="tpl-cat template-tile checkbox checkbox--outlined" style="--tpl-c:${template.color}" data-template-name="${name}">
+          <span class="tpl-cat__title">${name}</span>
+          <span class="tpl-cat__img"><img src="../assets/img/templates/${template.img}" alt=""${crop}></span>
+          <input class="checkbox__input" type="checkbox" data-template="${esc(templateValue(template))}" aria-label="${name}">
+          <span class="checkbox__box" aria-hidden="true"></span>
+        </label>`;
+      })
       .join("") +
     '</div></div><aside class="template-tools">' +
     panelCloseButton("template-close", "Закрыть выбор шаблонов") +
@@ -633,7 +625,7 @@ function openTemplates() {
     }
     if (event.target.id === "template-all")
       templateDraft = event.target.checked
-        ? templateCatalog.map((t) => t.name)
+        ? templateCatalog.map(templateValue)
         : [];
     syncTemplates();
   });
@@ -664,7 +656,7 @@ function syncTemplates() {
   bar.hidden = !templateDraft.length;
   bar.querySelector("#template-count").textContent = "Отмечено " + templateDraft.length;
   const all = panel.querySelector("#template-all");
-  all.checked = templateCatalog.every((t) => templateDraft.includes(t.name));
+  all.checked = templateCatalog.every((t) => templateDraft.includes(templateValue(t)));
   all.indeterminate = templateDraft.length > 0 && !all.checked;
 }
 function panelCloseButton(id, label) {

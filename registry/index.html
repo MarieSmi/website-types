@@ -3276,60 +3276,6 @@ html, body{
 }
 .tpl__list::-webkit-scrollbar{ display: none; }
 
-/* Раздел: цветная карточка 215×320, название и картинка, которая
-   сверху растворяется в цвете карточки. */
-.tpl-cat{
-  appearance: none;
-  position: relative;
-  flex: none;
-  width: 215px;
-  height: 320px;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-s);
-  background: var(--tpl-c);
-  box-shadow: var(--shadow-c);
-  font: inherit;
-  letter-spacing: inherit;
-  color: var(--c-text);
-  text-align: left;
-  overflow: hidden;
-}
-button.tpl-cat{ cursor: pointer; }
-.tpl-cat:hover{ box-shadow: var(--shadow-b); }
-.tpl-cat__title{
-  flex: none;
-  padding: var(--o-m);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: normal;
-  letter-spacing: -.282px;
-}
-.tpl-cat__img{
-  position: relative;
-  flex: 1 0 0;
-  min-height: 0;
-  border-radius: var(--r-s) var(--r-s) 0 0;
-  overflow: hidden;
-}
-.tpl-cat__img img{
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  pointer-events: none;
-}
-.tpl-cat__img::after{
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, var(--tpl-c), transparent 16.25%);
-}
-
 /* Шаблон: превью сайта 437×520, у части — подпись снизу на белом. */
 .tpl-doc{
   position: relative;
@@ -3519,6 +3465,8 @@ button.tpl-cat{ cursor: pointer; }
 .tpl__close img{ display: block; }
 .tpl__close:hover{ background: rgba(51,51,51,.1); }
 </style>
+<link rel="stylesheet" href="../src/css/template-card.css">
+<script src="../src/js/template-catalog.js"></script>
 </head>
 
 <body>
@@ -7474,12 +7422,7 @@ button.tpl-cat{ cursor: pointer; }
   /* Превью ресторана — от верха карточки до подписи, без белой полосы сверху; лишнее по бокам обрезается */
   var RST = 'top:0; height:464px; object-fit:cover; object-position:center top';
   var TPL_TREE = {
-    root: { title: 'Шаблоны', cats: [
-      { name: 'Доставка', color: '#d9dbc7', img: 'cat-delivery.png', go: 'delivery' },
-      { name: 'Отель',    color: '#eae1d7', img: 'cat-hotel.png', crop: 'left:-7.49%; width:124.65%', go: 'hotel' },
-      { name: 'Услуги',   color: '#f7e2c5', img: 'cat-services.png', go: 'services' },
-      { name: 'Электронное меню', color: '#e8f4fb', img: 'cat-menu.png', go: 'menu' }
-    ]},
+    root: { title: 'Шаблоны', cats: window.TemplateCatalog },
     delivery: { title: 'Доставка', parent: 'root', cats: [
       { name: 'Ресторан', color: '#ede9e5', img: 'del-restaurant.png', go: 'restaurant' },
       { name: 'Кафе',     color: '#f2f2e8', img: 'del-cafe.png', go: 'cafe' },

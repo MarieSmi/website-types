@@ -813,46 +813,11 @@ header {
 .template-grid {
   padding: 7px 4px 0 16px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, 215px);
+  align-content: start;
   gap: 6px;
 }
-.template-tile {
-  position: relative;
-  height: 320px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  overflow: hidden;
-  border-radius: 8px;
-  box-shadow: 0 0 8px #0000000f;
-  cursor: pointer;
-}
-.template-tile strong {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 24px;
-  letter-spacing: -0.282px;
-  padding: 12px;
-  flex: none;
-}
-.template-image {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  overflow: hidden;
-}
-.template-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.template-tile:nth-child(2) .template-image img {
-  position: absolute;
-  left: -7.49%;
-  width: 124.65%;
-  max-width: none;
-}
+.template-tile.tpl-cat { align-items: stretch; cursor: pointer; }
 .template-tile > .checkbox__box {
   position: absolute;
   top: 6px;
@@ -896,17 +861,6 @@ header {
 .filter-fields label > span > img {
   width: 16px;
   height: 16px;
-}
-.template-image:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    var(--template-bg),
-    transparent 16.25%
-  );
 }
 .columns {
   position: sticky;
@@ -1059,7 +1013,7 @@ main,
   overflow-y: auto;
 }
 #template-panel {
-  width: min(752px, 100%);
+  width: min(950px, 100%);
   height: 100%;
 }
 .template-main {
@@ -1138,9 +1092,6 @@ main,
 .lookup-line:has(.lookup-value):focus-within input {
   min-width: 60px;
   flex: 1;
-}
-.lookup-line:focus-within .lookup-value {
-  max-width: 65%;
 }
 .lookup-remove,
 .lookup-clear {
