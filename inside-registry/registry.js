@@ -206,13 +206,15 @@ function siteRow(site, query, showcase) {
     <span class="metrics"><span>${esc(site.date)}</span><span>${esc(site.visitors)}</span><span>${esc(site.responses)}</span>
       ${showcase ? `<span class="site-category" title="${esc(site.category)}">${esc(site.category)}</span>` : ""}
     </span>
-    <span class="site-row__commands" aria-hidden="true">
-      ${showcase ? "" : `<span class="btn btn--ghost btn--style-label btn--icon">
-        <span class="btn__icon">${icon(site.published ? "E62F" : "E631")}</span>
-      </span>`}
-      <span class="btn btn--ghost btn--style-danger btn--icon">
-        <span class="btn__icon">${icon("E65C")}</span>
-      </span>
+    <span class="site-row__commands">
+      <button type="button" class="btn btn--link btn--style-label btn--icon"
+        data-row-action="publication" aria-haspopup="dialog" aria-label="${publicationCommandLabel(site.published)}" title="${publicationCommandLabel(site.published)}">
+        <span class="btn__icon" aria-hidden="true">${icon(site.published ? "E62F" : "E631")}</span>
+      </button>
+      <button type="button" class="btn btn--link btn--style-danger btn--icon"
+        data-row-action="delete" aria-haspopup="dialog" aria-label="Удалить сайт" title="Удалить сайт">
+        <span class="btn__icon" aria-hidden="true">${icon("E65C")}</span>
+      </button>
     </span>
   </div>`;
 }
@@ -279,29 +281,237 @@ registryDetail.addEventListener("scroll", () => {
 let siteCard;
 let cardOrigin;
 let cardBackground = [];
+let cardEvents;
 
 function siteCardTools(site) {
   // Порядок команд и глифы из карточки sites-admin.
-  const commands = [
-    ["EAA9", "Настройки"],
-    ["EB5E", "SEO-аналитика"],
-    ["E6A7", "Ссылка"],
-    ["EAB9", "Просмотр"],
-    site.published ? ["E62F", "Снять с публикации"] : ["E631", "Опубликовать"],
-  ];
-  const verification = site.verified ? "Проверено" : "Не проверено";
   const commandButton = (label, content, className = "") =>
     `<button type="button" class="${className}" aria-label="${label}" title="${label}" aria-disabled="true" tabindex="-1">${content}</button>`;
   return '<div class="card-top-tools">' +
     panelCloseButton("card-close", "Закрыть карточку сайта") +
-    commandButton(`Проверка дизайнером: ${verification}`, iconHtml("EB4D"),
-      site.verified ? "verification-icon is-verified" : "verification-icon") +
-    commands.map(([hex, label]) => commandButton(label, iconHtml(hex, "icon24"))).join("") +
-    commandButton("Все команды", `<span class="more-dots">${iconHtml("EAB4", "icon24")}</span>`) +
+    `<button type="button" class="verification-icon" data-card-verification popovertarget="card-verification-menu">${iconHtml("EB4D", "icon24")}</button>` +
+    `<button type="button" data-card-settings aria-label="Настройки" title="Настройки" aria-haspopup="dialog">${iconHtml("EAA9", "icon24")}</button>` +
+    `<button type="button" data-card-seo aria-label="SEO-аналитика" title="SEO-аналитика" aria-haspopup="dialog">${iconHtml("EB5E", "icon24")}</button>` +
+    `<button type="button" data-card-link aria-label="Ссылка" title="Ссылка" disabled>${iconHtml("E6A7", "icon24")}</button>` +
+    commandButton("Просмотр", iconHtml("EAB9", "icon24")) +
+    '<button type="button" data-card-publication disabled></button>' +
+    `<button type="button" aria-label="Все команды" title="Все команды" popovertarget="card-more-menu">
+      <span class="more-dots">${iconHtml("EAB4", "icon24")}</span>
+    </button>` +
     "</div>";
 }
 
+function updateCardRegistryRow(site) {
+  render();
+  cardOrigin = rows.querySelector(`[data-site-id="${site.id}"] .site-name`) || search;
+}
+
+function mountCardVerification(card, site) {
+  const trigger = card.querySelector("[data-card-verification]");
+  const menu = document.createElement("section");
+  menu.id = "card-verification-menu";
+  menu.className = "ui-menu card-anchored-menu card-verification-menu";
+  menu.setAttribute("popover", "auto");
+  menu.setAttribute("aria-label", "Проверка дизайнером");
+  menu.innerHTML = `
+    <button class="close-button close-button--external ui-menu__external-close" type="button"
+      popovertarget="card-verification-menu" popovertargetaction="hide" aria-label="Закрыть меню проверки"></button>
+    <ul class="ui-menu__list">
+      <li><button class="ui-menu__item ui-menu__choice verification-icon is-verified" type="button" data-verified="true">
+        ${iconHtml("EB4D", "icon24")}<span>Проверено</span>
+      </button></li>
+      <li><button class="ui-menu__item ui-menu__choice verification-icon" type="button" data-verified="false">
+        ${iconHtml("EB4D", "icon24")}<span>Не проверено</span>
+      </button></li>
+    </ul>`;
+  card.append(menu);
+
+  const options = [...menu.querySelectorAll("[data-verified]")];
+  function syncVerification() {
+    const verified = Boolean(site.verified);
+    const label = `Проверка дизайнером: ${verified ? "Проверено" : "Не проверено"}`;
+    trigger.classList.toggle("is-verified", verified);
+    trigger.setAttribute("aria-label", label);
+    trigger.title = label;
+    for (const option of options) {
+      option.setAttribute("aria-pressed", String((option.dataset.verified === "true") === verified));
+    }
+  }
+
+  for (const option of options) {
+    option.addEventListener("click", () => {
+      const verified = option.dataset.verified === "true";
+      if (verified !== Boolean(site.verified)) {
+        site.verified = verified;
+        syncVerification();
+        updateCardRegistryRow(site);
+      }
+      menu.hidePopover();
+      trigger.focus({ preventScroll: true });
+    });
+  }
+  syncVerification();
+}
+
+function mountCardMoreMenu(card, site) {
+  const menu = document.createElement("section");
+  menu.id = "card-more-menu";
+  menu.className = "ui-menu card-anchored-menu card-more-menu";
+  menu.setAttribute("popover", "auto");
+  menu.setAttribute("aria-label", "Все команды");
+
+  const menuItem = (label, glyph, className = "") => `
+    <span class="ui-menu__item ui-menu__choice ${className}">
+      ${iconHtml(glyph, "icon24")}<span class="ui-menu__choice-text">${label}</span>
+    </span>`;
+
+  menu.addEventListener("beforetoggle", (event) => {
+    if (event.newState !== "open") return;
+    const commands = [
+      ["Настройки", "EAA9"],
+      ["SEO-аналитика", "EB5E"],
+      ["Ссылка", "E6A7"],
+      ["Открыть сайт", "E9E2"],
+      [publicationCommandLabel(site.published), site.published ? "E62F" : "E631"],
+      ["Показать историю", "E67D"],
+      ["Очистить кэш", "E663"],
+      ["Удалить", "E65C", "card-more-delete"],
+    ];
+    menu.innerHTML = `
+      <button class="close-button close-button--external ui-menu__external-close" type="button"
+        popovertarget="card-more-menu" popovertargetaction="hide" aria-label="Закрыть меню команд"></button>
+      <ul class="ui-menu__list">
+        <li class="card-more-verification">
+          <span class="ui-menu__item ui-menu__choice verification-icon${site.verified ? " is-verified" : ""}">
+            ${iconHtml("EB4D", "icon24")}<span class="ui-menu__choice-text">Проверка карточки</span>
+            <span class="arrow-button arrow-button--link card-more-chevron" aria-hidden="true"></span>
+          </span>
+          <section class="ui-menu card-more-status-menu" aria-label="Статусы проверки">
+            <ul class="ui-menu__list">
+              <li>${menuItem("Проверено", "EB4D", "verification-icon is-verified")}</li>
+              <li>${menuItem("Не проверено", "EB4D", "verification-icon")}</li>
+            </ul>
+          </section>
+        </li>
+        ${commands.map((command) => `<li>${menuItem(...command)}</li>`).join("")}
+      </ul>`;
+  });
+  card.append(menu);
+}
+
+function showCardCommandPanel(host, panel, trigger, closeId) {
+  const background = [...host.children].filter((element) => !element.inert);
+  for (const element of background) element.inert = true;
+  host.append(panel);
+
+  const closeButton = panel.querySelector(`#${closeId}`);
+  const close = () => {
+    panel.remove();
+    for (const element of background) element.inert = false;
+    trigger.focus({ preventScroll: true });
+  };
+  closeButton.addEventListener("click", close);
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.defaultPrevented) {
+      event.stopPropagation();
+      close();
+    }
+  });
+  closeButton.focus({ preventScroll: true });
+}
+
+function openSeoPanel(card, site, trigger) {
+  // Разметка и иллюстрация панели из IrinaKratyuk/sites-admin (6429f91).
+  const panel = document.createElement("section");
+  panel.className = "card-command card-seo";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-labelledby", "card-seo-title");
+  panel.innerHTML = `
+    <div class="command-main">
+      <header class="template-header">
+        <h2 id="card-seo-title">SEO-аналитика</h2>
+        <button class="btn btn--outlined btn--style-primary btn--size-l" type="button">
+          <span class="btn__caption">Запустить</span>
+        </button>
+      </header>
+      <div class="seo-site"><span>${esc(site.name)}</span>
+        <span class="seo-site-clear">${iconHtml("E66C", "icon24")}</span>
+        <button class="lookup-picker" type="button" aria-label="Выбрать сайт" disabled>
+          <img src="assets/filter-field-picker.svg" width="16" height="16" alt="">
+        </button>
+      </div>
+      <div class="seo-content">
+        <div class="seo-progress"><span>5 шагов</span><div></div></div>
+        <ol class="seo-steps">
+          <li>Безопасность сайта</li>
+          <li>Индексация</li>
+          <li>Мета-теги</li>
+          <li>Анализ юзабилити и поведения пользователей</li>
+          <li>Локальные факторы ранжирования</li>
+        </ol>
+        <div class="seo-hint">
+          <p class="seo-explanation">Saby поможет определить  соответствие сайта и его страниц требованиям поисковых систем и покажет проблемы, влияющие на позиции в выдаче, быстродействии, полноте наполнения и адаптивности сайта.</p>
+          <img src="../assets/img/seo-hint.svg" width="200" height="200" alt="">
+        </div>
+      </div>
+    </div>
+    <aside class="command-tools">${panelCloseButton("card-seo-close", "Закрыть SEO-аналитику")}</aside>`;
+
+  const informers = card.querySelector(".informers").cloneNode(true);
+  informers.inert = true;
+  panel.querySelector(".command-tools").append(informers);
+  showCardCommandPanel(card, panel, trigger, "card-seo-close");
+}
+
+function publicationCommandLabel(published) {
+  return published ? "Снять с публикации" : "Опубликовать";
+}
+
+function renderPublicationButton(button, published) {
+  const label = publicationCommandLabel(published);
+  button.setAttribute("aria-label", label);
+  button.title = label;
+  button.setAttribute("aria-haspopup", "dialog");
+  button.innerHTML = iconHtml(published ? "E62F" : "E631", "icon24");
+}
+
+function mountCopyNotice(host, trigger, getUrl) {
+  const notice = document.createElement("div");
+  notice.className = "rp-copy-notice";
+  notice.hidden = true;
+  notice.innerHTML = `
+    <span class="icon24 rp-copy-notice__check" aria-hidden="true">${icon("E75E")}</span>
+    <span class="rp-copy-notice__message" role="status"></span>
+    <button class="rp-copy-notice__close" type="button" aria-label="Закрыть уведомление">
+      <img src="../assets/img/close-tool.svg" width="28" height="28" alt="">
+    </button>`;
+  host.append(notice);
+  const message = notice.querySelector(".rp-copy-notice__message");
+  const check = notice.querySelector(".rp-copy-notice__check");
+  trigger.addEventListener("click", async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(getUrl());
+      copied = true;
+    } catch {
+      // Браузер может запретить запись в буфер обмена.
+    }
+    if (!notice.isConnected) return;
+    notice.classList.toggle("is-error", !copied);
+    check.hidden = !copied;
+    notice.hidden = false;
+    message.textContent = copied ? "Скопировано в буфер обмена" : "Не удалось скопировать";
+  });
+  notice.querySelector(".rp-copy-notice__close").addEventListener("click", () => {
+    notice.hidden = true;
+    message.textContent = "";
+    trigger.focus({ preventScroll: true });
+  });
+}
+
 function closeSiteCard() {
+  cardEvents.abort();
   siteCard.remove();
   siteCard = null;
   for (const element of cardBackground) element.inert = false;
@@ -325,14 +535,49 @@ function openSiteCard(row) {
   siteCard.setAttribute("aria-label", `Карточка сайта «${site.name}»`);
   siteCard.innerHTML =
     '<iframe class="card-main" title="Карточка сайта"></iframe><aside class="card-tools">' +
-    siteCardTools(site) +
-    "</aside>";
+    siteCardTools(site) + '</aside>';
   siteCard.querySelector(".card-tools").append(
     stage.querySelector(".toolbar > .informers").cloneNode(true),
   );
+  mountCardVerification(siteCard, site);
+  mountCardMoreMenu(siteCard, site);
   const frame = siteCard.querySelector("iframe");
+  const settings = siteCard.querySelector("[data-card-settings]");
+  settings.addEventListener("click", () => openCardSettings(siteCard, settings));
+  const seo = siteCard.querySelector("[data-card-seo]");
+  seo.addEventListener("click", () => openSeoPanel(siteCard, site, seo));
+  const publication = siteCard.querySelector("[data-card-publication]");
+  const copyLink = siteCard.querySelector("[data-card-link]");
+  let siteUrl;
+  mountCopyNotice(siteCard, copyLink, () => siteUrl);
+  renderPublicationButton(publication, site.published);
+  cardEvents = new AbortController();
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    if (event.data?.type === "inside:site-ready" && typeof event.data.url === "string") {
+      siteUrl = event.data.url;
+      copyLink.disabled = false;
+      return;
+    }
+    if (event.data?.type !== "inside:publication-closed" || typeof event.data.published !== "boolean") return;
+    if (site.published !== event.data.published) {
+      site.published = event.data.published;
+      renderPublicationButton(publication, site.published);
+      updateCardRegistryRow(site);
+    }
+    publication.focus({ preventScroll: true });
+  }, { signal: cardEvents.signal });
+  publication.addEventListener("click", () => {
+    frame.contentWindow.postMessage({ type: "inside:toggle-publication" }, location.origin);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.defaultPrevented) {
+      frame.contentWindow.postMessage({ type: "inside:cancel-publication" }, location.origin);
+    }
+  }, { signal: cardEvents.signal });
   frame.addEventListener("load", () => {
     frame.contentWindow.postMessage({ type: "inside:open-site", site }, location.origin);
+    publication.disabled = false;
   });
   frame.src = "../registry/index.html?embed=inside#/screen-2";
   const close = siteCard.querySelector("#card-close");
@@ -341,7 +586,39 @@ function openSiteCard(row) {
   siteCard.focus({ preventScroll: true });
 }
 
+const registryStage = document.getElementById("stage");
+const rowConfirmationLayer = document.getElementById("row-confirmation");
+let pendingRowAction;
+const rowConfirmation = mountConfirmationDialog(rowConfirmationLayer, (confirmed) => {
+  const { site, action, background } = pendingRowAction;
+  pendingRowAction = null;
+  for (const element of background) element.inert = false;
+  if (confirmed) {
+    if (action === "delete") sites.splice(sites.indexOf(site), 1);
+    else site.published = !site.published;
+    render();
+  }
+  const row = rows.querySelector(`[data-site-id="${site.id}"]`);
+  const focusTarget = row?.querySelector(".site-name") || (action === "delete" ? rows : search);
+  focusTarget.focus({ preventScroll: true });
+});
+mountCopyNotice(registryStage, registryStage.querySelector("[data-registry-link]"), () => location.href);
+
 rows.addEventListener("click", (event) => {
   const row = event.target.closest("[data-site-id]");
-  if (row && !event.target.closest(".site-row__check, .site-row__commands")) openSiteCard(row);
+  if (!row) return;
+  const command = event.target.closest("[data-row-action]");
+  if (command) {
+    const site = sites.find((item) => String(item.id) === row.dataset.siteId);
+    if (!site || pendingRowAction) return;
+    const action = command.dataset.rowAction;
+    const background = [...registryStage.children].filter((element) => element !== rowConfirmationLayer && !element.inert);
+    pendingRowAction = { site, action, background };
+    for (const element of background) element.inert = true;
+    rowConfirmation.open(action === "delete"
+      ? "Уверены, что хотите удалить\nсайт?"
+      : publicationConfirmationMessage(site.published));
+  } else if (!event.target.closest(".site-row__check, .site-row__commands")) {
+    openSiteCard(row);
+  }
 });

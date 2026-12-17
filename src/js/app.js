@@ -49,6 +49,7 @@
   const separateSuffix = '-separate';
   const baseScenario = (scenario) => scenario.replace(/-separate$/, '');
   const registryScenario = (scenario) => scenario + separateSuffix;
+  const defaultScenario = registryScenario('sites');
   const frame = DemoFrame.mount({
     stage,
     head: { title: '' }, // шапка без названия
@@ -112,7 +113,7 @@
         { title: 'Разработка макета', href: 'https://online.sbis.ru/opendoc.html?guid=01a2074d-afd2-7c2b-a0bb-3d52051c939a&client=3' },
       ] },
     ],
-    value: { scenario: insideScenario },
+    value: { scenario: defaultScenario },
     onScale: (s) => { scale = s; },
     onChange: ({ scenario, variant }) => {
       const base = baseScenario(scenario);
@@ -3791,7 +3792,7 @@
   lsSetCollapsed(lsReadCollapsed());
   scenApply(stage.dataset.scenario);
   // После сборки конструктора открываем стартовый сценарий и загружаем его реестр.
-  frame.select(insideScenario);
+  frame.select(defaultScenario);
   // каталог выше секции с кнопкой дорисовывается вместе с картинками
   window.addEventListener('load', () => {
     if (!['window-link', 'ext-add', 'ext-added', 'ext-link'].includes(stage.dataset.scenario)) return;

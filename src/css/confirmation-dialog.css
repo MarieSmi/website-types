@@ -1,0 +1,27 @@
+.dlg-layer{ position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.dlg-layer[hidden]{ display: none; }
+.dlg{
+  width: 350px; display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: 8px; pointer-events: auto;
+  box-shadow: 0 0 46px rgba(0, 0, 0, .12), 0 0 15px rgba(0, 0, 0, .12);
+  background: url("data:image/svg+xml;utf8,<svg viewBox='0 0 350 164' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%25' width='100%25' fill='url(%23grad)' opacity='0.08'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(30.15 40.234 44.907 -27.324 87.5 -24.78)'><stop stop-color='rgba(12,148,255,0)' offset='0'/><stop stop-color='rgba(12,148,255,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100%, #fff;
+  font-family: var(--font-ui, Inter, sans-serif);
+}
+.dlg__head{ width: 100%; display: flex; justify-content: center; padding: 20px 0; }
+.dlg__marker{ width: 40px; height: 3px; border-radius: 100px; background: #0c94ff; } /* components/popuptemplate/secondary_marker_color */
+.dlg__content{ width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 24px 24px; text-align: center; }
+.dlg__message{ margin: 0; padding-top: 1px; white-space: pre-line; font-size: 18px; letter-spacing: -.2538px; color: #000; }
+.dlg__details{ margin: 0; white-space: pre-line; font-size: 15px; letter-spacing: -.2115px; color: #656c87; } /* text/label_contrast_text-color */
+.dlg__footer{ display: flex; justify-content: center; gap: 12px; padding-bottom: 24px; }
+.dlg__btn{
+  width: 80px; height: 24px; display: flex; align-items: center; justify-content: center; padding: 0 12px 1px;
+  background: #fff; border: 1px solid #529edc; border-radius: 100px; /* border/secondary_border-color */
+  font: inherit; font-size: 14px; letter-spacing: -.1974px; color: #000; cursor: pointer; transition: border-color .12s;
+}
+.dlg__btn--primary{ border-color: #f88f62; }           /* border/primary_border-color */
+.dlg__btn:hover{ border-color: #0065b8; }               /* border/secondary_hover_border-color */
+.dlg__btn--primary:hover{ border-color: #f55714; }      /* border/primary_hover_border-color */
+/* Красный вариант — «Снять сайт с публикации»: маркер и подсветка фона красные */
+.dlg--danger{
+  background: url("data:image/svg+xml;utf8,<svg viewBox='0 0 350 164' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%25' width='100%25' fill='url(%23grad)' opacity='0.08'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(30.15 40.234 44.907 -27.324 87.5 -24.78)'><stop stop-color='rgba(239,68,68,0)' offset='0'/><stop stop-color='rgba(239,68,68,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100%, #fff;
+}
+.dlg--danger .dlg__marker{ background: #e02e2a; } /* components/popuptemplate/danger_marker_color */

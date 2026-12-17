@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.13.0/components/property-editor/property-editor.css">
 <link rel="stylesheet" href="../src/css/page-editor.css">
 <link rel="stylesheet" href="../src/css/component-list.css">
+<link rel="stylesheet" href="../src/css/confirmation-dialog.css">
+<script src="../src/js/publication-confirmation.js"></script>
 <link rel="stylesheet" href="../src/css/site-personal-data.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/close-button/close-button.css">
 <script src="../src/js/site-personal-data.js" defer></script>
@@ -3332,34 +3334,7 @@ html, body{
 .tile__shot--tpl{ position: relative; }
 .tile__shot--tpl .tpl-mini{ transform: scale(calc(432 / 1280)); }
 
-/* Окно «Домен будет создан…» — подтверждение конструктора (../src/css/styles.css .confirm, Figma nuC4KFMiS36uDWDUp9wKGl 4064:21938) */
-.dlg-layer{ position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.dlg-layer[hidden]{ display: none; }
-.dlg{
-  width: 350px; display: flex; flex-direction: column; align-items: center; overflow: hidden; border-radius: 8px; pointer-events: auto;
-  box-shadow: 0 0 46px rgba(0, 0, 0, .12), 0 0 15px rgba(0, 0, 0, .12);
-  background: url("data:image/svg+xml;utf8,<svg viewBox='0 0 350 164' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%25' width='100%25' fill='url(%23grad)' opacity='0.08'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(30.15 40.234 44.907 -27.324 87.5 -24.78)'><stop stop-color='rgba(12,148,255,0)' offset='0'/><stop stop-color='rgba(12,148,255,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100%, #fff;
-  font-family: var(--font-ui);
-}
-.dlg__head{ width: 100%; display: flex; justify-content: center; padding: 20px 0; }
-.dlg__marker{ width: 40px; height: 3px; border-radius: 100px; background: #0c94ff; } /* components/popuptemplate/secondary_marker_color */
-.dlg__content{ width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 24px 24px; text-align: center; }
-.dlg__message{ margin: 0; padding-top: 1px; white-space: pre-line; font-size: 18px; letter-spacing: -.2538px; color: #000; }
-.dlg__details{ margin: 0; white-space: pre-line; font-size: 15px; letter-spacing: -.2115px; color: #656c87; } /* text/label_contrast_text-color */
-.dlg__footer{ display: flex; justify-content: center; gap: 12px; padding-bottom: 24px; }
-.dlg__btn{
-  width: 80px; height: 24px; display: flex; align-items: center; justify-content: center; padding: 0 12px 1px;
-  background: #fff; border: 1px solid #529edc; border-radius: 100px; /* border/secondary_border-color */
-  font: inherit; font-size: 14px; letter-spacing: -.1974px; color: #000; cursor: pointer; transition: border-color .12s;
-}
-.dlg__btn--primary{ border-color: #f88f62; }           /* border/primary_border-color */
-.dlg__btn:hover{ border-color: #0065b8; }               /* border/secondary_hover_border-color */
-.dlg__btn--primary:hover{ border-color: #f55714; }      /* border/primary_hover_border-color */
-/* Красный вариант — «Снять сайт с публикации»: маркер и подсветка фона красные */
-.dlg--danger{
-  background: url("data:image/svg+xml;utf8,<svg viewBox='0 0 350 164' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%25' width='100%25' fill='url(%23grad)' opacity='0.08'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(30.15 40.234 44.907 -27.324 87.5 -24.78)'><stop stop-color='rgba(239,68,68,0)' offset='0'/><stop stop-color='rgba(239,68,68,1)' offset='1'/></radialGradient></defs></svg>") 0 0 / 100% 100%, #fff;
-}
-.dlg--danger .dlg__marker{ background: #e02e2a; } /* components/popuptemplate/danger_marker_color */
+.is-inside-card #unpublish{ pointer-events: auto; }
 
 /* Превью шаблона «Электронного меню» — уменьшенная копия того, что открывает конструктор
    (src/css/styles.css «Просмотр шаблона сайта»): «Главная» сайта 1280px, ужат до ширины плашки. */
@@ -4046,7 +4021,7 @@ html, body{
                   <span class="rs-site__label">Владелец</span><span class="rs-site__owner"><span class="rs-site__val">Тензор, ООО</span><i class="icon rs-site__clear" aria-hidden="true">&#xE66C;</i></span>
                   <span class="rs-site__label">Иконка сайта (favicon)</span><button class="rs-site__favicon" type="button" aria-label="Иконка сайта (favicon)"><img src="../assets/img/favicon.png" width="26" height="26" alt=""></button>
                 </div>
-                <section class="site-personal-data" aria-labelledby="sitePersonalDataTitle">
+                <section class="site-personal-data" aria-labelledby="sitePersonalDataTitle" hidden>
                   <h3 class="sales-settings__sub" id="sitePersonalDataTitle">Персональные данные</h3>
                   <div class="rs-site__props">
                     <span class="rs-site__label">Согласие</span>
@@ -5717,21 +5692,7 @@ html, body{
 </div>
 
 <!-- «Снять с публикации» в правой панели карточки сайта: подтверждение. «Да», «Нет» и Esc закрывают окно -->
-<div class="dlg-layer" id="unpublish" hidden>
-  <div class="dlg dlg--danger" role="dialog" aria-modal="true" aria-labelledby="unpublish-msg" aria-describedby="unpublish-details">
-    <div class="dlg__head"><span class="dlg__marker"></span></div>
-    <div class="dlg__content">
-      <p class="dlg__message" id="unpublish-msg">Вы действительно хотите
-снять сайт с публикации?</p>
-      <p class="dlg__details" id="unpublish-details">После этого пользователи не смогут
-увидеть ваш сайт</p>
-    </div>
-    <div class="dlg__footer">
-      <button class="dlg__btn dlg__btn--primary" type="button" data-unpublish-answer="yes">Да</button>
-      <button class="dlg__btn" type="button" data-unpublish-answer="no">Нет</button>
-    </div>
-  </div>
-</div>
+<div class="dlg-layer" id="unpublish" hidden></div>
 
 <!-- «Удалить» в меню «Ещё» плитки сайта: подтверждение (синий маркер). «Да» удаляет плитку, «Нет» и Esc закрывают окно -->
 <div class="dlg-layer" id="tile-delete" hidden>
@@ -6274,7 +6235,7 @@ html, body{
       return P(it.name, i ? '/' + PageEditor.defaultAddress(it.name) : '', 8, .6, 60 + 23 * ((i * 5 + it.name.length) % 7), it.group || undefined);
     });
   }
-  /* порядок показа на всех вкладках — как в конструкторе: свои страницы сайта, потом группы в порядке компонентов */
+  /* Группировка страниц в конструкторе и карточках без порядка из примера сайта. */
   function groupOrder(pages){
     var out = pages.filter(function(p){ return !p.group; });
     GROUP_ORDER.forEach(function(id){ out = out.concat(pages.filter(function(p){ return p.group === id; })); });
@@ -6284,7 +6245,8 @@ html, body{
     var pages = listPages(link, x);
     if (SITE_TPL?.[link] && PAGE_LIST[link]) return pages;
     var available = compPages(link, { pages: pages });
-    if (!CONSTRUCTOR_SAMPLES.includes(link)) return groupOrder(available);
+    // Inside наследует список и порядок страниц сайта-образца из SabyDesign.
+    if (!insideCard && !CONSTRUCTOR_SAMPLES.includes(link)) return groupOrder(available);
     return pages.filter(function(p){ return available.includes(p); })
       .concat(available.filter(function(p){ return !pages.includes(p); }));
   }
@@ -7227,13 +7189,14 @@ html, body{
           svc: ['стрижка и укладка', 'уход за волосами', 'маникюр', 'макияж']
         }) : example;
         MODELS[current] = build(tile.content.firstElementChild, num(site.id), visitors);
-        UNPUBLISHED[current] = !site.published;
       }
+      UNPUBLISHED[current] = !site.published;
       apply(false, true);
       lockSettings();
       new MutationObserver(lockSettings).observe($('#regDetail'), { childList: true, subtree: true });
       location.hash = '#/screen-2';
       document.documentElement.classList.add('is-inside-ready');
+      window.parent.postMessage({ type: 'inside:site-ready', url: new URL('/', 'https://' + current).href }, location.origin);
     });
   }
 
@@ -7397,18 +7360,29 @@ html, body{
   var domainInfo = document.getElementById('domain-info');
   domainInfo.addEventListener('click', function(e){ if (e.target.closest('[data-domain-info-ok]')) domainInfo.hidden = true; });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') domainInfo.hidden = true; });
-  /* «Снять с публикации» (кнопка правой панели) — окно подтверждения */
-  var unpublish = document.getElementById('unpublish');
+  var publicationConfirmation = mountPublicationConfirmation(document.getElementById('unpublish'), function(published){
+    if (published !== null) setPublished(published);
+    if (insideCard) window.parent.postMessage({ type: 'inside:publication-closed', published: !UNPUBLISHED[current] }, location.origin);
+  }, { standalone: !insideCard });
+  function setPublished(published){
+    UNPUBLISHED[current] = !published;
+    domainTo(published ? 'Connected' : 'Default');
+    apply();
+  }
+  if (insideCard) {
+    window.addEventListener('message', function(e){
+      if (e.source !== window.parent || e.origin !== location.origin ||
+          !document.documentElement.classList.contains('is-inside-ready')) return;
+      if (e.data?.type === 'inside:cancel-publication') publicationConfirmation.close();
+      else if (e.data?.type === 'inside:toggle-publication') publicationConfirmation.open(!UNPUBLISHED[current]);
+    });
+  }
   document.addEventListener('click', function(e){
-    if (e.target.closest('.rail__btn[aria-label="Снять с публикации"]')) unpublish.hidden = false;
-    else if (e.target.closest('[data-unpublish-answer]')){
-      unpublish.hidden = true;
-      if (e.target.closest('[data-unpublish-answer]').dataset.unpublishAnswer === 'yes'){ UNPUBLISHED[current] = true; domainTo('Default'); apply(); }
-    } else if (e.target.closest('[data-site-publish]')){ UNPUBLISHED[current] = false; domainTo('Connected'); apply(); } // снова опубликован
+    if (e.target.closest('.rail__btn[aria-label="Снять с публикации"]')) publicationConfirmation.open(true);
+    else if (e.target.closest('[data-site-publish]')) setPublished(true);
   });
   // домен из конструктора — тот же адрес, меняется только подключение
   function domainTo(state){ if (DOMAIN[current]) DOMAIN[current].state = state; }
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') unpublish.hidden = true; });
 
   apply();
 })();

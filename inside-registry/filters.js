@@ -142,7 +142,9 @@ function filterField(field, title, placeholder) {
     field +
     '" placeholder="' +
     placeholder +
-    '">' +
+    '"' +
+    (values.length ? " hidden disabled" : "") +
+    ">" +
     (values.length > 1
       ? '<button class="lookup-clear" data-clear-lookup="' +
         field +
@@ -331,7 +333,7 @@ function searchLookup(input, showAll = false) {
 function selectLookup(field, value) {
   if (!draft[field].includes(value)) draft[field].push(value);
   drawFilter();
-  document.getElementById("filter-" + field).focus();
+  document.querySelector(`.lookup-picker[data-open-picker="${field}"]`).focus();
 }
 filterButton.setAttribute("aria-haspopup", "dialog");
 filterButton.addEventListener("click", () => {
@@ -392,14 +394,6 @@ document.addEventListener("keydown", (event) => {
       ) || options[0];
     if (!list.hidden && selected)
       selectLookup(input.dataset.lookupInput, selected.dataset.value);
-  } else if (
-    event.key === "Backspace" &&
-    !input.value &&
-    draft[input.dataset.lookupInput].length
-  ) {
-    draft[input.dataset.lookupInput].pop();
-    drawFilter();
-    document.getElementById(input.id).focus();
   }
 });
 document.addEventListener("click", (event) => {
@@ -439,7 +433,7 @@ document.addEventListener("click", (event) => {
   }
   const line = event.target.closest(".lookup-line");
   if (line && !event.target.closest("button,input"))
-    line.querySelector("input").focus();
+    line.querySelector("input:enabled")?.focus();
   if (!event.target.closest(".lookup-field")) hideSuggestions();
   if (event.target.closest("#filter-close")) closeFilter();
   if (event.target.closest("#filter-reset")) {
