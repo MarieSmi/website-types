@@ -388,18 +388,27 @@
     if (!pub.hidden) return pub;
     return rsParamsOpen ? rsParams : null;
   }
-  function sendConstructorParams() {
-    const host = paramsHost();
-    const panelBounds = stageRect(rsParamsFrame);
+  function paramsBounds(host) {
+    const panelBounds = stageRect(host === pub ? pubBody : rsParamsFrame);
     const bounds = stageRect(host);
     host.style.setProperty('--params-frame-left', `${-bounds.left}px`);
     host.style.setProperty('--params-frame-top', `${-bounds.top}px`);
+    return panelBounds;
+  }
+  function sendConstructorParams() {
+    const host = paramsHost();
+    const panelBounds = paramsBounds(host);
+    const headerHeight = $('.pub__head', pub).offsetHeight;
     rsParamsFrame.contentWindow.postMessage({
       type: 'reg:embed-params',
       site: extraComponentSite(),
       params: regParams(false),
       panelBounds,
       inPublishDialog: host === pub,
+      publishHeight: host === pub ? {
+        min: parseFloat(getComputedStyle(pub).minHeight) - headerHeight,
+        max: stage.clientHeight - 16 - headerHeight,
+      } : null,
     }, '*');
   }
   function showConstructorParams() {
@@ -415,6 +424,12 @@
     if (e.source !== rsParamsFrame.contentWindow || e.data?.site !== extraComponentSite()) return;
     if (e.data.type === 'reg:embed-overlay') {
       paramsHost()?.classList.toggle('is-overlay-open', e.data.open === true);
+      return;
+    }
+    if (e.data.type === 'reg:embed-height' && !pub.hidden) {
+      const height = Math.ceil(e.data.height + $('.pub__head', pub).offsetHeight);
+      pub.style.setProperty('--pub-height', `${height}px`);
+      rsParamsFrame.contentWindow.postMessage({ type: 'reg:embed-bounds', panelBounds: paramsBounds(pub) }, '*');
       return;
     }
     if (e.data.type === 'reg:embed-close') {
@@ -3738,6 +3753,7 @@
     rsCloseParams();
     const addr = $('.rs-site .dom__text', rsParams);
     if (addr && !addr.value) { addr.value = pubRand(); addr.dispatchEvent(new Event('input', { bubbles: true })); }
+    pub.style.removeProperty('--pub-height');
     pub.hidden = false;
     moveParamsFrame(pubBody);
     showConstructorParams();

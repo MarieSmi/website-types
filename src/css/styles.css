@@ -1263,7 +1263,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage.is-tpl .site.is-home .site-about { display: none; }
 /* ---------- Окно «Параметры» по «Опубликовать» (Figma DBmmGUNJ5Pwg8BsFOI5Kuv 7113:102645, app.js pubOpen) ----------
    Окно по центру сцены, под шапкой — общий мастер параметров. */
-.pub { position: absolute; z-index: 30; inset: 0; margin: auto; height: 402px; display: flex; flex-direction: column; border-radius: 12px; box-shadow: var(--win-shadow); }
+.pub { position: absolute; z-index: 30; inset: 0; margin: auto; height: var(--pub-height, 402px); min-height: 402px; max-height: calc(100% - 16px); display: flex; flex-direction: column; border-radius: 12px; box-shadow: var(--win-shadow); }
 .pub[hidden] { display: none; }
 .pub__head { display: flex; align-items: center; min-height: 44px; }
 .pub__title { flex: 1; padding: 0 12px 0 16px; font-size: 18px; font-weight: 600; letter-spacing: -.2538px; white-space: nowrap; }

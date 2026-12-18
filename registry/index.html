@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.13.0/components/button/button.css">
 <script src="../src/js/page-editor.js"></script>
 <link rel="stylesheet" href="../src/css/domain.css">
+<script src="../src/js/domain.js"></script>
 <!-- Строка «QR-код» и окно «Табличка с QR-кодом» — общие ../src/css/qr.css и ../src/js/qr.js, как в конструкторе; стрелки — arrow-button кита -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.20.1/components/arrow-button/arrow-button.css">
 <!-- «Назад» кита — во вложенном списке цветов окна QR-кода -->
@@ -1788,9 +1789,10 @@ html, body{
 .is-params-embed #screen-3{ display: flex; }
 .is-params-embed:not(.is-params-ready) #screen-3{ visibility: hidden; }
 .is-params-embed #screen-3 .content{ gap: var(--o-s); padding: 0 var(--o-s) var(--o-s) 4px; }
+.is-publish-params #screen-3 .content{ flex: 0 0 auto; min-height: var(--params-min-height); max-height: var(--params-max-height); }
 .is-params-embed .master--data{ width: 200px; }
 .is-params-embed #regDetail{ margin-top: 0; padding-top: 0; overflow-wrap: anywhere; }
-.is-publish-params #regDetail{ margin-bottom: calc(-1 * var(--o-s)); }
+.is-publish-params #regDetail{ margin-bottom: calc(-1 * var(--o-s)); overflow-y: auto; }
 .is-params-embed :is(.rs-site__props, .comp-props){ white-space: normal; grid-auto-rows: minmax(24px, auto); }
 .is-params-embed #regSite .rs-site__props{ container: site-properties / inline-size; }
 /* Около 150 px на метку с зазором и 440 px на редактор. */
@@ -6343,7 +6345,7 @@ html, body{
 
   /* всё, что видно на экранах сайта, — из визитов (V) и откликов (R) плитки */
   function build(tile, k, visitors){
-    var link = $('.tile__link', tile).textContent.trim();
+    var link = tile.dataset.site || $('.tile__link', tile).textContent.trim();
     var x = EXTRA[link];
     if (!x) return null;
     var type = TYPES[tile.dataset.comp] || TYPES.business;
@@ -6636,13 +6638,25 @@ html, body{
   var PAGES = {};       // адрес сайта → страницы каталога и товара из конструктора ({ catalog, product }, reg:open-site)
   // неопубликованные в разметке (серое название на плитке, как у Blanc Hill) — тоже сняты с публикации
   $$('.tile[data-site]').forEach(function(t){ if ($('.tile__title--muted', t)) UNPUBLISHED[t.dataset.site] = true; });
-  /* Неопубликованный сайт на плитках обоих реестров — с серым названием */
+  function siteDomainAddress(site, component){
+    var domain = Object.assign(window.domainFromAddress(site, component, !!UNPUBLISHED[site]), DOMAIN[site]);
+    return domain.value ? window.domainAddress(domain, domain.value) : '';
+  }
+  /* Адрес и состояние публикации на плитках обоих реестров */
   function markTiles(){
     $$('.tile[data-site]').forEach(function(t){
       var ttl = $('.tile__title', t);
       if (ttl) ttl.classList.toggle('tile__title--muted', !!UNPUBLISHED[t.dataset.site]);
+      var address = siteDomainAddress(t.dataset.site, t.dataset.comp);
+      $('.tile__link', t).textContent = address;
+      $('.tile__shot', t).setAttribute('aria-label', 'Превью сайта ' + address);
     });
   }
+  document.addEventListener('domain:change', function(e){
+    if (paramsEmbedded || e.target.dataset.siteAddress !== current) return;
+    DOMAIN[current] = window.domainState(e.target);
+    markTiles();
+  });
   var SITE_SALES = {}; // адрес сайта из шаблона → его точки продаж [{ name, price }]
   var SITE_TPL = {};   // адрес сайта из шаблона → { tpl, kind, title }: «Оформление» открывает его в конструкторе
   try {
@@ -7250,6 +7264,16 @@ html, body{
     var embeddedCanvas = $('#canvas');
     var embeddedStage = $('#stage');
     var embeddedPanelBounds;
+    function setEmbeddedBounds(bounds){
+      embeddedPanelBounds = bounds;
+      Object.entries(bounds ?? {}).forEach(function([edge, value]){
+        document.documentElement.style.setProperty('--params-' + edge, value + 'px');
+      });
+    }
+    var publishResize = new ResizeObserver(function(entries){
+      if (!document.documentElement.classList.contains('is-publish-params')) return;
+      window.parent.postMessage({ type: 'reg:embed-height', site: current, height: entries[0].target.offsetHeight }, '*');
+    });
     function visibleEmbeddedOverlay(){
       return [...document.querySelectorAll(embeddedOverlay)].some(function(panel){ return !panel.hidden; });
     }
@@ -7277,8 +7301,18 @@ html, body{
       };
     }
     window.addEventListener('message', function(e){
-      if (e.source !== window.parent || e.data?.type !== 'reg:embed-params') return;
+      if (e.source !== window.parent) return;
+      if (e.data?.type === 'reg:embed-bounds') {
+        setEmbeddedBounds(e.data.panelBounds);
+        return;
+      }
+      if (e.data?.type !== 'reg:embed-params') return;
+      publishResize.disconnect();
       document.documentElement.classList.toggle('is-publish-params', e.data.inPublishDialog === true);
+      if (e.data.publishHeight) {
+        document.documentElement.style.setProperty('--params-min-height', e.data.publishHeight.min + 'px');
+        document.documentElement.style.setProperty('--params-max-height', e.data.publishHeight.max + 'px');
+      }
       current = e.data.site;
       var params = e.data.params;
       DOMAIN[current] = params.domain;
@@ -7292,12 +7326,10 @@ html, body{
       embedSnapshot = Object.fromEntries(Object.entries(embeddedSettings()).map(function([key, value]){
         return [key, JSON.stringify(value)];
       }));
-      embeddedPanelBounds = e.data.panelBounds;
-      Object.entries(embeddedPanelBounds ?? {}).forEach(function([edge, value]){
-        document.documentElement.style.setProperty('--params-' + edge, value + 'px');
-      });
+      setEmbeddedBounds(e.data.panelBounds);
       document.querySelectorAll(embeddedOverlay).forEach(function(panel){ panel.hidden = true; });
       syncEmbeddedOverlay();
+      if (e.data.inPublishDialog) publishResize.observe($('#screen-3 .content'));
     });
     function sendEmbeddedChanges(){
       if (!embedImported) return;
@@ -7488,8 +7520,6 @@ html, body{
       (c.go ? ' type="button" data-tpl-go="' + c.go + '"' : '') + '>' +
       '<span class="tpl-cat__title">' + esc(c.name) + '</span>' +
       '<span class="tpl-cat__img">' + imgTag(c) + '</span>' +
-      // демо-пин «здесь кликают» — на заголовке папки «Электронное меню»
-      (c.go === 'menu' ? '<span class="pin" style="--pin-x: 50%; --pin-y: 18px" aria-hidden="true"><img src="' + IMG + 'pin.svg" width="15" height="15" alt=""></span>' : '') +
       '</' + tag + '>';
   }
 
@@ -7719,7 +7749,6 @@ html, body{
   window.addEventListener('hashchange', close);
 })();
 </script>
-<script src="../src/js/domain.js"></script>
 <script src="../src/js/qr.js"></script>
 <script src="../src/js/comp-catalog.js"></script>
 <script>

@@ -99,9 +99,13 @@
   function later(el, fn){
     var s = st(el);
     clearTimeout(s.timer);
-    s.timer = setTimeout(function(){ if (document.contains(el)){ fn(s); render(el); } }, WAIT);
+    s.timer = setTimeout(function(){ if (document.contains(el)){ fn(s); renderChange(el); } }, WAIT);
   }
-  function set(el, state){ st(el).state = state; render(el); }
+  function renderChange(el){
+    render(el);
+    el.dispatchEvent(new CustomEvent('domain:change', { bubbles: true }));
+  }
+  function set(el, state){ st(el).state = state; renderChange(el); }
 
   function check(el){
     var s = st(el);
