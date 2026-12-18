@@ -379,10 +379,10 @@
   const rsParams = $('#rsParams');
   const rsParamsFrame = $('#rsParamsFrame');
   const pub = $('#pub'), pubBody = $('#pubBody');
-  function moveParamsFrame(parent, before = null) {
-    // Обычная вставка перезагружает документ iframe при переносе между панелями.
-    if (parent.moveBefore) parent.moveBefore(rsParamsFrame, before);
-    else parent.insertBefore(rsParamsFrame, before);
+  const pubParamsFrame = $('#pubParamsFrame');
+  let pubParamsChanged = false;
+  function paramsFrame(host) {
+    return host === pub ? pubParamsFrame : rsParamsFrame;
   }
   function paramsHost() {
     if (!pub.hidden) return pub;
@@ -399,7 +399,7 @@
     const host = paramsHost();
     const panelBounds = paramsBounds(host);
     const headerHeight = $('.pub__head', pub).offsetHeight;
-    rsParamsFrame.contentWindow.postMessage({
+    paramsFrame(host).contentWindow.postMessage({
       type: 'reg:embed-params',
       site: extraComponentSite(),
       params: regParams(false),
@@ -414,14 +414,19 @@
   function showConstructorParams() {
     document.body.dataset.personalDocumentSite = extraComponentSite();
     document.dispatchEvent(new Event('personal-document-site-change'));
-    if (rsParamsFrame.hasAttribute('src')) sendConstructorParams();
-    else rsParamsFrame.src = rsParamsFrame.dataset.src;
+    const frame = paramsFrame(paramsHost());
+    if (frame.hasAttribute('src')) sendConstructorParams();
+    else frame.src = frame.dataset.src;
   }
-  rsParamsFrame.addEventListener('load', () => {
-    if (paramsHost() && rsParamsFrame.hasAttribute('src')) sendConstructorParams();
-  });
+  for (const frame of [rsParamsFrame, pubParamsFrame]) {
+    frame.addEventListener('load', () => {
+      const host = paramsHost();
+      if (host && paramsFrame(host) === frame && frame.hasAttribute('src')) sendConstructorParams();
+    });
+  }
   window.addEventListener('message', (e) => {
-    if (e.source !== rsParamsFrame.contentWindow || e.data?.site !== extraComponentSite()) return;
+    const host = paramsHost();
+    if (!host || e.source !== paramsFrame(host).contentWindow || e.data?.site !== extraComponentSite()) return;
     if (e.data.type === 'reg:embed-overlay') {
       paramsHost()?.classList.toggle('is-overlay-open', e.data.open === true);
       return;
@@ -429,7 +434,7 @@
     if (e.data.type === 'reg:embed-height' && !pub.hidden) {
       const height = Math.ceil(e.data.height + $('.pub__head', pub).offsetHeight);
       pub.style.setProperty('--pub-height', `${height}px`);
-      rsParamsFrame.contentWindow.postMessage({ type: 'reg:embed-bounds', panelBounds: paramsBounds(pub) }, '*');
+      pubParamsFrame.contentWindow.postMessage({ type: 'reg:embed-bounds', panelBounds: paramsBounds(pub) }, '*');
       return;
     }
     if (e.data.type === 'reg:embed-close') {
@@ -437,6 +442,7 @@
       else pubClose();
     }
     if (e.data.type !== 'reg:embed-change') return;
+    if (host === pub) pubParamsChanged = true;
     const { domain, components, pages } = e.data;
     if (domain) window.domainSetState($('.rs-site [data-domain]'), domain);
     if (components) restoreComponents(components);
@@ -488,9 +494,9 @@
   }
   $('#rsParamsClose').addEventListener('click', rsCloseParams);
   stage.addEventListener('mousedown', (e) => {
-    if (rsParamsOpen && !e.target.closest('#rsParams, #salesPicker, #salesPopup, #confirm, #qrDlg, #qrPrint, #qrAlert, .rp-btn, .personal-offers')) rsCloseParams();
+    if (rsParamsOpen && pub.hidden && !e.target.closest('#rsParams, #chPublish, #salesPicker, #salesPopup, #confirm, #qrDlg, #qrPrint, #qrAlert, .rp-btn, .personal-offers')) rsCloseParams();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && salesPicker.hidden) rsCloseParams(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pub.hidden && salesPicker.hidden) rsCloseParams(); });
 
   // Точки и прайсы — демоданные из сценария Figma. Изменения в окне хранятся в черновике до ✓.
   const ROOT_SALES = [
@@ -3750,19 +3756,24 @@
     return s;
   };
   function pubOpen() {
-    rsCloseParams();
+    pubParamsChanged = false;
+    rsParams.inert = true;
     const addr = $('.rs-site .dom__text', rsParams);
-    if (addr && !addr.value) { addr.value = pubRand(); addr.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (addr && !addr.value) {
+      addr.value = pubRand();
+      addr.dispatchEvent(new Event('input', { bubbles: true }));
+      pubParamsChanged = true;
+    }
     pub.style.removeProperty('--pub-height');
     pub.hidden = false;
-    moveParamsFrame(pubBody);
     showConstructorParams();
   }
   function pubClose() {
     if (pub.hidden) return;
     pub.hidden = true;
     pub.classList.remove('is-overlay-open');
-    moveParamsFrame(rsParams, $('.rs-params__body', rsParams));
+    rsParams.inert = false;
+    if (rsParamsOpen && pubParamsChanged) showConstructorParams();
   }
   $('#chPublish').addEventListener('click', () => (pub.hidden ? pubOpen() : pubClose()));
   $('#pubClose').addEventListener('click', pubClose);
