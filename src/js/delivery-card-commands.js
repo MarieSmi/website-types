@@ -100,7 +100,7 @@ function mountDeliveryCardCommands(canvas, getSite) {
   canvas.addEventListener("click", (event) => {
     const trigger = event.target.closest(".screen[data-sitebar] .rail__btn");
     const site = getSite();
-    if (site?.comp !== "delivery" || !trigger ||
+    if (!site || !trigger ||
         !["Настроить", "Аналитика", "Ссылка"].includes(trigger.getAttribute("aria-label"))) return;
     // Write during the original click in the focused document, even while the notice is loading.
     const copy = trigger.getAttribute("aria-label") === "Ссылка" ? copySiteLink(site) : null;
@@ -121,6 +121,6 @@ function mountDeliveryCardCommands(canvas, getSite) {
       latestCopy = null;
       closeFrame();
     }
-    if (site?.comp === "delivery") prepare();
+    if (site) prepare();
   };
 }

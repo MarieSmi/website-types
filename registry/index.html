@@ -7047,7 +7047,7 @@ html, body{
     markTiles();
     reportCardType();
     var m = current === BILLING ? null : MODELS[current];
-    syncDeliveryCommands?.(m);
+    syncCardCommands?.(getCommandSite());
     IDS.forEach(function(id){
       if (keepParams && id === 'screen-3') return;
       var s = document.getElementById(id);
@@ -7399,8 +7399,10 @@ html, body{
   var domainInfo = document.getElementById('domain-info');
   domainInfo.addEventListener('click', function(e){ if (e.target.closest('[data-domain-info-ok]')) domainInfo.hidden = true; });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') domainInfo.hidden = true; });
-  var syncDeliveryCommands = !insideCard && !paramsEmbedded
-    ? mountDeliveryCardCommands(canvas, () => MODELS[current])
+  var billingCommandSite = { link: BILLING, title: 'Биллинговые системы' };
+  function getCommandSite(){ return current === BILLING ? billingCommandSite : MODELS[current]; }
+  var syncCardCommands = !insideCard && !paramsEmbedded
+    ? mountDeliveryCardCommands(canvas, getCommandSite)
     : null;
   var publicationConfirmation = mountPublicationConfirmation(document.getElementById('unpublish'), function(published){
     if (published !== null) setPublished(published);
