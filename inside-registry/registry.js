@@ -17,7 +17,6 @@ const search = document.getElementById("search");
 const filterButton = document.querySelector(".filter-trigger");
 const regionList = document.getElementById("regions");
 const registryDetail = document.querySelector(".detail");
-const resultsColumn = document.getElementById("results-column");
 const bulkToggle = document.getElementById("bulk-toggle");
 const bulkActions = document.getElementById("bulk-actions");
 let region = 0;
@@ -222,7 +221,6 @@ function siteRow(site, query, showcase) {
 function render() {
   const showcase = registrySection === "showcase";
   registryDetail.classList.toggle("detail--showcase", showcase);
-  resultsColumn.textContent = showcase ? "Заказы" : "Отклики";
   const sectionSites = showcase ? sites.filter((site) => site.template) : sites;
   const regionCounts = new Map();
   for (const site of sectionSites) {

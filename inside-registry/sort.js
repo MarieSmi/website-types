@@ -4,7 +4,7 @@ const sortButton = document.querySelector(".sort-trigger");
 const sortOptions = [
   ["order", "По порядку", "EB66"],
   ["visitors", "По посещаемости", "E632"],
-  ["responses", "По количеству откликов", "EA66"],
+  ["responses", "По количеству заказов", "EA66"],
   ["date", "По дате посещения", "E6C4"],
 ];
 const sortMonths = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
