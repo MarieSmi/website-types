@@ -1688,7 +1688,7 @@ main > header > .header-right {
   gap: var(--offset-offset_3xs);
   width: 100%;
 }
-.filter-options-column > .chips--add-filter {
+:is(.filter-flags, .filter-options-column) > .chips--add-filter {
   --ch-px: var(--offset-offset_s);
   --ch-fg-r: var(--filter-option-color);
   --ch-fg-h: var(--ch-fg-r);
@@ -2098,7 +2098,7 @@ main > header:has(#filter-chips:not(:empty)) {
   background: #fff0b0;
   color: inherit;
 }
-.detail--showcase .site-status {
+.site-status {
   display: grid;
   grid-template-columns: repeat(3, 16px);
   column-gap: 8px;
@@ -2109,11 +2109,8 @@ main > header:has(#filter-chips:not(:empty)) {
 .detail--showcase .site-status__verified {
   grid-column: 2;
 }
-.detail--showcase .site-status__publication {
+.site-status__external-domain {
   grid-column: 3;
-}
-.detail--showcase .site-row:has(.site-name.btn--style-label) .site-status__publication {
-  color: var(--icon-unaccented_icon-color, #ccc);
 }
 #stage .metrics > .site-category {
   grid-column: 4;
@@ -2121,3 +2118,38 @@ main > header:has(#filter-chips:not(:empty)) {
   width: min(100%, 124px);
   text-align: right;
 }
+
+/* Статичные экраны карточки «Витрина». */
+#site-card.showcase-card { width: min(1254px, 100%); }
+.showcase-main { display: flex; flex-direction: column; }
+.showcase-heading { height: 48px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 0 16px; }
+.showcase-heading strong { font-size: 20px; font-weight: 600; }
+.showcase-heading-actions { display: flex; gap: 12px; flex: none; font-size: 14px; }
+.showcase-heading-actions > span { border-radius: 20px; background: #ececec; padding: 3px 12px; }
+.showcase-card--parameters .showcase-heading-actions { visibility: hidden; }
+.showcase-layout { display: grid; grid-template-columns: min(190px, 25%) minmax(0, 1fr); flex: 1; min-height: 0; }
+.showcase-master.ml { gap: 2px; padding-top: 14px; }
+.showcase-master .ml__item { min-height: 31px; align-items: center; }
+.showcase-master .ml__caption { padding-block: 0; }
+.showcase-master .ml__item[aria-current]::before { top: 50%; transform: translateY(-50%); }
+.showcase-screen { min-width: 0; min-height: 0; border-radius: 10px 10px 0 0; overflow: auto; scrollbar-width: none; }
+.showcase-screen[hidden] { display: none; }
+.showcase-design { background: #e9e8ed; }
+.showcase-preview { position: relative; container-type: inline-size; width: 100%; aspect-ratio: 1010 / 865; user-select: none; }
+.showcase-preview-image { display: block; width: 100%; height: auto; pointer-events: none; }
+.showcase-preview-name, .showcase-preview-address, .showcase-preview-caption, .showcase-preview-about { position: absolute; overflow: hidden; pointer-events: none; }
+.showcase-preview-name { top: 29%; left: 10.8%; width: 59%; height: 5.2%; color: white; background: #111522; font-size: 3.5cqw; font-weight: 700; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
+.showcase-preview-address { top: 39.4%; left: 74.6%; right: 3%; height: 5%; background: #fdfdfd; font-size: 1.6cqw; line-height: 1.2; }
+.showcase-preview-caption { top: 73.1%; left: 74.6%; right: 3%; min-height: 4%; background: #fdfdfd; color: #999; font-size: 1.2cqw; }
+.showcase-preview-about { top: 44.6%; left: 6%; width: 50%; background: #fdfdfd; font-size: 2cqw; font-weight: 600; }
+.showcase-parameters { background: #fdfdfd; padding: 16px 12px; box-shadow: 0 0 8px #0000000a; font-size: 14px; }
+.showcase-parameters h3 { margin: 8px 0; font-size: 15px; font-weight: 600; }
+.showcase-parameters h3:first-child { margin: 0 0 22px; }
+.showcase-field { display: grid; grid-template-columns: 179px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 32px; }
+.showcase-field-label { display: flex; align-items: center; gap: var(--offset-offset_xs, 6px); }
+.showcase-field-info { flex: none; color: var(--icon-secondary_icon-color, #656c87); }
+.showcase-field-info.is-muted { color: var(--icon-unaccented_icon-color, #ccc); }
+.showcase-field-value { border-bottom: 1px solid #ddd; align-self: stretch; display: flex; align-items: center; min-width: 0; }
+.showcase-field-value.is-placeholder { color: #aeb8c9; }
+.showcase-tool { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: #656c87; }
+.showcase-verification { color: #159b32; }

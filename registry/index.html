@@ -548,7 +548,7 @@ html, body{
   padding-right: var(--o-2xs);
 }
 
-.btn:not(:where(.btn--translucent, .btn--news-add, .personal-offers__header > .btn, .qr-action)){
+.btn:not(:where(.btn--translucent, .btn--news-add, .personal-offers__header > .btn, .qr-action, .new-site-dialog .btn)){
   appearance: none;
   font: inherit;
   letter-spacing: inherit;
@@ -566,7 +566,7 @@ html, body{
   width: 40px;
   background: var(--c-brand);
 }
-.btn--ghost:not(:where(.qr-action)){
+.btn--ghost:not(:where(.qr-action, .new-site-dialog .btn)){
   width: var(--h-xl);
   height: var(--h-xl);
   padding: 2px 0 0;
@@ -2149,6 +2149,44 @@ html, body{
 .sales-picker .rp-help{ width: 32px; height: 32px; border-radius: 16px; background: #eeebff; border: 1px solid #d4ccff; display: flex; align-items: center; justify-content: center; }
 /* Окно «Сайт» у «Подключить» в меню «Добавить сайт» — .pe из ui-kit, как окно точек продаж конструктора (#salesPopup).
    Адрес и название — метки слева, поля с линией снизу; ниже — подсказка про код счётчика. Встаёт на место меню */
+.new-site-dialog.pe {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  max-height: calc(100% - 24px);
+  background: var(--background-background-color);
+}
+.new-site-dialog .pe__head {
+  flex: none;
+  padding-left: var(--offset-offset_m);
+  background: var(--background-contrast_background-color);
+  border-radius: var(--border-radius-border-radius_s) var(--border-radius-border-radius_s) 0 0;
+}
+.new-site-dialog .pe__name { margin-left: 0; font-size: 16px; font-weight: 500; }
+.new-site-dialog .pe__cmds { gap: 6px; }
+.new-site-dialog .pe__cmds .btn { width: 24px; height: 24px; padding: 0; }
+.new-site-dialog .pe__cmds .btn__icon { font-size: 16px; width: 16px; height: 16px; }
+.new-site-form { display: flex; flex-direction: column; gap: var(--offset-offset_s); padding: var(--offset-offset_m); min-height: 0; overflow-y: auto; }
+.new-site-form .input { width: 100%; flex: none; }
+.new-site-points .input__label { height: 24px; align-items: center; color: var(--text-label_contrast_text-color); }
+.new-site-points .input__field { align-items: center; height: auto; min-height: 24px; flex-wrap: wrap; gap: 4px; }
+.new-site-points .input__control { flex: 1 1 90px; width: 0; min-width: 90px; height: 23px; padding: 0; cursor: pointer; caret-color: transparent; text-overflow: ellipsis; }
+.new-site-points__selected { display: contents; }
+.new-site-point { display: flex; align-items: center; min-width: 0; max-width: calc(100% - 114px); gap: 4px; height: 23px; }
+.new-site-point__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.new-site-points .btn--icon { flex: none; width: 16px; height: 23px; }
+.new-site-points .btn__icon { color: var(--icon-unaccented_icon-color); }
+.new-site-point .btn--link { align-self: center; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; }
+.new-site-point .btn__icon { width: 16px; height: 16px; line-height: 1; transform: translateY(-2px); }
+.new-site-points .btn:hover .btn__icon { color: var(--icon-label_icon-color); }
+.new-site-preview { display: grid; flex: none; place-items: center; position: relative; align-self: center; width: 369px; max-width: 100%; height: 377px; padding: 0; overflow: hidden; border: 0; border-radius: var(--border-radius-border-radius_xs); background: var(--background-background-color); cursor: pointer; }
+.new-site-preview:has(.tpl-mini) { box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c); }
+.new-site-preview > img { display: block; width: 300px; height: 300px; object-fit: contain; }
+.new-site-preview .tpl-mini { transform: scale(calc(369 / 1280)); }
+.new-site-preview:focus-visible { outline: 1px solid var(--border-hover_border-color); outline-offset: 2px; }
 .connect-popup{ position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 400px; }
 .connect-popup .pe__card{ gap: 8px; padding: 12px; }
 .connect-popup__rows{ display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 8px; }
@@ -4480,6 +4518,8 @@ html, body{
                     });
                   } else if (add){
                     var id = add.dataset.compAdd;
+                    var initialPoints = window.regConsumeInitialPoints?.(renderedSite);
+                    if (initialPoints?.length) states.set(id, { points: initialPoints });
                     connected.add(id);
                     update();
                   }
@@ -5446,6 +5486,28 @@ html, body{
         </main>
       </section>
 
+      <section class="pe new-site-dialog" id="newSiteDialog" role="dialog" aria-modal="true" aria-labelledby="newSiteTitle" hidden>
+        <header class="pe__head">
+          <span class="pe__name pe__name--static" id="newSiteTitle">Новый сайт</span>
+          <div class="pe__cmds">
+            <button type="submit" form="newSiteForm" class="btn btn--filled btn--style-success btn--icon btn--size-m" aria-label="Создать сайт"><span class="btn__icon" aria-hidden="true">&#xe75e;</span></button>
+            <button class="close-button close-button--link-button pe__close" type="button" data-new-site-close aria-label="Закрыть"></button>
+          </div>
+        </header>
+        <form class="new-site-form" id="newSiteForm">
+          <label class="input"><span class="input__body"><span class="input__field"><input class="input__control" id="newSiteName" placeholder="Название" aria-label="Название" autocomplete="off"></span></span></label>
+          <div class="input input--label-top new-site-points">
+            <span class="input__label">Используется для</span>
+            <div class="input__body"><div class="input__field">
+              <div class="new-site-points__selected" id="newSiteSelectedPoints"></div>
+              <input class="input__control" type="text" placeholder="Укажите точки продаж" aria-label="Укажите точки продаж" data-new-site-points readonly>
+              <button type="button" class="btn btn--ghost btn--style-unaccented btn--icon btn--size-m" data-new-site-points aria-label="Выбрать точки продаж"><span class="btn__icon" aria-hidden="true">&#xea90;</span></button>
+            </div></div>
+          </div>
+          <button type="button" class="new-site-preview" id="newSitePreview" aria-label="Выбрать шаблон"></button>
+        </form>
+      </section>
+
       <!-- Панель «Шаблоны» — Figma QJ9NRz32bhm1BUkVGsuti0 1135:33890.
            Содержимое уровня рисует скрипт из TPL_TREE. -->
       <section class="tpl" id="tpl-panel" role="dialog" aria-label="Шаблоны" hidden>
@@ -5512,6 +5574,7 @@ html, body{
         var PRICES = [];
         (function walk(nodes){ nodes.forEach(function(g){ walk(g[1]); PRICES = PRICES.concat(g[2]); }); })(PRICE_TREE);
         var priceTrigger;
+        var siteSelection = null;
         var mode = null; // null — точки продаж, иначе идентификатор компонента
         var panel = document.getElementById('regSalesPicker');
         var list = document.getElementById('regSalesPickerList');
@@ -5597,16 +5660,17 @@ html, body{
           ROOT.forEach(function(p){ if (fits(p[0])){ list.appendChild(option(p[0])); count++; } });
           if (!count) list.insertAdjacentHTML('beforeend', '<p class="sales-empty">Ничего не найдено</p>');
         }
-        function open(component){
-          var rows = current();
+        function open(component, initial, onDone, onClose){
+          siteSelection = onDone ? { points: initial, onDone: onDone, onClose: onClose } : null;
+          var rows = siteSelection ? initial : current();
           mode = component || null;
           ALL = mode ? PRICES : POINTS;
           if (mode){
             var price = CompCatalog.getPrice(window.regCatalogSite(), mode, '');
             selected = new Set(price ? [price] : []);
             priceExpanded = new Set(['Мили']);
-          } else selected = new Set(rows.length ? rows.map(function(r){ return r.name; }) : [ROOT[0][0], ROOT[1][0]]);
-          document.getElementById('regSalesPickerTitle').textContent = mode ? 'Прайсы' : window.regPointsName();
+          } else selected = new Set(siteSelection || rows.length ? rows.map(function(r){ return r.name; }) : [ROOT[0][0], ROOT[1][0]]);
+          document.getElementById('regSalesPickerTitle').textContent = mode ? 'Прайсы' : siteSelection ? 'Точки продаж' : window.regPointsName();
           search.setAttribute('aria-label', mode ? 'Поиск прайсов' : 'Поиск точек продаж');
           document.getElementById('regSalesSelectAll').setAttribute('aria-label', mode ? 'Выбрать все прайсы' : 'Выбрать все точки продаж');
           document.getElementById('regSalesCount').setAttribute('aria-label', mode ? 'Показать только отмеченные прайсы' : 'Показать только отмеченные точки');
@@ -5616,7 +5680,10 @@ html, body{
           search.value = '';
           panel.hidden = false;
           render();
+          if (siteSelection) search.focus();
         }
+        window.regNewSitePointsOpen = function(points, onDone, onClose){ open(null, points, onDone, onClose); };
+        window.regNewSitePointsClose = function(){ if (siteSelection) close(); };
         // точки в блоке и в мастере — одной разметкой с исходной; корону ставит regSalesCrown
         function apply(points){
           var rows = document.querySelector('#regSales .sales-rows');
@@ -5646,15 +5713,26 @@ html, body{
             priceTrigger?.focus();
             return;
           }
-          var points = current().filter(function(p){ return selected.has(p.name); });
+          var points = (siteSelection ? siteSelection.points : current()).filter(function(p){ return selected.has(p.name); });
           ALL.forEach(function(n){
             if (selected.has(n) && !points.some(function(p){ return p.name === n; })) points.push({ name: n, price: PRICE[n] });
           });
-          apply(points);
-          panel.hidden = true;
+          if (siteSelection) siteSelection.onDone(points);
+          else apply(points);
+          close();
         });
-        document.getElementById('regSalesPickerClose').addEventListener('click', function(){ panel.hidden = true; });
-        document.addEventListener('keydown', function(e){ if (e.key === 'Escape') panel.hidden = true; });
+        function close(){
+          panel.hidden = true;
+          var onClose = siteSelection?.onClose;
+          siteSelection = null;
+          onClose?.();
+        }
+        document.getElementById('regSalesPickerClose').addEventListener('click', close);
+        document.addEventListener('keydown', function(e){
+          if (e.key !== 'Escape' || panel.hidden) return;
+          e.preventDefault();
+          close();
+        });
         search.addEventListener('input', render);
         [document.getElementById('regSalesCount'), document.getElementById('regSalesFilter')].forEach(function(b){
           b.addEventListener('click', function(){ onlySelected = !onlySelected; render(); });
@@ -6629,7 +6707,14 @@ html, body{
   window.addEventListener('catalog-price-change', catalogPriceRender);
   var UNPUBLISHED = {}; // сайты, снятые с публикации («Снять с публикации» → «Да»)
   var DOMAIN = {};      // адрес сайта → домен, как его оставили в «Параметрах сайта» конструктора ({ type, value, state }, reg:open-site)
+  var SITE_INITIAL_POINTS = {}; // точки нового сайта до подключения первого компонента
+  window.regConsumeInitialPoints = function(site){
+    var points = SITE_INITIAL_POINTS[site];
+    delete SITE_INITIAL_POINTS[site];
+    return points;
+  };
   function importComponents(link, params){
+    if (Array.isArray(params.initialPoints)) SITE_INITIAL_POINTS[link] = params.initialPoints;
     COMPONENT_SETTINGS[link] = params.components;
     COMP_OF[link] = params.components.map(function(c){
       return { id: c.id, name: PAGE_GROUPS[c.id], pages: params.list.filter(function(p){ return p.group === c.id; }).map(function(p){ return p.name; }) };
@@ -7143,7 +7228,7 @@ html, body{
       window.parent.postMessage({
         type: 'reg:open-constructor', sample: true, site: current, request: request,
         title: model.title, pages: PAGE_LIST[current] || model.pages, comp: model.comp, domain: DOMAIN[current], demo: window.REG_SAMPLE_CONTENT[current],
-        components: window.regCompSave(),
+        components: window.regCompSave(), initialPoints: SITE_INITIAL_POINTS[current] || [],
       }, '*');
     } else if (t){
       var message = { type: 'reg:open-constructor', request: request, comp: MODELS[current]?.comp, components: window.regCompSave(), domain: DOMAIN[current] };
@@ -7212,6 +7297,9 @@ html, body{
         MODELS[current] = build(tile.content.firstElementChild, num(site.id), visitors);
       }
       UNPUBLISHED[current] = !site.published;
+      DOMAIN[current] = window.domainFromAddress(current, component?.id, !site.published);
+      DOMAIN[current].type = site.externalDomain ? 'custom' : 'saby';
+      if (site.externalDomain) DOMAIN[current].state = 'Connected';
       apply(false, true);
       lockSettings();
       new MutationObserver(lockSettings).observe($('#regDetail'), { childList: true, subtree: true });
@@ -7427,7 +7515,10 @@ html, body{
     } else if (e.target.closest('[data-site-publish]')) setPublished(true);
   });
   // домен из конструктора — тот же адрес, меняется только подключение
-  function domainTo(state){ if (DOMAIN[current]) DOMAIN[current].state = state; }
+  function domainTo(state){
+    if (insideCard && DOMAIN[current]?.type === 'custom') return;
+    if (DOMAIN[current]) DOMAIN[current].state = state;
+  }
 
   apply();
 })();
@@ -7505,6 +7596,74 @@ html, body{
   var panel = document.getElementById('tpl-panel');
   var titleEl = panel.querySelector('[data-tpl-title]');
   var list = panel.querySelector('[data-tpl-list]');
+  var newSiteDialog = document.getElementById('newSiteDialog');
+  var newSiteName = document.getElementById('newSiteName');
+  var newSitePreview = document.getElementById('newSitePreview');
+  var newSiteSelected = document.getElementById('newSiteSelectedPoints');
+  var newSiteDraft = null;
+  var newSiteBackground = null;
+
+  function renderNewSitePoints(){
+    newSiteSelected.replaceChildren();
+    newSiteDraft.points.forEach(function(point, index){
+      var item = document.createElement('span');
+      item.className = 'new-site-point';
+      item.innerHTML = '<span class="new-site-point__name"></span><button type="button" class="btn btn--link btn--style-unaccented btn--icon btn--size-m"><span class="btn__icon" aria-hidden="true">&#xea27;</span></button>';
+      item.firstElementChild.textContent = point.name;
+      item.firstElementChild.title = point.name;
+      var remove = item.querySelector('button');
+      remove.setAttribute('aria-label', 'Убрать ' + point.name);
+      remove.addEventListener('click', function(){
+        newSiteDraft.points.splice(index, 1);
+        renderNewSitePoints();
+      });
+      newSiteSelected.append(item);
+    });
+  }
+  function prepareNewSite(template, resume){
+    close();
+    if (!newSiteDraft){
+      newSiteDraft = { template: null, points: [] };
+      newSiteName.value = '';
+      newSiteBackground = document.querySelector('.screen.is-active:not([inert])');
+      if (newSiteBackground) newSiteBackground.inert = true;
+    }
+    if (!resume) newSiteDraft.template = template;
+    var choice = newSiteDraft.template;
+    newSitePreview.innerHTML = choice ? miniHtml(choice.tpl, choice.kind) : '<img src="../assets/img/templates/new-site-blank.svg" width="300" height="300" alt="">';
+    newSiteDialog.hidden = false;
+    renderNewSitePoints();
+    newSiteName.focus();
+  }
+  function closeNewSite(){
+    newSiteDraft = null;
+    newSiteDialog.hidden = true;
+    newSiteDialog.inert = false;
+    window.regNewSitePointsClose();
+    if (newSiteBackground) newSiteBackground.inert = false;
+    newSiteBackground = null;
+    close();
+  }
+  newSiteDialog.querySelector('[data-new-site-close]').addEventListener('click', closeNewSite);
+  newSiteDialog.querySelectorAll('[data-new-site-points]').forEach(function(button){
+    button.addEventListener('click', function(){
+      newSiteDialog.inert = true;
+      window.regNewSitePointsOpen(newSiteDraft.points, function(points){
+        newSiteDraft.points = points;
+        renderNewSitePoints();
+      }, function(){
+        newSiteDialog.inert = false;
+        if (!newSiteDialog.hidden) button.focus();
+      });
+    });
+  });
+  document.getElementById('newSiteForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var title = newSiteName.value.trim();
+    if (window.parent === window) return;
+    window.parent.postMessage({ type: 'reg:create-site', title: title, template: newSiteDraft.template, points: newSiteDraft.points }, '*');
+    closeNewSite();
+  });
 
   /* Информеры — те же кнопки, что внизу правой панели экрана, без даты. */
   var informers = document.getElementById('tpl-rail').content.querySelector('.rail__bottom').cloneNode(true);
@@ -7580,9 +7739,22 @@ html, body{
     top = from.closest('#screen-delivery') ? 'menu' : 'root';
     show(top);
     panel.hidden = false;
+    if (newSiteDraft) {
+      newSiteDialog.inert = true;
+      panel.setAttribute('aria-modal', 'true');
+      panel.querySelector('[data-tpl-blank]').focus();
+    }
     openedAt = location.hash;
   }
-  function close(){ panel.hidden = true; }
+  function close(){
+    var wasOpen = !panel.hidden;
+    panel.hidden = true;
+    panel.removeAttribute('aria-modal');
+    if (wasOpen && newSiteDraft) {
+      newSiteDialog.inert = false;
+      newSitePreview.focus();
+    }
+  }
   var openedAt = ''; // экран, на котором открыли панель: закрывает только переход на другой экран
 
   /* Меню «Добавить сайт» у «+»: «Подключить», «Создать новый» (→ панель «Шаблоны»).
@@ -7604,6 +7776,11 @@ html, body{
   document.addEventListener('click', function(e){
     var opener = e.target.closest('[data-tpl-open]');
     if (opener) { closeMenus(); open(opener); return; }
+    if (e.target.closest('#newSitePreview')) {
+      var screen = document.querySelector('.screen.is-active');
+      open(screen || newSitePreview);
+      return;
+    }
     if (panel.hidden) return;
     var go = e.target.closest('[data-tpl-go]');
     if (go) { show(go.dataset.tplGo); return; }
@@ -7612,28 +7789,33 @@ html, body{
     /* Шаблон «Электронного меню» или отеля — конструктор (родитель фрейма) открывает его на весь экран в просмотре.
        Панель остаётся открытой: крестик просмотра возвращает прямо к ней. */
     if (e.target.closest('[data-tpl-blank]')) {
-      if (window.parent !== window) window.parent.postMessage({ type: 'reg:open-blank' }, '*');
+      prepareNewSite(null, false);
       return;
     }
     var doc = e.target.closest('[data-tpl-doc]');
     if (doc) {
       if (window.parent !== window) {
         var template = window.REG_TEMPLATE_SITE(doc.dataset.tplKind);
-        window.parent.postMessage({ type: 'reg:open-template', tpl: Number(doc.dataset.tplDoc), kind: doc.dataset.tplKind, name: doc.getAttribute('aria-label'), ...template }, '*');
+        window.parent.postMessage({ type: 'reg:open-template', tpl: Number(doc.dataset.tplDoc), kind: doc.dataset.tplKind, name: doc.getAttribute('aria-label'), fromNewSite: !!newSiteDraft, ...template }, '*');
       }
       return;
     }
     if (e.target.closest('[data-tpl-close]') || !panel.contains(e.target)) close();
   });
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && !panel.hidden) close();
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (!panel.hidden) close();
+    else if (!newSiteDialog.hidden) closeNewSite();
   });
   window.addEventListener('hashchange', function(){ if (location.hash !== openedAt) close(); });
   // конструктор (../src/js/app.js, regShow): возврат в реестр — стартовый экран без панели «Шаблоны»
   // (крестик шаблона, панель сценариев)
   window.addEventListener('message', function(e){
-    if (e.source !== window.parent || !e.data || e.data.type !== 'reg:home') return;
-    close();
+    if (e.source !== window.parent || !e.data) return;
+    if (e.data.type === 'reg:prepare-new-site') prepareNewSite(e.data.template, e.data.resume);
+    if (['reg:open-site', 'reg:publish-site'].includes(e.data.type)) closeNewSite();
+    if (e.data.type !== 'reg:home') return;
+    closeNewSite();
     location.hash = '#/screen-1';
   });
   /* Демо начинается с панели «Шаблоны» поверх реестра: конструктор при старте грузит фрейм с ?tpl.

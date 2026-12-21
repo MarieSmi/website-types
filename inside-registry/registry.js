@@ -202,7 +202,7 @@ function siteRow(site, query, showcase) {
     <span class="site-status">
       ${type ? siteStatusIcon("type", ...type) : ""}
       ${verified}
-      ${showcase ? siteStatusIcon("publication", "E9BC", site.published ? "Опубликован" : "Не опубликован") : ""}
+      ${site.externalDomain ? siteStatusIcon("external-domain", "E9BC", "Внешний домен развернут") : ""}
     </span>
     <span class="metrics"><span>${esc(site.date)}</span><span>${esc(site.visitors)}</span><span>${esc(site.responses)}</span>
       ${showcase ? `<span class="site-category" title="${esc(site.category)}">${esc(site.category)}</span>` : ""}
@@ -250,10 +250,10 @@ function render() {
       (filters.verified === null ||
         Boolean(site.verified) === filters.verified) &&
       (filters.published === null || site.published === filters.published) &&
+      (!filters.externalDomain || site.externalDomain) &&
       (!showcase || (
         (!filters.siteType || site.siteType === filters.siteType) &&
-        (!filters.network || site.network) &&
-        (!filters.externalDomain || site.externalDomain)
+        (!filters.network || site.network)
       )),
   );
   sortRegistrySites(visible);
@@ -531,6 +531,70 @@ function closeSiteCard() {
   (cardOrigin.isConnected ? cardOrigin : search).focus({ preventScroll: true });
 }
 
+function mountShowcaseCard(card, site, stage) {
+  const company = (site.company || site.name).replace(/,\s*$/, "");
+  const tools = panelCloseButton("card-close", "Закрыть карточку сайта");
+  const field = (label, value, placeholder = false, info = false) =>
+    `<div class="showcase-field"><span class="showcase-field-label">${esc(label)}${info ? iconHtml("E64B", "icon showcase-field-info" + (info === "muted" ? " is-muted" : "")) : ""}</span><span class="showcase-field-value${placeholder ? " is-placeholder" : ""}">${esc(value)}</span></div>`;
+  card.classList.add("showcase-card");
+  card.innerHTML = `
+    <div class="card-main showcase-main">
+      <header class="showcase-heading"><strong>${esc(company)}</strong><div class="showcase-heading-actions" aria-hidden="true"><span>${iconHtml("EAA9")} Посетители</span><span>Заказы</span></div></header>
+      <div class="showcase-layout">
+        <nav class="ml ml--nav showcase-master" aria-label="Разделы карточки">
+          <button type="button" class="ml__item" aria-current="page" data-showcase-section="design"><span class="ml__caption">Оформление</span></button>
+          <button type="button" class="ml__item" data-showcase-section="parameters"><span class="ml__caption">Параметры</span></button>
+        </nav>
+        <div class="showcase-screen showcase-design" data-showcase-screen="design">
+          <div class="showcase-preview">
+            <img class="showcase-preview-image" src="assets/showcase-design.png" alt="Предпросмотр оформления сайта" draggable="false">
+            <span class="showcase-preview-name">${esc(site.name)}</span>
+            <span class="showcase-preview-address">${esc(site.address || "")}</span>
+            <span class="showcase-preview-caption">${esc(company)} (${esc(site.name)})</span>
+            <span class="showcase-preview-about">О нас</span>
+          </div>
+        </div>
+        <div class="showcase-screen showcase-parameters" data-showcase-screen="parameters" hidden>
+          <h3>${esc(company)}${company === site.name ? "" : " (" + esc(site.name) + ")"}</h3>
+          <h3>Интернет-адреса</h3>
+          ${field("sabyget.ru/shop/", "site_" + site.id)}
+          ${field("Внешний", site.externalDomain ? "site-" + site.id + ".example" : "", !site.externalDomain, true)}
+          <h3>Доступ</h3>
+          ${field("Яндекс", "Введите код подтверждения для Яндекс", true)}
+          ${field("Google", "Введите код подтверждения для Google", true)}
+          <h3>Аналитика</h3>
+          ${field("Google Tag Manager", "Введите код из Google Tag Manager", true, "muted")}
+          ${field("Яндекс.Метрика", "Введите номер счетчика", true, "muted")}
+          ${field("VK Пиксель", "Введите ID пикселя VK", true, "muted")}
+        </div>
+      </div>
+    </div>
+    <aside class="card-tools"><div class="card-top-tools">${tools}
+      <span class="showcase-tool" aria-hidden="true">${iconHtml("EAA9", "icon24")}</span>
+      <span class="showcase-tool showcase-verification" aria-hidden="true">${iconHtml("EB4D", "icon24")}</span>
+      <span class="showcase-tool more-dots" aria-hidden="true">${iconHtml("EAB4", "icon24")}</span>
+    </div><div class="informers"><button disabled class="help" aria-label="Помощь"><img src="assets/cecd5.svg" width="12" height="16" alt=""></button></div></aside>`;
+  const items = [...card.querySelectorAll("[data-showcase-section]")];
+  const screens = [...card.querySelectorAll("[data-showcase-screen]")];
+  for (const item of items) {
+    item.addEventListener("click", () => {
+      for (const entry of items) {
+        if (entry === item) entry.setAttribute("aria-current", "page");
+        else entry.removeAttribute("aria-current");
+      }
+      for (const screen of screens) screen.hidden = screen.dataset.showcaseScreen !== item.dataset.showcaseSection;
+      card.classList.toggle("showcase-card--parameters", item.dataset.showcaseSection === "parameters");
+    });
+  }
+  cardEvents = new AbortController();
+  card.querySelector("#card-close").addEventListener("click", closeSiteCard);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeSiteCard();
+  }, { signal: cardEvents.signal });
+  stage.append(card);
+  card.focus({ preventScroll: true });
+}
+
 function openSiteCard(row) {
   const site = sites.find((item) => String(item.id) === row.dataset.siteId);
   if (!site || siteCard) return;
@@ -545,6 +609,10 @@ function openSiteCard(row) {
   siteCard.setAttribute("role", "dialog");
   siteCard.setAttribute("aria-modal", "true");
   siteCard.setAttribute("aria-label", `Карточка сайта «${site.name}»`);
+  if (registrySection === "showcase") {
+    mountShowcaseCard(siteCard, site, stage);
+    return;
+  }
   siteCard.innerHTML =
     '<iframe class="card-main" title="Карточка сайта"></iframe><aside class="card-tools">' +
     siteCardTools(site) + '</aside>';

@@ -178,6 +178,9 @@
   let regState = null; // «Параметры сайта» конструктора при выходе на карточку (regParams): реестр показывает то же
   let regPublish = null; // «Опубликовать» в окне шаблона: { link, title, tpl, kind } — карточка нового сайта на «Параметрах»
   let tplSite = null; // адрес сайта из шаблона, открытого «Оформлением» его карточки: выход — на эту карточку
+  let templatePreview = null;
+  let newSiteReturn = null;
+  let initialSitePoints = [];
   let constructorSample = null;
   let constructorDemo = null;
   let constructorScenario = null;
@@ -203,6 +206,13 @@
       if (reg.src) send();
       else { reg.src = reg.dataset.src + '#/screen-1'; reg.addEventListener('load', send, { once: true }); }
       reg.hidden = false;
+      return;
+    }
+    if (on && newSiteReturn) {
+      const message = newSiteReturn;
+      newSiteReturn = null;
+      reg.hidden = false;
+      reg.contentWindow.postMessage(message, '*');
       return;
     }
     const site2 = typeof card === 'string' ? card : null; // карточка сайта из шаблона, иначе — «Мили»
@@ -279,9 +289,23 @@
       restoreComponents(e.data.components);
       selectConstructorScenario(e.data.comp);
     }
-    else if (e.data?.type === 'reg:open-blank') {
-      openSampleSite({ site: 'draft:blank', title: 'Новый сайт', pages: [{ name: 'Главная' }], components: [] });
-    } else if (e.data?.type === 'reg:open-template') tplOpen(e.data.tpl, e.data.name, e.data.kind, e.data.comp, e.data.pages);
+    else if (e.data?.type === 'reg:open-template') {
+      const { tpl, name, kind, comp, pages, fromNewSite } = e.data;
+      templatePreview = { tpl, name, kind, comp, pages, fromNewSite };
+      tplOpen(tpl, name, kind, comp, pages);
+    } else if (e.data?.type === 'reg:create-site') {
+      const { template, points } = e.data;
+      const title = e.data.title?.trim() || 'Новый сайт';
+      if (template) {
+        tplOpen(template.tpl, title, template.kind, template.comp, template.pages);
+        stage.classList.remove('is-tpl-view');
+        setSalesFor(template.comp, salesRowsFromPoints(points));
+        salesRender();
+      } else {
+        openSampleSite({ site: 'draft:blank', title, pages: [{ name: 'Главная' }], components: [], initialPoints: points });
+      }
+      templatePreview = null;
+    }
   });
   // Галочка и крестик в шапке конструктора — обратно в «Реестр сайтов».
   // Зашли из шаблона (просмотр или взят в работу, сайта ещё нет): крестик — в реестр (стартовый экран, панель «Шаблоны»
@@ -289,6 +313,10 @@
   // параметры сайта переносит только галочка, крестик выходит без сохранения
   for (const btn of document.querySelectorAll('.ch-save > .btn:not(.ch-use):not(.ch-publish)')) btn.addEventListener('click', () => {
     const save = btn.classList.contains('ch-done');
+    if (stage.classList.contains('is-tpl-view') && templatePreview?.fromNewSite) {
+      returnToNewSite(null, true);
+      return;
+    }
     if (constructorSample === 'draft:blank') {
       if (save) { tplToRegistry(false); return; }
     } else if (stage.classList.contains('is-tpl') && !tplSite) {
@@ -318,7 +346,7 @@
       points: exportPoints(id),
       pages: Object.fromEntries(Object.entries(picksFor(id)).map(([kind, page]) => [kind, lsPage(page)?.name ?? null])),
     }));
-    return { domain, points, pages, list, components };
+    return { domain, points, pages, list, components, initialPoints: initialSitePoints };
   }
 
 
@@ -577,6 +605,12 @@
   function setSalesFor(id, rows) {
     if (id === 'restaurant') salesSaved = rows;
     else componentSales.set(id, rows);
+  }
+  function salesRowsFromPoints(points = []) {
+    return points.flatMap(({ name, price }) => {
+      const point = SALES.find((item) => item.name === name);
+      return point ? [{ id: point.id, price }] : [];
+    });
   }
   let catalogHome = false;     // каталог стоит на главной (сценарии компонентов), а не на странице «Меню» прочих сценариев
   let catalogMenu = false;     // каталог стоит на странице «Меню», которую принесло «Электронное меню» (подключён в «Параметрах сайта» без виджета)
@@ -1345,6 +1379,10 @@
   }
   // Подключение: компонент и его страницы. Уже подключённый компонент возвращает свои страницы, если их удалили вместе с виджетом
   function compConnect(id) {
+    if (!compOn.has(id) && initialSitePoints.length) {
+      setSalesFor(id, salesRowsFromPoints(initialSitePoints));
+      initialSitePoints = [];
+    }
     compOn.add(id);
     COMP[id].pages.forEach((name, i) => {
       if (lsPages.some((p) => p.comp === id && p.name === name)) return;
@@ -1421,10 +1459,7 @@
         }
       }
       if (points) {
-        setSalesFor(id, points.flatMap(({ name, price }) => {
-          const point = SALES.find((item) => item.name === name);
-          return point ? [{ id: point.id, price }] : [];
-        }));
+        setSalesFor(id, salesRowsFromPoints(points));
       }
       const picks = picksFor(id);
       pagePickDefaults(id);
@@ -3498,6 +3533,7 @@
       lsActive = isComp ? 1 : 2;
       lsCardPageId = null;
       compOn.clear();
+      initialSitePoints = [];
       componentSales.clear();
       componentPicks.clear();
       pagePicks.catalog = pagePicks.product = null;
@@ -3594,7 +3630,7 @@
   // ---------- Просмотр шаблона сайта ----------
   // Шаблон открывается на весь экран со страницами сайта-образца своего типа.
   // Просмотр использует конструктор без команд редактирования.
-  // «Использовать» снимает только просмотр: шаблон остаётся, экран становится обычным конструктором.
+  // «Использовать» возвращает выбранный шаблон в диалог создания сайта.
   const chTitle = $('.ch-title');
   let chTitleText = ''; // название сайта в шапке до просмотра: крестик его возвращает
   const TPL_TG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 4.3 2.9 11.4c-1.1.4-1.1 1.6 0 1.9l4.6 1.5 1.8 5.5c.2.7 1.1.9 1.6.4l2.6-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6l3.1-14.8c.2-1-.7-1.7-1.4-1.4Zm-11.8 10 8.7-6.6-7 7.7-.3 3.1-1.4-4.2Z"/></svg>';
@@ -3633,6 +3669,7 @@
   function tplOpen(n, name, kind, component, pages, settings) {
     if (!pages?.length || !COMP[component]) return;
     tplOpening = true;
+    initialSitePoints = [];
     frame.select('catalog-setup'); // сайт собран, как «В конструкторе»; реестр прячется
     tplOpening = false;
     stage.classList.add('is-tpl', 'is-tpl-view');
@@ -3677,7 +3714,7 @@
     restoreComponents(settings ?? [{ id: component, pages: { catalog: catalog?.name, product: product?.name } }], false);
     siteContent.scrollTop = 0;
   }
-  function openSampleSite({ site, title, pages, components, comp, demo, domain }, readyPreview) {
+  function openSampleSite({ site, title, pages, components, comp, demo, domain, initialPoints = [] }, readyPreview) {
     frame.select('catalog-setup');
     constructorSample = site;
     constructorDemo = demo;
@@ -3718,6 +3755,7 @@
       if (!readyPreview) siteContent.append(preview);
     }
     restoreComponents(components, false);
+    initialSitePoints = initialPoints;
     siteShown = null;
     lsRender();
   }
@@ -3733,6 +3771,7 @@
   function tplClose() {
     if (!stage.classList.contains('is-tpl')) return;
     tplSite = null;
+    templatePreview = null;
     stage.classList.remove('is-tpl', 'is-tpl-view');
     window.domainReset($('.rs-site [data-domain]'));
     delete stage.dataset.tpl;
@@ -3745,7 +3784,14 @@
     if (!stage.classList.contains('is-tpl')) return;
     for (const item of document.querySelectorAll('.tpl-nav span')) item.classList.toggle('is-on', item.textContent === page.name);
   }
-  $('#chUse').addEventListener('click', () => stage.classList.remove('is-tpl-view'));
+  function returnToNewSite(template, resume = false) {
+    newSiteReturn = { type: 'reg:prepare-new-site', template, resume };
+    templatePreview = null;
+    frame.select(registryScenario('sites'));
+  }
+  $('#chUse').addEventListener('click', () => {
+    if (templatePreview) returnToNewSite(templatePreview);
+  });
 
   // Боковая панель и окно публикации используют один мастер параметров.
   // Пустой адрес сайта при первом открытии получает случайный набор букв (слоги «согласная + гласная», как vobara)

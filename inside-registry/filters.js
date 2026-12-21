@@ -12,7 +12,7 @@ const filterFlags = [
   ["verified", "Проверенные", "Непроверенные"],
   ["published", "Опубликованные", "Неопубликованные"],
 ];
-const showcaseFlags = [
+const positiveFlags = [
   ["network", "Сетевые"],
   ["externalDomain", "С внешними доменами"],
 ];
@@ -22,9 +22,12 @@ const siteTypeLabels = {
   services: "Сайты услуг",
   hotel: "Отели",
 };
-function visibleFilters({ siteType, network, externalDomain, ...common }) {
+function visiblePositiveFlags(showcase) {
+  return positiveFlags.filter(([field]) => showcase || field === "externalDomain");
+}
+function visibleFilters({ siteType, network, ...common }) {
   return registrySection === "showcase"
-    ? { ...common, siteType, network, externalDomain }
+    ? { ...common, siteType, network }
     : common;
 }
 function selectedConditions(value) {
@@ -34,9 +37,9 @@ function selectedConditions(value) {
   if (registrySection === "showcase") {
     if (value.siteType)
       conditions.push({ field: "siteType", label: siteTypeLabels[value.siteType] });
-    for (const [field, label] of showcaseFlags)
-      if (value[field]) conditions.push({ field, label });
   }
+  for (const [field, label] of visiblePositiveFlags(registrySection === "showcase"))
+    if (value[field]) conditions.push({ field, label });
   return conditions;
 }
 const copyFilters = (value) => ({
@@ -200,9 +203,11 @@ function availableConditions(showcase) {
     .filter(([field]) => draft[field] === null)
     .map(([field, label]) => `<span><button data-flag="${field}" data-value="true" aria-pressed="false">${label}</button><b aria-hidden="true"></b><button data-flag="${field}" data-value="false" aria-pressed="false">Нет</button></span>`)
     .join("");
-  if (!showcase) return flags;
-
   const chip = (label, attributes) => `<button type="button" class="chips chips--add chips--add-filter" title="${label}" ${attributes}><span class="chips__caption">${label}</span></button>`;
+  const right = visiblePositiveFlags(showcase).filter(([field]) => !draft[field]).map(([field, label]) =>
+    chip(label, `data-flag="${field}" data-value="true"`)
+  ).join("");
+  if (!showcase) return flags + right;
   const types = draft.siteType ? "" : `
     ${chip("Сайты", 'id="site-type-trigger" popovertarget="site-type-menu"')}
     <div id="site-type-menu" class="ui-menu" popover role="group" aria-label="Типы сайтов">
@@ -217,9 +222,6 @@ function availableConditions(showcase) {
       </ul>
       <button type="button" class="close-button close-button--external ui-menu__external-close" popovertarget="site-type-menu" popovertargetaction="hide" aria-label="Закрыть меню типов сайтов"></button>
     </div>`;
-  const right = showcaseFlags.filter(([field]) => !draft[field]).map(([field, label]) =>
-    chip(label, `data-flag="${field}" data-value="true"`)
-  ).join("");
   if (!flags && !types && !right) return "";
   return `<div class="filter-options-column">${types}${flags}</div><div class="filter-options-column">${right}</div>`;
 }
