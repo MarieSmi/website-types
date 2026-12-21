@@ -539,7 +539,7 @@ function mountShowcaseCard(card, site, stage) {
   card.classList.add("showcase-card");
   card.innerHTML = `
     <div class="card-main showcase-main">
-      <header class="showcase-heading"><strong>${esc(company)}</strong><div class="showcase-heading-actions" aria-hidden="true"><span>${iconHtml("EAA9")} Посетители</span><span>Заказы</span></div></header>
+      <header class="showcase-heading"><strong>${esc(company)}</strong><div class="showcase-heading-actions" aria-hidden="true"><span>${iconHtml("E654")} Посетители</span><span>${iconHtml("E9FB")} Заказы</span></div></header>
       <div class="showcase-layout">
         <nav class="ml ml--nav showcase-master" aria-label="Разделы карточки">
           <button type="button" class="ml__item" aria-current="page" data-showcase-section="design"><span class="ml__caption">Оформление</span></button>
@@ -570,7 +570,7 @@ function mountShowcaseCard(card, site, stage) {
       </div>
     </div>
     <aside class="card-tools"><div class="card-top-tools">${tools}
-      <span class="showcase-tool" aria-hidden="true">${iconHtml("EAA9", "icon24")}</span>
+      <span class="showcase-tool" aria-hidden="true">${iconHtml("E660", "icon24")}</span>
       <span class="showcase-tool showcase-verification" aria-hidden="true">${iconHtml("EB4D", "icon24")}</span>
       <span class="showcase-tool more-dots" aria-hidden="true">${iconHtml("EAB4", "icon24")}</span>
     </div><div class="informers"><button disabled class="help" aria-label="Помощь"><img src="assets/cecd5.svg" width="12" height="16" alt=""></button></div></aside>`;

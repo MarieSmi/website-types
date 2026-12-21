@@ -2125,7 +2125,7 @@ main > header:has(#filter-chips:not(:empty)) {
 .showcase-heading { height: 48px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 0 16px; }
 .showcase-heading strong { font-size: 20px; font-weight: 600; }
 .showcase-heading-actions { display: flex; gap: 12px; flex: none; font-size: 14px; }
-.showcase-heading-actions > span { border-radius: 20px; background: #ececec; padding: 3px 12px; }
+.showcase-heading-actions > span { display: inline-flex; align-items: center; gap: 4px; border-radius: 20px; background: #ececec; padding: 3px 12px; }
 .showcase-card--parameters .showcase-heading-actions { visibility: hidden; }
 .showcase-layout { display: grid; grid-template-columns: min(190px, 25%) minmax(0, 1fr); flex: 1; min-height: 0; }
 .showcase-master.ml { gap: 2px; padding-top: 14px; }
