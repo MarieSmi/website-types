@@ -70,6 +70,8 @@ function switchRegistrySection(section) {
   if (siteCard) closeSiteCard();
   if (filterOpen) closeFilter();
   registrySection = section;
+  document.getElementById("results-column").textContent = section === "showcase" ? "Заказы" : "Отклики";
+  syncSortMenu();
   drawNavigation();
   if (restoreFocus) nav.querySelector(`[data-section="${section}"]`).focus();
   registryDetail.scrollTop = 0;

@@ -4,7 +4,7 @@ const sortButton = document.querySelector(".sort-trigger");
 const sortOptions = [
   ["order", "По порядку", "EB66"],
   ["visitors", "По посещаемости", "E632"],
-  ["responses", "По количеству заказов", "EA66"],
+  ["responses", "По количеству откликов", "EA66"],
   ["date", "По дате посещения", "E6C4"],
 ];
 const sortMonths = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
@@ -40,6 +40,9 @@ function sortDirectionLabel(direction) {
 }
 
 function syncSortMenu() {
+  const responsesOption = sortOptions.find(([field]) => field === "responses");
+  responsesOption[1] = registrySection === "showcase" ? "По количеству заказов" : "По количеству откликов";
+  sortMenu.querySelector('input[value="responses"]').closest(".ui-menu__choice").querySelector(".ui-menu__choice-text").textContent = responsesOption[1];
   const [, label, glyph] = sortOptions.find(([field]) => field === sortField);
   sortButton.innerHTML = `<span class="sort-symbol" data-sort-symbol="${sortField}">${iconHtml(glyph, "icon24")}</span>${sortField === "order" ? "" : directionArrow}`;
   sortButton.classList.toggle("is-descending", sortDirection === -1);
