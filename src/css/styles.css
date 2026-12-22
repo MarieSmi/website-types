@@ -672,7 +672,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 .rs-site__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .rs-site__label { color: #8991a9; }
 .rs-site__owner { display: flex; align-items: center; gap: 4px; }
-.rs-site__val { color: var(--link); }
 .rs-site__clear { color: #ccc; }
 /* Точки продаж в «Параметрах сайта»: Figma 2547:71389 — карточка с полями 8 сверху и снизу, шапка 24, строки 32 */
 /* Шапка компонента («Электронное меню») — над белой плашкой, на фоне окна; плашка — ::before от 4px под шапкой до низа блока.

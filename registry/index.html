@@ -21,6 +21,7 @@
 <script src="../src/js/delivery-card-commands.js"></script>
 <link rel="stylesheet" href="../src/css/site-personal-data.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/close-button/close-button.css">
+<link rel="stylesheet" href="../src/css/menu.css">
 <script src="../src/js/site-personal-data.js" defer></script>
 <script src="../src/js/extra-components.js"></script>
 <script>
@@ -548,7 +549,7 @@ html, body{
   padding-right: var(--o-2xs);
 }
 
-.btn:not(:where(.btn--translucent, .btn--news-add, .personal-offers__header > .btn, .qr-action, .new-site-dialog .btn)){
+.btn:not(:where(.rs-site__owner > .btn, [popovertarget="sourceMenu"], .btn--translucent, .btn--news-add, .personal-offers__header > .btn, .qr-action, .new-site-dialog .btn)){
   appearance: none;
   font: inherit;
   letter-spacing: inherit;
@@ -2074,8 +2075,55 @@ html, body{
 .rs-site__chips .chips__caption{ padding-bottom: 2px; }
 .rs-site__label{ color: #8991a9; }
 .rs-site__owner{ display: flex; align-items: center; gap: 4px; }
-.rs-site__val{ color: #2562aa; }
 .rs-site__clear{ font-size: 16px; color: #ccc; }
+#regSite .rs-site__owner > .btn, #regSite [popovertarget="sourceMenu"] { height: 24px; padding: 0; }
+#sourceMenu {
+  --ui-menu-width: 260px;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+#sourceMenu, #sourceMenu .ui-menu {
+  padding: 12px 8px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 0 15px #0000001f, 0 0 46px #0000001f;
+  color: var(--text-text-color, #000);
+  font-family: Inter, sans-serif;
+  max-inline-size: none;
+}
+#sourceMenu .ui-menu__list { gap: 6px; margin: 0; }
+#sourceMenu .ui-menu__item {
+  display: flex;
+  align-items: center;
+  padding-inline: 8px;
+  height: 32px;
+  font-size: 16px;
+  border-radius: 16px;
+  --ui-menu-item-hover: var(--components-dropdownpopup-item_hover_background-color_menu, #f3f4f6);
+}
+#sourceMenu .ui-menu__radio-marker { position: absolute; left: 8px; inline-size: 14px; }
+#sourceMenu .ui-menu__item { position: relative; padding-left: 22px; }
+#sourceMenu .ui-menu__item > .ui-menu__radio-marker { top: 50%; transform: translateY(-50%); }
+#sourceMenu .ui-menu__item { letter-spacing: -.2256px; }
+#regSite [popovertarget="sourceMenu"] { max-width: 100%; min-width: 0; }
+#sourceValue { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sourceMenu .ui-menu__radio-marker::before { background: var(--extra-marker_color, #cc3d00); }
+#sourceMenu .icon { margin-left: auto; color: #8991a9; font-size: 16px; }
+#sourceMenu [data-demo-source] .pin { --pin-x: calc(100% - 36px); --pin-y: 2px; }
+.source-branch { position: relative; }
+.source-branch > .ui-menu {
+  --ui-menu-width: 360px;
+  display: none;
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -12px;
+}
+.source-branch > .ui-menu::after { content: ""; position: absolute; inset: 0 -8px 0 100%; }
+.source-branch:is(:hover, :has(:focus-visible)) > .ui-menu { display: block; }
+.source-branch:hover > button { background: var(--background-hover_background-color, #f3f4f6); }
+#sourceMenu.open-right .source-branch > .ui-menu { left: calc(100% + 8px); right: auto; }
+#sourceMenu.open-right .source-branch > .ui-menu::after { inset: 0 100% 0 -8px; }
 /* Редактор «Адрес сайта» — общий ../src/css/domain.css (как в «Параметрах сайта» конструктора) */
 
 /* Точки продаж — как .rs-params .sales-settings в src/css/styles.css конструктора. */
@@ -3528,6 +3576,31 @@ html, body{
 </head>
 
 <body>
+<div class="ui-menu" id="sourceMenu" popover aria-label="Источник данных">
+  <ul class="ui-menu__list">
+    <li><button class="ui-menu__item" type="button">Компания Тензор, ООО</button></li>
+    <li><button class="ui-menu__item source-option" type="button">Главный С.А, ИП</button></li>
+    <li class="source-branch">
+      <button class="ui-menu__item source-option" type="button">Демо-аккаунт<i class="icon" aria-hidden="true">&#xE9AB;</i></button>
+      <div class="ui-menu">
+        <ul class="ui-menu__list">
+          <li><button type="button" class="ui-menu__item">Бухгалтерия</button></li>
+          <li><button type="button" class="ui-menu__item">Saby Med</button></li>
+          <li><button type="button" class="ui-menu__item">Saby OFD</button></li>
+          <li><button type="button" class="ui-menu__item">Saby Resident</button></li>
+          <li><button type="button" class="ui-menu__item">Для магазинов</button></li>
+          <li><button type="button" class="ui-menu__item" data-demo-source="restaurant">Для ресторанов, кафе и столовых<span class="pin" aria-hidden="true"><img src="../assets/img/templates/pin.svg" width="15" height="15" alt=""></span></button></li>
+          <li><button type="button" class="ui-menu__item" data-demo-source="services">Для салонов и сферы услуг<span class="pin" aria-hidden="true"><img src="../assets/img/templates/pin.svg" width="15" height="15" alt=""></span></button></li>
+          <li><button type="button" class="ui-menu__item" data-demo-source="hotel">Для отелей<span class="pin" aria-hidden="true"><img src="../assets/img/templates/pin.svg" width="15" height="15" alt=""></span></button></li>
+          <li><button type="button" class="ui-menu__item">Кадровый ЭДО (Корпортал)</button></li>
+          <li><button type="button" class="ui-menu__item">Отчетность (ЭДО, EDI, ВОК, Торги, HM)</button></li>
+        </ul>
+      </div>
+    </li>
+  </ul>
+  <button class="close-button close-button--external ui-menu__external-close" type="button" popovertarget="sourceMenu" popovertargetaction="hide" aria-label="Закрыть"></button>
+</div>
+
 
 <!-- ======================================================================
      ОБЩИЕ БЛОКИ ЭКРАНОВ
@@ -4101,7 +4174,9 @@ html, body{
                       </div>
                     </div>
                   </div>
-                  <span class="rs-site__label">Владелец</span><span class="rs-site__owner"><span class="rs-site__val">Тензор, ООО</span><i class="icon rs-site__clear" aria-hidden="true">&#xE66C;</i></span>
+                  <span class="rs-site__label">Владелец</span><span class="rs-site__owner"><button type="button" class="btn btn--link btn--style-link btn--size-m"><span class="btn__caption">Тензор, ООО</span></button><i class="icon rs-site__clear" aria-hidden="true">&#xE66C;</i></span>
+                  <span class="rs-site__label" id="sourceLabel">Источник данных</span>
+                  <button class="btn btn--link btn--style-link btn--size-m" type="button" popovertarget="sourceMenu" aria-labelledby="sourceLabel sourceValue"><span class="btn__caption" id="sourceValue">Выберите</span></button>
                   <span class="rs-site__label">Иконка сайта (favicon)</span><button class="rs-site__favicon" type="button" aria-label="Иконка сайта (favicon)"><img src="../assets/img/favicon.png" width="26" height="26" alt=""></button>
                 </div>
                 <section class="site-personal-data" aria-labelledby="sitePersonalDataTitle" hidden>
@@ -5590,6 +5665,14 @@ html, body{
           ['01- Республика Адыгея', ['Ресторан «Майкоп»', 'Кафе «Адыгея»']],
           ['ИП Плюшкин', ['Пекарня «У Плюшкина»', 'Кофейня «Булка и кофе»']]
         ];
+        const organizations = new Map([
+          ['Ресторан “Мили”', 'Мили, ООО'],
+          ['Ресторан “Мили” на Угличской', 'Мили, ООО'],
+        ]);
+        for (const [company, names] of GROUPS) {
+          for (const name of names) organizations.set(name, company === 'Тензор' ? 'Компания Тензор, ООО' : company);
+        }
+        window.pointOrganization = name => organizations.get(name);
         var PRICE = {};
         ROOT.forEach(function(p){ PRICE[p[0]] = p[1]; });
         GROUPS.forEach(function(g){ g[1].forEach(function(n, i){ PRICE[n] = i ? 'Меню Престо' : 'Меню A la carte'; }); });
@@ -5903,8 +5986,19 @@ html, body{
   function map(list, fn){ return list.map(fn).join(''); }
 
   function siteCatalogPreview(site){
-    return '<div class="mk-catalog" data-site-catalog="' + site.comp + '" data-catalog-mode="point">' + window.pointCatalogMarkup(site.comp, IMG, site) + '</div>';
+    return '<div class="mk-catalog" data-site-catalog="' + site.comp + '" data-catalog-mode="point">' + window.siteCatalogMarkup(site.comp, { name: site.title }, IMG, site) + '</div>';
   }
+
+  window.deliveryPreviewBody = function(d, catalog){
+    var cats = catalog.categories.map(function(category){ return category[0]; });
+    return '<div class="mk-cat__side">' + map(cats, function(c, i){ return '<span' + (i ? '' : ' class="is-on"') + '>' + esc(c) + '</span>'; }) + '</div>' +
+      '<div class="mk-cat__main"><div class="mk-cat__promo"' + bg(d.promoImg) + '><b>' + esc(d.promo) + '</b></div>' +
+        '<div class="mk-cat__title">' + esc(cats[0]) + '</div>' +
+        '<div class="mk-cat__grid">' + map(catalog.items, function(it){
+          return '<div class="mk-cat__card"><span class="mk-cat__pic"' + bg(it[3]) + '></span><span class="mk__name">' + esc(it[0]) + '</span>' +
+            '<span class="mk-cat__buy"><b>' + esc(it[2]) + ' ₽</b><i>В корзину</i></span></div>';
+        }) + '</div></div>';
+  };
 
   var LAYOUTS = {
     /* Каталог «Электронного меню» — как на странице «Меню» в конструкторе */
@@ -5950,13 +6044,7 @@ html, body{
     catalog: function(d){
       return '<div class="mk__nav"><span class="mk__logo">' + esc(d.logo) + '</span><span class="mk-cat__search">' + esc(d.search) + '</span>' +
           '<span>' + esc(d.when) + '</span><i class="mk__cta">' + esc(d.cta) + '</i></div>' +
-        '<div class="mk-cat__body" data-site-catalog="delivery" data-catalog-mode="point" data-catalog-layout="delivery"><div class="mk-cat__side">' + map(d.cats, function(c, i){ return '<span' + (i ? '' : ' class="is-on"') + '>' + esc(c) + '</span>'; }) + '</div>' +
-          '<div class="mk-cat__main"><div class="mk-cat__promo"' + bg(d.promoImg) + '><b>' + esc(d.promo) + '</b></div>' +
-            '<div class="mk-cat__title">' + esc(d.cats[0]) + '</div>' +
-            '<div class="mk-cat__grid">' + map(d.items, function(it){
-              return '<div class="mk-cat__card"><span class="mk-cat__pic"' + bg(it[2]) + '></span><span class="mk__name">' + esc(it[0]) + '</span>' +
-                '<span class="mk-cat__buy"><b>' + esc(it[1]) + '</b><i>В корзину</i></span></div>';
-            }) + '</div></div></div>';
+        '<div class="mk-cat__body" data-site-catalog="delivery" data-catalog-layout="delivery"></div>';
     }
   };
 
@@ -6025,13 +6113,6 @@ html, body{
       '<div class="mk-mili__finfo"><span>Санкт-Петербург</span><span>с 10:00 до 01:00</span><span>+7 (4852) 12-13-14</span></div>' +
       '<div class="mk-mili__terms">Пользовательское соглашение</div></div>';
   }
-  function miliCards(list){
-    return '<div class="mk-mili__cards">' + map(list, function(c){
-      return '<div class="mk-mili__card"><span class="mk-mili__cpic"' + bg(c[3]) + '></span><b>' + esc(c[0]) + '</b><span>' + esc(c[1]) + '</span>' +
-        '<i>' + esc(c[2]) + ' <em>+</em></i></div>';
-    }) + '</div>';
-  }
-  var C = 'site/catalog/';
   var MILI_PAGES = {
     'Каталог': function(){ return miliHead('Каталог') + miliCatalog() + miliFoot(); },
     'Главная': function(){
@@ -6045,18 +6126,7 @@ html, body{
           '<div class="mk-mili__text"><b>' + esc(MILI.hero) + '</b><span>' + esc(MILI.sub) + '</span></div></div>' + miliFoot();
     },
     'Меню': function(){
-      return miliHead() + '<div class="mk-mili__menu"><span class="mk-mili__find">Найти</span>' +
-        '<div class="mk-mili__cats">' + map([['Основное меню', 'cat-1.png'], ['Авторская кухня', 'cat-2.png'], ['Кейтеринг', 'cat-3.png']], function(c){
-          return '<span class="mk-mili__cat"' + bg(C + c[1]) + '><b>' + esc(c[0]) + '</b></span>'; }) + '</div>' +
-        '<div class="mk-mili__h">Основное меню</div>' +
-        miliCards([['Пепперони', 'Пряные колбаски пепперони, моцарелла и томатный соус', '650', C + 'pepperoni.png'],
-                   ['Севиче из тунца', 'Лосось, тунец и дорадо подаются с песто', '1 350', C + 'tuna.png'],
-                   ['Севиче из лангустинов', 'Лосось, тунец и дорадо подаются с песто', '540', [C + 'langoustine.png', 'top']]]) +
-        '<div class="mk-mili__h">Авторская кухня</div>' +
-        miliCards([['Тунец с песто', 'Нежный тунец, зелёный песто и свежие травы', '1 390', C + 'tuna.png'],
-                   ['Лангустины от шефа', 'Лангустины с авторским соусом и микрозеленью', '890', [C + 'langoustine.png', 'top']],
-                   ['Пицца «Мили»', 'Пепперони, моцарелла и фирменный томатный соус', '790', C + 'pepperoni.png']]) +
-        '</div>' + miliFoot();
+      return miliHead('Меню') + '<div class="mk-catalog" data-site-catalog="restaurant"></div>' + miliFoot();
     },
     'Карточка товара': function(){
       return miliHead() + '<div class="mk-mili__page"><img class="mk-mili__product" src="' + IMG + 'site/product-card.png?v=2" alt=""></div>' + miliFoot();
@@ -6353,8 +6423,9 @@ html, body{
     if (!list) return x.pages;
     return list.map(function(it, i){
       var p = x.pages.filter(function(q){ return q.name === it.name; })[0];
-      if (p) return P(p.name, p.path, p.w, p.cr, p.t, it.group || undefined, it.off ?? p.off);
-      return P(it.name, i ? '/' + PageEditor.defaultAddress(it.name) : '', 8, .6, 60 + 23 * ((i * 5 + it.name.length) % 7), it.group || undefined);
+      var path = it.addr ? '/' + it.addr.replace(/^\//, '') : p?.path;
+      if (p) return P(p.name, path, p.w, p.cr, p.t, it.group || undefined, it.off ?? p.off);
+      return P(it.name, path ?? (i ? '/' + PageEditor.defaultAddress(it.name) : ''), 8, .6, 60 + 23 * ((i * 5 + it.name.length) % 7), it.group || undefined, it.off);
     });
   }
   /* Группировка страниц в конструкторе и карточках без порядка из примера сайта. */
@@ -6365,7 +6436,7 @@ html, body{
   }
   function sitePages(link, x){
     var pages = listPages(link, x);
-    if (SITE_TPL?.[link] && PAGE_LIST[link]) return pages;
+    if (PAGE_LIST[link]) return pages;
     var available = compPages(link, { pages: pages });
     // Inside наследует список и порядок страниц сайта-образца из SabyDesign.
     if (!insideCard && !CONSTRUCTOR_SAMPLES.includes(link)) return groupOrder(available);
@@ -6471,7 +6542,7 @@ html, body{
     var sales = Sl * x.avg;
 
     var xp = sitePages(link, x);
-    var pages = xp.map(function(p){ return { name: p.name, link: link + p.path, t: p.t, cr: p.cr, group: p.group, off: p.off }; });
+    var pages = xp.map(function(p, i){ return { name: p.name, roleName: PAGE_LIST[link]?.[i]?.roleName, link: link + p.path, t: p.t, cr: p.cr, group: p.group, off: p.off }; });
     var pv = split(V, xp.map(function(p){ return p.w; }));
     var pu = split(U, xp.map(function(p){ return p.w; }));
     var pr = split(R, xp.map(function(p, i){ return pv[i] * p.cr; }));
@@ -6517,13 +6588,19 @@ html, body{
     var full = (window.REG_PAGES || {})[m.link];
     function pageShot(p){
       var template = document.createElement('template');
-      if (full?.pages[p.name]) {
-        template.innerHTML = '<div class="tile__shot tile__shot--mock"><div class="mk mk--' + full.layout + ' mk--page" style="--mk-accent:' + full.accent + '">' + full.pages[p.name] + '</div></div>';
+      if (full?.pages[p.roleName || p.name]) {
+        template.innerHTML = '<div class="tile__shot tile__shot--mock"><div class="mk mk--' + full.layout + ' mk--page" style="--mk-accent:' + full.accent + '">' + full.pages[p.roleName || p.name] + '</div></div>';
       } else {
-        var catalogPage = p.group === m.comp && ['Меню', 'Каталог', 'Услуги', 'Каталог услуг', 'Номера'].includes(p.name);
-        if (m.comp && catalogPage && m.comp !== 'delivery' && !shot.querySelector('[data-site-catalog]')) {
-          template.innerHTML = '<div class="tile__shot tile__shot--mock"><div class="mk mk--page"><div class="mk-catalog" data-site-catalog="' + m.comp + '"></div></div></div>';
-        } else return shot.outerHTML;
+        var catalogPage = window.catalogPageComponent(p.group, p.roleName || p.name);
+        if (catalogPage && (p.group !== m.comp || !shot.querySelector('[data-site-catalog]'))) {
+          template.innerHTML = '<div class="tile__shot tile__shot--mock"><div class="mk mk--page"><div class="mk-catalog" data-site-catalog="' + p.group + '"></div></div></div>';
+        } else {
+          var preview = shot.cloneNode(true);
+          if (!catalogPage && (SITE_TPL[m.link] || p.group !== m.comp && p !== m.pages[0])) {
+            preview.querySelectorAll('[data-site-catalog]').forEach(node => node.remove());
+          }
+          template.content.append(preview);
+        }
       }
       syncSiteCatalogPreview(template.content, m);
       return template.innerHTML;
@@ -6700,7 +6777,7 @@ html, body{
     if (!paramsEmbedded && current !== BILLING && !MODELS[current]) return;
     var { components, selection } = e.detail;
     COMP_OF[current] = components;
-    if (paramsEmbedded){
+    if (paramsEmbedded || PAGE_LIST[current]){
       var list = PAGE_LIST[current] || [];
       var connected = new Set(components.map(function(c){ return c.id; }));
       list = list.filter(function(page){ return !page.group || connected.has(page.group); });
@@ -6708,9 +6785,11 @@ html, body{
         if (list.some(function(page){ return page.group === c.id; })) return;
         c.pages.forEach(function(name){ list.push({ name: name, group: c.id }); });
       });
-      PAGE_LIST[current] = groupOrder(list);
-      renderParameterList(null, selection);
-      return;
+      PAGE_LIST[current] = paramsEmbedded ? groupOrder(list) : list;
+      if (paramsEmbedded) {
+        renderParameterList(null, selection);
+        return;
+      }
     }
     rebuild(current);
     apply(true, false, selection);
@@ -6762,6 +6841,7 @@ html, body{
   window.addEventListener('catalog-price-change', catalogPriceRender);
   var UNPUBLISHED = {}; // сайты, снятые с публикации («Снять с публикации» → «Да»)
   var DOMAIN = {};      // адрес сайта → домен, как его оставили в «Параметрах сайта» конструктора ({ type, value, state }, reg:open-site)
+  var SITE_DEMO_SOURCE = new Map();
   var SITE_INITIAL_POINTS = {}; // точки нового сайта до подключения первого компонента
   window.regConsumeInitialPoints = function(site){
     var points = SITE_INITIAL_POINTS[site];
@@ -6769,6 +6849,7 @@ html, body{
     return points;
   };
   function importComponents(link, params){
+    SITE_DEMO_SOURCE.set(link, params.demoSource || null);
     if (Array.isArray(params.initialPoints)) SITE_INITIAL_POINTS[link] = params.initialPoints;
     COMPONENT_SETTINGS[link] = params.components;
     COMP_OF[link] = params.components.map(function(c){
@@ -6788,15 +6869,26 @@ html, body{
     var settings = COMPONENT_SETTINGS[model.link] || [];
     var sample = window.REG_SAMPLE_CONTENT[model.link];
     root.querySelectorAll('[data-site-catalog]').forEach(function(catalog){
-      var component = catalog.dataset.siteCatalog;
+      var demoSource = SITE_DEMO_SOURCE.get(model.link);
+      var component = window.demoCatalogComponent(catalog.dataset.siteCatalog, demoSource);
       var points = settings.find(function(c){ return c.id === component; })?.points || [];
-      window.renderPreviewCatalog(catalog, component, points.length > 0, '../assets/img/', sample,
-        window.pointCatalogIndex(points[0]?.name, model.title));
+      var point = demoSource ? null : window.catalogPoint(model.link, component, points[0]);
+      var source = window.catalogSample(window.REG_SAMPLE_CONTENT, component, point);
+      window.renderPreviewCatalog(catalog, component, point, '../assets/img/', source || sample);
     });
   }
   function markTiles(){
     $$('.tile[data-site]').forEach(function(t){
-      syncSiteCatalogPreview(t, MODELS[t.dataset.site]);
+      var model = MODELS[t.dataset.site];
+      syncSiteCatalogPreview(t, model);
+      var nav = $('.tpl-mini__foot-nav', t);
+      if (nav && model) {
+        nav.replaceChildren(...model.pages.filter(window.siteNavigationPage).map(page => {
+          var item = document.createElement('span');
+          item.textContent = page.name;
+          return item;
+        }));
+      }
       var ttl = $('.tile__title', t);
       if (ttl) ttl.classList.toggle('tile__title--muted', !!UNPUBLISHED[t.dataset.site]);
       var address = siteDomainAddress(t.dataset.site, t.dataset.comp);
@@ -7052,6 +7144,7 @@ html, body{
     if (separateComponentSettings) detail.dataset.componentSettings = separate ? 'separate' : 'root';
     else delete detail.dataset.componentSettings;
     if (componentId) window.regCompShow(componentId);
+    if (key === 'general') renderDataSource(window.regCompSave());
     component.hidden = !componentId;
     $('#regDeliveryHours').hidden = key !== 'delivery-hours';
     $('#regDeliveryAreas').hidden = key !== 'delivery-areas';
@@ -7182,6 +7275,7 @@ html, body{
   window.addEventListener('hashchange', function(e){
     if (!paramsEmbedded && new URL(e.oldURL).hash === '#/screen-3' && location.hash !== '#/screen-3') {
       window.regCompSave?.();
+      savePageEdits();
       markTiles();
       if (location.hash === '#/screen-2' && MODELS[current]) {
         $('#screen-2 .pagecards').innerHTML = pagecards(MODELS[current]);
@@ -7251,6 +7345,7 @@ html, body{
     $$('.site-page-list').forEach(styleCardPages);
     renderExtraComponents();
     renderParameterList(m, selection);
+    observeSales();
     document.body.dataset.personalDocumentSite = current;
     document.dispatchEvent(new Event('personal-document-site-change'));
     queueMicrotask(catalogPriceRender);
@@ -7295,19 +7390,38 @@ html, body{
      в конструкторе собран именно этот сайт. У сайта, опубликованного из шаблона, — конструктор с этим шаблоном
      (../src/js/app.js, reg:open-constructor с site): галочка и крестик возвращают на его карточку. */
   var CONSTRUCTOR_SITE = window.REG_MILI_LINK;
+  function savePageEdits(){
+    if (paramsEmbedded || !MODELS[current] || !parameterPages.some(page => Object.keys(page.edits).length)) return;
+    var pages = PAGE_LIST[current] || MODELS[current].pages.map(function(page, index){
+      return { name: page.name, group: page.group, off: page.off, home: index === 0 };
+    });
+    parameterPages.forEach(function(page){
+      var target = pages.find(item => page.id != null ? item.id === page.id :
+        item.name === page.sourceName && (item.group || null) === (page.group || null));
+      if (!target) return;
+      target.roleName ??= target.name;
+      Object.assign(target, page.edits);
+      page.sourceName = target.name;
+      for (var key of Object.keys(page.edits)) delete page.edits[key];
+    });
+    PAGE_LIST[current] = pages;
+    rebuild(current);
+  }
+
   function openConstructor(request){
     if (window.parent === window) return;
+    savePageEdits();
     var t = SITE_TPL[current];
     if (CONSTRUCTOR_SAMPLES.includes(current) || (MODELS[current] && !MODELS[current].comp)){
       var model = MODELS[current];
       window.parent.postMessage({
         type: 'reg:open-constructor', sample: true, site: current, request: request,
         title: model.title, pages: PAGE_LIST[current] || model.pages, comp: model.comp, domain: DOMAIN[current], demo: window.REG_SAMPLE_CONTENT[current],
-        components: window.regCompSave(), initialPoints: SITE_INITIAL_POINTS[current] || [],
+        components: window.regCompSave(), initialPoints: SITE_INITIAL_POINTS[current] || [], demoSource: SITE_DEMO_SOURCE.get(current),
       }, '*');
     } else if (t){
       var message = { type: 'reg:open-constructor', request: request, comp: MODELS[current]?.comp, components: window.regCompSave(), domain: DOMAIN[current] };
-      Object.assign(message, { site: current, tpl: t.tpl, kind: t.kind, title: t.title, pages: PAGE_LIST[current] || MODELS[current].pages });
+      Object.assign(message, { demoSource: SITE_DEMO_SOURCE.get(current), site: current, tpl: t.tpl, kind: t.kind, title: t.title, pages: PAGE_LIST[current] || MODELS[current].pages });
       window.parent.postMessage(message, '*');
     }
   }
@@ -7316,11 +7430,91 @@ html, body{
     if (e.target.closest('.topbar--site [data-site-design]')) openConstructor();
   });
 
+  const sourceMenu = document.getElementById('sourceMenu');
+  const demoSources = {
+    restaurant: 'Для ресторанов, кафе и столовых',
+    delivery: 'Для ресторанов, кафе и столовых',
+    services: 'Для салонов и сферы услуг',
+    hotel: 'Для отелей',
+  };
+  let embeddedTemplate;
+  let insideCompany;
+  function renderDataSource(settings) {
+    const value = document.getElementById('sourceValue');
+    const type = paramsEmbedded ? embeddedTemplate : MODELS[current]?.comp;
+    const primary = settings.find(component => component.id === type)?.points?.[0]
+      || settings.find(component => component.points?.length)?.points[0]
+      || SITE_INITIAL_POINTS[current]?.[0];
+    const company = primary && (window.pointOrganization(primary.name) || insideCompany || primary.name);
+    const demo = demoSources[SITE_DEMO_SOURCE.get(current)] || (!company && demoSources[type]);
+    const label = demo || company || 'Выберите';
+    if (value.textContent !== label) value.textContent = label;
+    const list = sourceMenu.querySelector('.ui-menu__list');
+    const branch = list.querySelector('.source-branch > button');
+    sourceMenu.querySelector('[data-point-company]')?.remove();
+    sourceMenu.querySelectorAll('.ui-menu__radio-marker').forEach(marker => marker.remove());
+    const items = [...list.querySelectorAll('button')];
+    let selected = items.find(item => item.textContent === label);
+    if (!demo && company && !selected) {
+      const row = list.firstElementChild.cloneNode(true);
+      row.dataset.pointCompany = '';
+      selected = row.querySelector('button');
+      selected.textContent = company;
+      list.prepend(row);
+    }
+    for (const item of [selected, demo && branch]) {
+      if (!item) continue;
+      const marker = document.createElement('span');
+      marker.className = 'ui-menu__radio-marker';
+      marker.setAttribute('aria-hidden', 'true');
+      item.prepend(marker);
+    }
+  }
+  const sourceObserver = new MutationObserver(() => {
+    renderDataSource(window.regCompSave());
+  });
+  function observeSales() {
+    sourceObserver.disconnect();
+    const rows = document.querySelector('#regSales .sales-rows');
+    if (rows) sourceObserver.observe(rows, { childList: true });
+  }
+  const sourceTrigger = '[popovertarget="sourceMenu"]:not([popovertargetaction])';
+  function positionSourceMenu(){
+    const trigger = document.querySelector(sourceTrigger);
+    if (!trigger) return;
+    const rect = trigger.querySelector('.btn__caption').getBoundingClientRect();
+    const left = Math.max(0, Math.min(rect.left - 30, innerWidth - 274));
+    sourceMenu.style.left = left + 'px';
+    sourceMenu.style.top = Math.max(0, rect.top + rect.height / 2 - 28) + 'px';
+    sourceMenu.classList.toggle('open-right', left < 360 && innerWidth - left >= 620);
+  }
+  sourceMenu.addEventListener('click', event => {
+    const item = event.target.closest('[data-demo-source]');
+    if (!item) return;
+    SITE_DEMO_SOURCE.set(current, item.dataset.demoSource);
+    renderDataSource(window.regCompSave());
+    sourceMenu.hidePopover();
+    if (!paramsEmbedded) markTiles();
+  });
+  sourceMenu.addEventListener('mousedown', event => {
+    if (event.target.closest('.ui-menu__item')) event.preventDefault();
+  });
+  sourceMenu.addEventListener('beforetoggle', event => {
+    if (event.newState === 'open') {
+      renderDataSource(window.regCompSave());
+      positionSourceMenu();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (sourceMenu.matches(':popover-open')) positionSourceMenu();
+  });
+
   if (insideCard) {
     function lockSettings(){
       var detail = $('#regDetail');
       if (!detail) return;
       $$('input, textarea, select, button, a[href], [tabindex], [contenteditable]', detail).forEach(function(control){
+        if (control.matches(sourceTrigger) || control.matches('.rs-site__owner > .btn')) return;
         if (control.matches('input:not([type=checkbox],[type=radio],[type=file]), textarea')) control.readOnly = true;
         else if (control.matches('[data-personal-document] > .btn--style-link')) {
           control.setAttribute('aria-disabled', 'true');
@@ -7333,11 +7527,13 @@ html, body{
     }
 
     document.addEventListener('click', function(e){
+      if (e.target.closest(sourceTrigger)) return;
       if (!e.target.closest('#regDetail, .topbar--site button[aria-disabled="true"]')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
     }, true);
     document.addEventListener('keydown', function(e){
+      if (e.target.closest?.(sourceTrigger)) return;
       if (e.target.closest?.('#regDetail') && ['Enter', ' '].includes(e.key)) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -7349,6 +7545,7 @@ html, body{
           e.data?.type !== 'inside:open-site' || !e.data.site ||
           document.documentElement.classList.contains('is-inside-ready')) return;
       var site = e.data.site;
+      insideCompany = site.company?.replace(/,\s*$/, '');
       var component = site.component;
       var existing = Object.values(MODELS).find(function(model){
         return model.title === site.name && (model.comp || '') === (component?.id || '');
@@ -7359,6 +7556,7 @@ html, body{
         var source = window.REG_SAMPLE_CONTENT[sample] || { comp: '', shot: '' };
         var visitors = num(site.visitors);
         current = (slug(site.name) || 'site') + '-' + num(site.id) + '.example';
+        window.REG_SAMPLE_CONTENT[current] = Object.assign({}, source, { link: current, title: site.name });
         var tile = document.createElement('template');
         tile.innerHTML = window.REG_TILE(Object.assign({}, source, {
           title: site.name, logo: site.name, link: current, hero: site.name,
@@ -7435,7 +7633,7 @@ html, body{
       });
     }
     function visibleEmbeddedOverlay(){
-      return [...document.querySelectorAll(embeddedOverlay)].some(function(panel){ return !panel.hidden; });
+      return sourceMenu.matches(':popover-open') || [...document.querySelectorAll(embeddedOverlay)].some(function(panel){ return !panel.hidden; });
     }
     function syncEmbeddedOverlay(){
       var root = document.documentElement;
@@ -7447,11 +7645,16 @@ html, body{
       // Родитель и iframe меняют размеры в одном обновлении, без промежуточного кадра.
       window.frameElement?.dispatchEvent(new CustomEvent('reg:embed-overlay', { detail: { site: current, open: open } }));
     }
+    sourceMenu.addEventListener('toggle', () => {
+      syncEmbeddedOverlay();
+      if (sourceMenu.matches(':popover-open')) positionSourceMenu();
+    });
     new MutationObserver(syncEmbeddedOverlay).observe(document.body, {
       subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']
     });
     function embeddedSettings(){
       return {
+        demoSource: SITE_DEMO_SOURCE.get(current) || null,
         domain: window.domainState($('#regSite [data-domain]')),
         components: window.regCompSave(),
         pages: parameterPages.filter(function(page){
@@ -7475,6 +7678,7 @@ html, body{
       }
       current = e.data.site;
       var params = e.data.params;
+      embeddedTemplate = e.data.templateComponent;
       DOMAIN[current] = params.domain;
       UNPUBLISHED[current] = params.domain && params.domain.state !== 'Connected';
       PAGE_LIST[current] = params.list;
@@ -7551,7 +7755,7 @@ html, body{
     // превью страниц на «Страницах» — мини-копия шаблона с плитки (pagecards), не страницы «Мили»
     delete window.REG_PAGES[link];
     var html = window.REG_TILE({ comp: comp, title: d.title, link: link, share: '', num: '0', visits: '0',
-      shot: template && window.REG_TPL_MINI ? window.REG_TPL_MINI(d.tpl, d.kind) : '' });
+      shot: template && window.REG_TPL_MINI ? window.REG_TPL_MINI(d.tpl, d.kind, PAGE_LIST[link]) : '' });
     $$('.tile[data-site="' + link + '"]', siteRegistry).forEach(function(t){ t.remove(); }); // повторная публикация с тем же адресом
     siteRegistry.insertAdjacentHTML('beforeend', html);
     var tile = siteRegistry.lastElementChild;
@@ -7689,6 +7893,13 @@ html, body{
   var newSiteBackground = null;
 
   function renderNewSitePoints(){
+    var catalog = newSitePreview.querySelector('[data-site-catalog]');
+    if (catalog) {
+      var point = newSiteDraft.points[0];
+      var component = catalog.dataset.siteCatalog;
+      var source = window.catalogSample(window.REG_SAMPLE_CONTENT, component, point);
+      window.renderPreviewCatalog(catalog, component, point, '../assets/img/', source);
+    }
     newSiteSelected.replaceChildren();
     newSiteDraft.points.forEach(function(point, index){
       var item = document.createElement('span');
@@ -7771,9 +7982,9 @@ html, body{
   }
 
   /* Миниатюра использует тот же каталог, что и первая страница шаблона в конструкторе. */
-  function miniHtml(n, kind){
+  function miniHtml(n, kind, pages){
     var template = window.REG_TEMPLATE_SITE(kind);
-    var nav = template.pages.filter(function(page){ return !page.off && !page.name.startsWith('Карточка '); })
+    var nav = (pages || template.pages).filter(window.siteNavigationPage)
       .map(function(page){ return '<span>' + esc(page.name) + '</span>'; }).join('');
     return '<div class="tpl-mini tpl-mini--' + n + (kind === 'hotel' ? ' tpl-mini--hotel' : '') + '" aria-hidden="true">' +
       '<div class="tpl-mini__banner"><div class="tpl-mini__ban"><span class="tpl-mini__ban-img"></span><div class="tpl-mini__ban-text">' +

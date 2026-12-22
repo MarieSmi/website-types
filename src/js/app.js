@@ -185,6 +185,8 @@
   let templatePreview = null;
   let templatePickerReturn = false;
   let initialSitePoints = [];
+  let siteTemplateComponent = null;
+  let demoSource = null;
   let constructorSample = null;
   let constructorDemo = null;
   let constructorScenario = null;
@@ -283,6 +285,8 @@
       tplOpen(e.data.tpl, e.data.title, e.data.kind, e.data.comp, e.data.pages, e.data.components);
       stage.classList.remove('is-tpl-view');
       tplSite = e.data.site;
+      demoSource = e.data.demoSource || null;
+      salesRender();
       if (e.data.domain) window.domainSetState($('.rs-site [data-domain]'), e.data.domain);
       selectConstructorScenario(e.data.comp);
     } else if (e.data?.type === 'reg:open-constructor') {
@@ -344,13 +348,13 @@
     const pages = {};
     for (const kind of Object.keys(pagePicks)) pages[kind] = lsPage(pagePicks[kind])?.name ?? null;
     // список страниц — набор и порядок как в левой панели: свои страницы сайта, потом группы компонентов
-    const list = lsOrdered().map((p) => ({ id: p.id, name: p.name, group: lsGroupOf(p) ?? null, comp: p.comp, home: p.home, off: p.off, addr: p.addr, access: p.access, noindex: p.noindex, mode: p.mode, seo: p.seo, seoDescription: p.seoDescription }));
+    const list = lsOrdered().map((p) => ({ id: p.id, name: p.name, group: lsGroupOf(p) ?? null, comp: p.comp, roleName: p.roleName ?? p.name, home: p.home, off: p.off, addr: p.addr, access: p.access, noindex: p.noindex, mode: p.mode, seo: p.seo, seoDescription: p.seoDescription }));
     const components = Object.keys(COMP).filter((id) => compOn.has(id)).map((id) => ({
       id,
       points: exportPoints(id),
       pages: Object.fromEntries(Object.entries(picksFor(id)).map(([kind, page]) => [kind, lsPage(page)?.name ?? null])),
     }));
-    return { domain, points, pages, list, components, initialPoints: initialSitePoints };
+    return { domain, points, pages, list, components, demoSource, initialPoints: initialSitePoints };
   }
 
 
@@ -435,6 +439,7 @@
       type: 'reg:embed-params',
       site: extraComponentSite(),
       params: regParams(false),
+      templateComponent: siteTemplateComponent,
       panelBounds,
       inPublishDialog: host === pub,
       publishHeight: host === pub ? {
@@ -477,8 +482,12 @@
     if (e.data.type !== 'reg:embed-change') return;
     if (host === pub) pubParamsChanged = true;
     const { domain, components, pages } = e.data;
+    if ('demoSource' in e.data) {
+      demoSource = e.data.demoSource;
+      renderCatalogs();
+    }
     if (domain) window.domainSetState($('.rs-site [data-domain]'), domain);
-    if (components) restoreComponents(components);
+    if (components) restoreComponents(components, true, true);
     for (const { id, name, group, edits } of pages ?? []) {
       const page = lsPage(id) ?? lsPages.find((item) => item.name === name && (lsGroupOf(item) ?? null) === (group ?? null));
       if (page) Object.assign(page, edits);
@@ -611,6 +620,41 @@
     if (id === 'restaurant') salesSaved = rows;
     else componentSales.set(id, rows);
   }
+  const undoSales = $('.ch-cmds [aria-label="Отменить"]');
+  const redoSales = $('.ch-cmds [aria-label="Повторить"]');
+  const salesPast = [];
+  const salesFuture = [];
+
+  function updateSalesHistory() {
+    undoSales.disabled = !salesPast.length;
+    redoSales.disabled = !salesFuture.length;
+  }
+
+  function changeSales(id, rows) {
+    const previous = salesFor(id);
+    if (previous.length === rows.length && previous.every((row, index) =>
+      row.id === rows[index].id && row.price === rows[index].price)) return;
+    demoSource = null;
+    salesPast.push({ id, before: salesCopy(previous), after: salesCopy(rows) });
+    salesFuture.length = 0;
+    setSalesFor(id, salesCopy(rows));
+    updateSalesHistory();
+  }
+
+  function replaySales(from, to, field) {
+    const change = from.pop();
+    if (!change) return;
+    salesClose();
+    setSalesFor(change.id, salesCopy(change[field]));
+    to.push(change);
+    salesRender();
+    updateSalesHistory();
+    if (paramsHost()) showConstructorParams();
+  }
+
+  undoSales.addEventListener('click', () => replaySales(salesPast, salesFuture, 'before'));
+  redoSales.addEventListener('click', () => replaySales(salesFuture, salesPast, 'after'));
+
   function salesRowsFromPoints(points = []) {
     return points.map(({ name, price }) => {
       let point = SALES.find((item) => item.name === name);
@@ -640,7 +684,8 @@
     $('#compChips').replaceChildren(...chips);
     renderExtraComponentChips();
   }
-  const extraComponentSite = () => (!constructorDemo && constructorSample) || tplSite || (stage.classList.contains('is-tpl') ? 'draft:' + stage.dataset.tpl : 'mili-yar.saby.ws');
+  let templateDraft;
+  const extraComponentSite = () => constructorSample || tplSite || (stage.classList.contains('is-tpl') ? templateDraft : 'mili-yar.saby.ws');
   function removeExtraComponent(id, name) {
     const site = extraComponentSite();
     confirmAsk({ message: `Отключить компонент «${name}»?`, answers: [['yes', 'Да', true], ['cancel', 'Отмена']] },
@@ -965,7 +1010,7 @@
   $('#salesClose').addEventListener('click', salesClose);
   // Сохранённые точки продаж = «Электронное меню» настроено: оно подключается со своими страницами
   function salesSave(rows, component = salesComponent) {
-    setSalesFor(component, salesCopy(rows));
+    changeSales(component, rows);
     if (component === 'restaurant' && salesSaved.length && !compOn.has('restaurant')) { compConnect('restaurant'); pagePickDefaults('restaurant'); lsRender(); pagePickRender(); }
   }
   $('#salesDone').addEventListener('click', () => { salesSave(salesDraft, salesPopup.dataset.comp); salesClose(); salesRender(); });
@@ -1078,7 +1123,7 @@
     if (remove) rows = rows.filter((row) => row.id !== remove.dataset.salesDelete);
     else { const at = rows.findIndex((row) => row.id === primary.dataset.salesPrimary); rows.unshift(...rows.splice(at, 1)); }
     if (id === salesPopup.dataset.comp && salesDraft) salesDraft = rows;
-    else setSalesFor(id, rows);
+    else changeSales(id, rows);
     salesRender();
   });
   // Перетаскивание строк точек продаж: порядок меняется, первая строка становится основной точкой
@@ -1118,7 +1163,7 @@
     const id = dragged.closest('.sales-settings[data-comp], .sales-popup[data-comp]')?.dataset.comp ?? 'restaurant';
     const rows = salesCopy(salesCurrent(id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
     if (id === salesPopup.dataset.comp && salesDraft) salesDraft = rows;
-    else setSalesFor(id, rows);
+    else changeSales(id, rows);
     salesRender();
   };
   document.addEventListener('pointerup', salesDragEnd);
@@ -1451,7 +1496,7 @@
       salesRender();
     });
   }
-  function restoreComponents(settings, addPages = true) {
+  function restoreComponents(settings, addPages = true, recordSales = false) {
     if (!settings) { salesRender(); return; }
     const ids = new Set(settings.map(({ id }) => id));
     for (const id of compOn) {
@@ -1470,7 +1515,9 @@
         }
       }
       if (points) {
-        setSalesFor(id, salesRowsFromPoints(points));
+        const rows = salesRowsFromPoints(points);
+        if (recordSales) changeSales(id, rows);
+        else setSalesFor(id, rows);
       }
       const picks = picksFor(id);
       pagePickDefaults(id);
@@ -1560,6 +1607,7 @@
   function renderConstructorHeader() {
     let header = $('#constructorSiteHeader');
     if (stage.classList.contains('is-tpl')) {
+      renderTemplateNavigation();
       header?.remove();
       return;
     }
@@ -1587,7 +1635,7 @@
     const nav = $('.site-header__center', header);
     nav.setAttribute('role', 'navigation');
     nav.setAttribute('aria-label', 'Страницы сайта');
-    const pages = lsOrdered().filter((page) => !page.product && !page.name.startsWith('Карточка '));
+    const pages = lsOrdered().filter(siteNavigationPage);
     const delivery = constructorScenario === 'type-delivery';
     const headerPages = delivery
       ? ['Каталог', 'О нас', 'Профиль', 'Филиалы', 'Акции'].map((name) => pages.find((page) => page.name === name)).filter(Boolean)
@@ -1862,8 +1910,6 @@
       $('.site-compw__name', siteProduct).textContent = wsPage.compWidget;
       const body = $('.site-compw__body', siteProduct);
       body.innerHTML = catalogWidgetMarkup(wsPage.compWidget) ?? sampleWidget(wsPage.compWidget) ?? COMP_DEMO[wsPage.compWidget] ?? '';
-      const component = widgetCatalogComponents[wsPage.compWidget];
-      if (component) renderCatalogPoint(body, catalogPointIndex(component));
     }
     $('.tb', siteProduct).setAttribute('aria-label', wsPage.compWidget || (wsPage.feedback ? 'Обратная связь' : 'Карточка товара'));
     siteBlankBody.classList.toggle('has-feedback', !!wsPage.feedback); // у формы свой крестик, крестик окна не нужен
@@ -3101,7 +3147,7 @@
   function lsGroups() {
     return [lsPages.filter((p) => !lsGroupOf(p)), ...Object.keys(COMP).map((id) => lsPages.filter((p) => lsGroupOf(p) === id))];
   }
-  const lsOrdered = () => constructorSample ? lsPages : lsGroups().flat();
+  const lsOrdered = () => (constructorSample || stage.classList.contains('is-tpl')) ? lsPages : lsGroups().flat();
   function lsRenderLines() {
     lsLines.replaceChildren(...lsOrdered().map((p) => el('span', 'lsb__line' + (p.id === lsActive ? ' is-active' : ''))));
   }
@@ -3544,6 +3590,9 @@
       compOn.clear();
       initialSitePoints = [];
       componentSales.clear();
+      salesPast.length = 0;
+      salesFuture.length = 0;
+      updateSalesHistory();
       componentPicks.clear();
       pagePicks.catalog = pagePicks.product = null;
       pagePickClose();
@@ -3659,59 +3708,73 @@
     '<span class="tpl-banner__title">Ресторан Мили</span><span class="tpl-banner__lead">Авторская кухня – прямиком к вашему столу</span></div>'));
   // Единый каталог для виджета и страниц компонентов. Демо показывается до сохранения точек продаж.
   const widgetCatalogComponents = { 'Каталог товаров': 'delivery', 'Каталог услуг': 'services', 'Каталог номеров': 'hotel' };
-  const siteCatalogData = el('div', 'site-catalog__data');
   const siteCatalogBody = $('.wg__content', siteCatalog);
-  siteCatalogBody.append(siteCatalogData);
-  function catalogPointIndex(component) {
-    const point = SALES.find(({ id }) => id === salesFor(component)[0]?.id);
-    return pointCatalogIndex(point?.name, chTitle.textContent);
-  }
-  function renderSampleCatalog() {
-    const preview = $('#sampleSiteContent');
-    const doc = preview?.contentDocument;
-    if (!doc || !constructorDemo) return;
-    const component = constructorDemo.comp;
-    const root = doc.querySelector('.constructor-site-preview [data-site-catalog]');
-    renderPreviewCatalog(root, component, salesFor(component).length > 0, '../assets/img/', constructorDemo, catalogPointIndex(component));
+  function primaryPoint(component) {
+    if (demoSource) return null;
+    const row = salesFor(component)[0];
+    if (!row) return null;
+    const point = SALES.find(item => item.id === row.id);
+    return point && catalogPoint(extraComponentSite(), component, { name: point.name, price: row.price });
   }
 
-  function connectedCatalogMarkup(component) {
-    const sample = constructorDemo?.comp === component ? constructorDemo : null;
-    if (component === 'services' || component === 'hotel') return pointCatalogMarkup(component);
-    if (sample && component === 'delivery') {
-      const items = sample.items.map(([name, price, img, description]) => {
-        const photo = Array.isArray(img) ? img[0] : img;
-        return '<div class="pgw-tile"><img src="assets/img/' + photo + '" alt=""><b>' + name + '</b><span class="pgw-muted">' + (description || '') + '</span><div class="pgw-tile__foot"><span class="pgw-price">' + price + '</span><span class="pgw-btn pgw-btn--s">' + 'В корзину' + '</span></div></div>';
-      }).join('');
-      return '<div class="pgw-grid">' + items + '</div>';
-    }
-    const widget = Object.keys(widgetCatalogComponents).find((name) => widgetCatalogComponents[name] === component);
-    return COMP_DEMO[widget] || '';
+  function catalogSource(component, point) {
+    return catalogSample($('#reg').contentWindow?.REG_SAMPLE_CONTENT, component, point) || constructorDemo;
   }
+
+  function renderSampleCatalog() {
+    const doc = $('#sampleSiteContent')?.contentDocument;
+    if (!doc || !constructorDemo) return;
+    const component = demoCatalogComponent(constructorDemo.comp, demoSource);
+    const root = doc.querySelector('.constructor-site-preview [data-site-catalog]');
+    const point = primaryPoint(component);
+    renderPreviewCatalog(root, component, point, '../assets/img/', catalogSource(component, point));
+  }
+
   function catalogWidgetMarkup(widget) {
-    const component = widgetCatalogComponents[widget];
-    if (!component) return null;
-    return salesFor(component).length ? connectedCatalogMarkup(component) : demoCatalogMarkup(component);
+    if (!widgetCatalogComponents[widget]) return null;
+    const component = demoCatalogComponent(widgetCatalogComponents[widget], demoSource);
+    const point = primaryPoint(component);
+    return siteCatalogMarkup(component, point, 'assets/img/', catalogSource(component, point));
   }
+
   function renderCatalogs() {
-    const component = lsPages.find((page) => page.menu && COMP[page.comp])?.comp || 'restaurant';
-    const demo = !salesFor(component).length;
-    const original = !demo && component === 'restaurant';
-    siteCatalog.classList.toggle('is-demo', demo);
-    siteCatalogData.hidden = original;
-    for (const child of siteCatalogBody.children) {
-      if (child !== siteCatalogData) child.hidden = !original;
-    }
-    if (!original) siteCatalogData.innerHTML = demo ? demoCatalogMarkup(component) : connectedCatalogMarkup(component);
-    renderCatalogPoint(siteCatalogBody, catalogPointIndex(component));
+    const component = demoCatalogComponent(lsPages.find(page => page.menu && COMP[page.comp])?.comp || 'restaurant', demoSource);
+    const point = primaryPoint(component);
+    siteCatalog.classList.toggle('is-demo', !point);
+    $('.site-catalog__top', siteCatalogBody).hidden = !point || component !== 'restaurant';
+    renderPreviewCatalog($('.site-catalog__data', siteCatalogBody), component, point, 'assets/img/', catalogSource(component, point));
     const widget = lsPage(lsActive)?.compWidget;
-    const contents = catalogWidgetMarkup(widget);
-    if (contents !== null && !siteProduct.hidden) {
-      const body = $('.site-compw__body', siteProduct);
-      body.innerHTML = contents;
-      renderCatalogPoint(body, catalogPointIndex(widgetCatalogComponents[widget]));
+    if (widgetCatalogComponents[widget] && !siteProduct.hidden) {
+      $('.site-compw__body', siteProduct).innerHTML = catalogWidgetMarkup(widget);
     }
     renderSampleCatalog();
+  }
+
+  window.addEventListener('catalog-price-change', renderCatalogs);
+
+  // Сохраняем назначение страницы при переименовании и повторном открытии сайта.
+  function constructorPages(pages, component, template) {
+    return pages.map((page, index) => {
+      const comp = page.comp || page.group;
+      const roleName = page.roleName ?? page.name;
+      const home = page.home ?? index === 0;
+      const about = roleName === 'О нас';
+      const catalog = catalogPageComponent(comp, roleName);
+      const menu = template && catalog === component;
+      const product = roleName.startsWith('Карточка ');
+      const widgets = {
+        'Профиль': 'Профиль покупателя',
+        'Заказы': component === 'hotel' ? 'Бронирования' : COMP.delivery.widgets['Заказы'],
+        'Записи': COMP.services.widgets['Выбор времени записи'],
+        'Карточка товара': comp === 'services' ? 'Карточка услуги' : comp === 'restaurant' ? 'Карточка товара' : undefined,
+      };
+      const compWidget = COMP[comp]?.widgets?.[roleName] ?? widgets[roleName];
+      return {
+        ...page, roleName, id: lsNextId++, comp, group: page.group ?? '', home, about, menu, product,
+        compWidget: menu ? undefined : compWidget, off: !!page.off, fixed: true,
+        blank: !about && !menu && (!template || !home), mode: page.mode || 'page',
+      };
+    });
   }
 
   function tplOpen(n, name, kind, component, pages, settings) {
@@ -3720,35 +3783,31 @@
     initialSitePoints = [];
     frame.select('catalog-setup'); // сайт собран, как «В конструкторе»; реестр прячется
     tplOpening = false;
+    siteTemplateComponent = component;
+    demoSource = null;
+    templateDraft = 'draft:' + crypto.randomUUID();
     stage.classList.add('is-tpl', 'is-tpl-view');
     window.domainReset($('.rs-site [data-domain]'), component);
     stage.dataset.tpl = n;
     stage.dataset.tplKind = kind || 'menu'; // набор шаблонов: у отеля свои баннеры (styles.css)
     chTitleText = chTitle.textContent;
     chTitle.textContent = name || 'Шаблон';
-    const catalogIndex = pages.findIndex((p) => (p.comp || p.group) === component && !p.name.startsWith('Карточка '));
-    lsPages = pages.map((p, index) => {
-      const comp = p.comp || p.group;
-      const home = p.home ?? index === 0;
-      const about = p.name === 'О нас';
-      const menu = index === catalogIndex;
-      const product = p.name.startsWith('Карточка ');
-      const compWidget = COMP[comp]?.widgets?.[p.name] ?? {
-        'Профиль': 'Профиль покупателя',
-        'Заказы': component === 'hotel' ? 'Бронирования' : COMP.delivery.widgets['Заказы'],
-        'Записи': COMP.services.widgets['Выбор времени записи'],
-      }[p.name];
-      return { ...p, id: lsNextId++, comp, group: p.id ? p.group ?? '' : '', home, about, menu,
-        product, compWidget: menu ? undefined : compWidget, blank: !home && !about && !menu,
-        fixed: true, mode: p.mode || 'page' };
-    });
+    lsPages = constructorPages(pages, component, true);
     const home = lsPages.find((p) => p.home);
-    const catalog = lsPages[catalogIndex];
+    const catalog = lsPages.find(page => page.menu);
     const product = lsPages.find((p) => p.product && p.comp === component);
     catalogHomeSet(!!catalog?.home);
     catalogAdded = !!catalog;
     siteCatalogShow(catalogAdded);
-    const navigationPages = lsPages.filter((p) => !p.product && !p.off);
+    siteContent.dataset.siteNavigation = 'on';
+    lsActive = (home ?? lsPages[0]).id;
+    siteShown = null;
+    restoreComponents(settings ?? [{ id: component, pages: { catalog: catalog?.name, product: product?.name } }], false);
+    siteContent.scrollTop = 0;
+  }
+
+  function renderTemplateNavigation() {
+    const navigationPages = lsPages.filter(siteNavigationPage);
     for (const nav of document.querySelectorAll('.tpl-nav, .site-footer__nav')) {
       nav.replaceChildren(...navigationPages.map((p) => {
         const label = el('span', nav.classList.contains('site-footer__nav') ? 'site-menu' : '');
@@ -3756,16 +3815,14 @@
         return label;
       }));
     }
-    siteContent.dataset.siteNavigation = 'on';
-    lsActive = (home ?? lsPages[0]).id;
-    siteShown = null;
-    restoreComponents(settings ?? [{ id: component, pages: { catalog: catalog?.name, product: product?.name } }], false);
-    siteContent.scrollTop = 0;
+    tplNavSync(lsPage(lsActive));
   }
-  function openSampleSite({ site, title, pages, components, comp, demo, domain, initialPoints = [] }, readyPreview) {
+  function openSampleSite({ site, title, pages, components, comp, demo, domain, demoSource: selectedDemo, initialPoints = [] }, readyPreview) {
     frame.select('catalog-setup');
+    siteTemplateComponent = comp || demo?.comp || null;
     constructorSample = site;
     constructorDemo = demo;
+    demoSource = selectedDemo || null;
     siteContent.classList.toggle('is-blank-site', !demo);
     const address = $('.rs-site [data-domain]');
     if (site === 'draft:blank') window.domainReset(address);
@@ -3774,25 +3831,8 @@
     chTitleText = chTitle.textContent;
     chTitle.textContent = title;
     if (pages.length) {
-      const pageWidgets = {
-        'Заказы': COMP.delivery.widgets['Заказы'],
-        'Профиль': 'Профиль покупателя',
-        'Записи': COMP.services.widgets['Выбор времени записи'],
-      };
-      lsPages = pages.map(({ name, group, off }, i) => {
-        const about = name === 'О нас';
-        const product = name === 'Карточка товара' && group !== 'services' && demo?.comp !== 'restaurant';
-        const compWidget = COMP[group]?.widgets?.[name] ?? (
-          name === 'Карточка товара' && group === 'services' ? COMP.services.widgets['Карточка услуги'] :
-          name === 'Заказы' && demo?.comp === 'hotel' ? 'Бронирования' :
-          name === 'Карточка товара' && demo?.comp === 'restaurant' ? 'Карточка товара' : pageWidgets[name]
-        );
-        return {
-          id: lsNextId++, name, comp: group, compWidget, about, product,
-          off: !!off, home: i === 0, blank: !about && (i !== 0 || !demo), fixed: true, mode: 'page',
-        };
-      });
-      lsActive = lsPages[0].id;
+      lsPages = constructorPages(pages, comp || demo?.comp, false);
+      lsActive = (lsPages.find(page => page.home) || lsPages[0]).id;
     }
     if (demo) {
       const preview = readyPreview ?? document.createElement('iframe');
@@ -3810,6 +3850,7 @@
   }
   function closeSampleSite() {
     if (!constructorSample) return;
+    siteTemplateComponent = null;
     constructorSample = null;
     constructorDemo = null;
     siteContent.classList.remove('is-blank-site');
@@ -3820,6 +3861,7 @@
   function tplClose() {
     if (!stage.classList.contains('is-tpl')) return;
     tplSite = null;
+    siteTemplateComponent = null;
     templatePreview = null;
     stage.classList.remove('is-tpl', 'is-tpl-view');
     window.domainReset($('.rs-site [data-domain]'));
@@ -3830,7 +3872,7 @@
   }
   // В меню шапки сайта подчёркнута открытая страница
   function tplNavSync(page) {
-    if (!stage.classList.contains('is-tpl')) return;
+    if (!page || !stage.classList.contains('is-tpl')) return;
     for (const item of document.querySelectorAll('.tpl-nav span')) item.classList.toggle('is-on', item.textContent === page.name);
   }
   $('#chUse').addEventListener('click', () => {
@@ -3875,11 +3917,11 @@
   // «Опубликовать» в окне: конструктор закрывается, в реестре — карточка созданного сайта (вкладка «Параметры»)
   // и окно «Домен будет создан…» (registry/index.html, reg:publish-site). Адрес — из поля окна, проверки нет
   $('.pub__publish', pub).addEventListener('click', () => {
-    // «Мили» уже в реестре: публикуются правки — назад на её карточку, как по галочке
+    // У существующего сайта меняется домен, идентификатор записи остаётся прежним.
     // домен на карточке — из окна, сайт опубликован
-    if (!stage.classList.contains('is-tpl') && constructorSample !== 'draft:blank') {
+    if (tplSite || (!stage.classList.contains('is-tpl') && constructorSample !== 'draft:blank')) {
       pubClose();
-      regToCard = true;
+      regToCard = tplSite || constructorSample || true;
       regState = regParams(true);
       frame.select(registryScenario('sites'));
       return;
@@ -3896,8 +3938,9 @@
     const name = domain.value || pubRand();
     const link = window.domainAddress(domain, name);
     ExtraComponents.copy(extraComponentSite(), link);
-    for (const component of ['restaurant', 'services']) {
-      CompCatalog.setPrice(link, component, CompCatalog.getPrice(extraComponentSite(), component));
+    for (const component of Object.keys(COMP)) {
+      const price = CompCatalog.getPrice(extraComponentSite(), component, null);
+      if (price !== null) CompCatalog.setPrice(link, component, price);
     }
     const params = regParams(publish);
     if (params.domain) params.domain.value = name;

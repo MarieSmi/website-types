@@ -74,7 +74,6 @@ function switchRegistrySection(section) {
   syncSortMenu();
   drawNavigation();
   if (restoreFocus) nav.querySelector(`[data-section="${section}"]`).focus();
-  registryDetail.scrollTop = 0;
   render();
 }
 
@@ -136,7 +135,7 @@ new ResizeObserver(updateNavigationFade).observe(nav);
 
 regionList.innerHTML = regions
   .map(
-    ({ name }, id) => `
+    (name, id) => `
   <button type="button" class="ml__item region${id ? "" : " all"}" data-region="${id}" aria-pressed="false">
     ${id ? '<span class="ml__arrow ml__arrow--fill" aria-hidden="true"></span>' : ""}
     <span class="ml__caption region-name">${esc(name)}</span>
@@ -264,18 +263,13 @@ function render() {
 }
 
 search.addEventListener("input", () => {
-  registryDetail.scrollTop = 0;
   render();
 });
 regionList.addEventListener("click", (event) => {
   const button = event.target.closest("[data-region]");
   if (!button) return;
   region = Number(button.dataset.region);
-  registryDetail.scrollTop = 0;
   render();
-});
-registryDetail.addEventListener("scroll", () => {
-  registryDetail.classList.toggle("is-scrolled", registryDetail.scrollTop > 0);
 });
 
 let siteCard;

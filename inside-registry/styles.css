@@ -574,12 +574,7 @@ header {
   width: 270px;
   flex: none;
   padding: 0 4px;
-  overflow: auto;
-  scrollbar-width: none;
-}
-.regions::-webkit-scrollbar,
-.detail::-webkit-scrollbar {
-  display: none;
+  overflow: clip;
 }
 .region {
   width: 100%;
@@ -608,11 +603,10 @@ header {
   flex: 1;
   min-width: 0;
   height: 100%;
-  overflow: auto;
+  overflow: clip;
   position: relative;
   border-radius: 8px 8px 0 0;
   box-shadow: 0 0 8px #0000000f;
-  scrollbar-width: none;
 }
 .columns {
   height: 27px;
@@ -1123,12 +1117,6 @@ header {
   top: 0;
   z-index: 4;
   background: white;
-}
-.detail .columns {
-  box-shadow: none;
-}
-.detail.is-scrolled .columns {
-  box-shadow: 0 3px 4px #0000000d;
 }
 .bulk-actions {
   position: sticky;
