@@ -607,6 +607,47 @@ html, body{
 .topbar--popups{ overflow: visible; position: relative; z-index: 2; }
 /* Меню позиционируется по вызывающему элементу — это осознанный absolute. */
 .popup-anchor{ position: relative; display: flex; }
+/* doubleButton — Figma rdcPv3OMI2eWRsVxuEd0sG, 10341:12859. */
+.double-button{
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  height: 26px;
+  border: 0;
+  border-radius: var(--components-button-border-radius_button, var(--r-btn));
+  box-shadow: inset 0 0 0 1px var(--components-button-outlined-same-border-secondary_outlined-same_border-color_button, #0085f266);
+  background: var(--background-background-color, var(--c-bg));
+  color: var(--text-text-color, var(--c-text));
+  font: 400 var(--font-font-size-font-size_m, var(--fs-m)) var(--font-ui);
+  letter-spacing: var(--tracking);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.double-button__icon{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 26px;
+  border-radius: inherit;
+  background: var(--extra-brand_color, var(--c-brand));
+}
+.double-button__icon .icon{ color: var(--icon-contrast_icon-color, var(--c-icon-contrast)); padding-bottom: 2px; }
+.double-button__caption{ padding: 0 var(--o-m) 0 var(--o-xs); }
+.double-button:not(:disabled):hover,
+.double-button:not(:disabled):active{
+  box-shadow: inset 0 0 0 1px var(--components-button-outlined-same-border-secondary_outlined-same_hover-border-color_button, var(--c-brand));
+}
+.double-button:not(:disabled):active{ background: linear-gradient(#0085f20d, #0085f20d), var(--background-background-color, var(--c-bg)); }
+.double-button:disabled{
+  box-shadow: inset 0 0 0 1px var(--border-readonly_border-color, #e4e4e4);
+  background: transparent;
+  color: var(--text-readonly_text-color, #ccc);
+  cursor: default;
+}
+.double-button:disabled .double-button__icon{ background: transparent; box-shadow: inset 0 0 0 1px var(--border-readonly_border-color, #e4e4e4); }
+.double-button:disabled .double-button__icon .icon{ color: var(--icon-readonly_icon-color, #ccc); }
 /* Окно встаёт так, что первая буква заголовка («Д») ложится на плюс:
    центр «Д» в меню — (26, 22), центр плюса в кнопке — (20, 13). */
 .menu{
@@ -1046,8 +1087,12 @@ html, body{
 .mk-city-guide__copy p{ margin: 8px 0 0; font-size: 10px; }
 .mk-city-guide__photo{ width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .mk{ position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; font-size: 8px; line-height: 1.25; color: #222; }
-.constructor-site-preview { position: fixed; inset: 0; z-index: 1000; overflow: auto; background: #fff; }
+.constructor-site-preview { position: fixed; inset: 0; z-index: 1000; overflow: auto; scrollbar-width: none; background: #fff; }
 .constructor-site-preview > .mk { min-height: 100%; height: auto; zoom: 2; }
+.mk-catalog { position: relative; flex: none; padding: 0 32px; zoom: .34; background: #f3f5f7; }
+.mk-catalog .ico24 { font-family: "cbuc-icons24", sans-serif; font-size: 24px; line-height: 1; }
+.constructor-site-preview .mk-catalog { zoom: .5; }
+.mk--overlay:has(.mk-catalog) .mk-over__center { flex: none; min-height: 118px; }
 .constructor-site-preview .mk-cat__body,
 .constructor-site-preview .mk-cat__grid,
 .constructor-site-preview .mk-book__rooms { flex: 0 0 auto; }
@@ -1190,6 +1235,13 @@ html, body{
 .mk-mili__logo{ flex: none; width: 30px; height: 22px; margin-right: 6px; background-size: contain !important; }
 .mk-mili__banner{ position: relative; flex: none; height: 66px; }
 .mk-mili__banner::after{ content: ''; position: absolute; inset: 0; background: rgba(34,22,16,.66); }
+.mk--mili .mk__nav .is-current{ color: #8b5a24; font-weight: 700; }
+.mk-mili__banner--catalog{ overflow: hidden; background: #f5f4f5; }
+.mk-mili__banner--catalog img{ position: absolute; max-width: none; }
+.mk-mili__banner-img{ left: 4.54%; top: -11.27%; width: 86.42%; height: 249.85%; }
+.mk-mili__banner-flip{ left: -110.98%; top: -113.89%; width: 118.29%; height: 216.54%; transform: rotate(180deg); }
+.mk-mili__catalog{ flex: none; zoom: .4; padding: 32px; background: #fff; }
+.mk-mili__catalog .site-compw:has(.catalog-example) > .site-compw__name{ display: none; }
 .mk-mili__about{ flex: 1 0 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 22px; padding: 0 16px; background: #f9f4ef; }
 .mk-mili__pic{ height: 86px; border-radius: 5px; box-shadow: inset 0 0 0 100px rgba(34,22,16,.2); }
 .mk-mili__text{ display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
@@ -1790,7 +1842,7 @@ html, body{
 .is-params-embed:not(.is-params-ready) #screen-3{ visibility: hidden; }
 .is-params-embed #screen-3 .content{ gap: var(--o-s); padding: 0 var(--o-s) var(--o-s) 4px; }
 .is-publish-params #screen-3 .content{ flex: 0 0 auto; min-height: var(--params-min-height); max-height: var(--params-max-height); }
-.is-params-embed .master--data{ width: 200px; }
+.is-params-embed .master--data{ width: 180px; }
 .is-params-embed #regDetail{ margin-top: 0; padding-top: 0; overflow-wrap: anywhere; }
 .is-publish-params #regDetail{ margin-bottom: calc(-1 * var(--o-s)); overflow-y: auto; }
 .is-params-embed :is(.rs-site__props, .comp-props){ white-space: normal; grid-auto-rows: minmax(24px, auto); }
@@ -3402,15 +3454,6 @@ html, body{
   overflow: hidden;
 }
 .tpl-mini img{ position: static; width: auto; height: auto; object-fit: initial; }
-.tpl-mini__head{ flex: none; height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 var(--g); font-family: "Montserrat", sans-serif; font-size: 15px; color: #47382f; white-space: nowrap; }
-.tpl-mini__head .tpl-mini__logo{ flex: none; width: 61px; height: 46px; margin-right: 16px; }
-.tpl-mini__nav{ flex: 1; min-width: 0; display: flex; gap: 4px; }
-.tpl-mini__nav span{ height: 32px; display: flex; align-items: center; padding: 2px 10px 0; border-bottom: 2px solid transparent; }
-.tpl-mini__nav span:first-child{ border-color: #cc3d00; font-weight: 500; }
-.tpl-mini__tools{ flex: none; display: flex; align-items: center; gap: 14px; margin-left: auto; }
-.tpl-mini__soc{ font-size: 13px; font-weight: 700; }
-.tpl-mini__bal{ height: 26px; display: flex; align-items: center; padding: 0 10px; border-radius: 13px; background: #5b3fd9; color: #fff; font-size: 14px; font-weight: 500; }
-.tpl-mini__ava{ width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #e8c37d; font-size: 13px; font-weight: 500; }
 .tpl-mini__banner{ flex: none; padding: 8px var(--g) 0; }
 .tpl-mini__ban{ position: relative; aspect-ratio: 1600 / 500; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; }
 .tpl-mini__ban-img{ position: absolute; inset: 0; background: center / cover no-repeat; }
@@ -3418,14 +3461,9 @@ html, body{
 .tpl-mini__tags{ display: none; font-size: 15px; }
 .tpl-mini__title{ font-size: 48px; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
 .tpl-mini__lead{ font-size: 17px; }
-.tpl-mini__about{ flex: none; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 80px; min-height: 450px; padding: 0 var(--g); background: #f9f4ef; font-family: "Montserrat", sans-serif; color: #47382f; }
-.tpl-mini__about-img{ position: relative; align-self: start; margin-top: 96px; height: 250px; overflow: hidden; border-radius: 10px; }
-.tpl-mini__about-img img{ display: block; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
-.tpl-mini__about-img::after{ content: ""; position: absolute; inset: 0; background: #22161036; }
-.tpl-mini__about-text{ display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.tpl-mini__about-text b{ font-size: 28px; font-weight: 500; }
-.tpl-mini__about-text span{ color: #47382fbf; font-size: 14px; line-height: 24px; letter-spacing: .56px; text-transform: uppercase; }
-.tpl-mini__about-text i{ margin-top: 20px; min-height: 48px; display: flex; align-items: center; padding: 0 24px; border-radius: 100px; background: #ecd096; font-size: 14px; font-style: normal; font-weight: 500; letter-spacing: .56px; text-transform: uppercase; }
+.tpl-mini__catalog{ flex: none; padding: 32px var(--g); }
+.tpl-mini__catalog .catalog-example{ background: #f3f5f7; }
+.tpl-mini__catalog .ico24{ font-family: "cbuc-icons24", sans-serif; font-size: 24px; line-height: 1; }
 .tpl-mini__foot-site{ flex: none; display: flex; flex-direction: column; align-items: center; padding: 32px 80px 0; font-family: "Montserrat", sans-serif; font-size: 16px; letter-spacing: .64px; color: #47382f; white-space: nowrap; }
 .tpl-mini__foot-site img{ margin-bottom: 28px; }
 .tpl-mini__foot-nav{ display: flex; gap: 4px; margin-bottom: 34px; font-size: 18px; letter-spacing: 0; }
@@ -3434,7 +3472,6 @@ html, body{
 .tpl-mini__foot-terms{ height: 64px; margin-top: 40px; display: flex; align-items: center; }
 /* 1 «Универсальный»: узкий сайт, меню по центру, скруглённый баннер под вуалью */
 .tpl-mini--1{ --g: 120px; }
-.tpl-mini--1 .tpl-mini__nav{ justify-content: center; }
 .tpl-mini--1 .tpl-mini__ban{ aspect-ratio: 1300 / 500; border-radius: 24px; }
 .tpl-mini--1 .tpl-mini__ban-img{ background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)), url("../assets/img/templates/banners/universal.jpg"); background-position: center 70%; }
 /* 2 «Широкий сайт»: баннер на всю ширину, текст слева */
@@ -3443,7 +3480,6 @@ html, body{
 .tpl-mini--2 .tpl-mini__ban-img{ background-image: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)), url("../assets/img/templates/banners/wide.jpg"); } /* затемнение — чтобы читался текст */
 .tpl-mini--2 .tpl-mini__ban-text{ align-items: flex-start; text-align: left; }
 /* 3 «Всё в одном месте»: без меню, зелёный градиент, над названием — разделы */
-.tpl-mini--3 .tpl-mini__nav{ visibility: hidden; }
 .tpl-mini--3 .tpl-mini__ban{ aspect-ratio: 1300 / 450; border-radius: 24px; background: linear-gradient(135deg, #3f6e4c, #1e3627); }
 .tpl-mini--3 .tpl-mini__ban-img{ display: none; }
 .tpl-mini--3 .tpl-mini__tags{ display: block; }
@@ -3451,7 +3487,6 @@ html, body{
 .tpl-mini--4 .tpl-mini__ban{ justify-content: flex-start; background: #f3f4f6; color: #222; }
 .tpl-mini--4 .tpl-mini__ban-img{ right: auto; width: 48.125%; border-radius: 24px; background-image: url("../assets/img/templates/banners/split.jpg"); }
 .tpl-mini--4 .tpl-mini__ban-text{ align-items: flex-start; margin-left: calc(48.125% + 60px); text-align: left; }
-.tpl-mini:is(.tpl-mini--1, .tpl-mini--3) :is(.tpl-mini__phone, .tpl-mini__soc){ display: none; }
 /* Отель — те же раскладки, баннеры из Figma QJ9NRz32bhm1BUkVGsuti0 1454:3500; совпадают с конструктором (src/css/styles.css .stage[data-tpl-kind="hotel"]) */
 .tpl-mini--hotel.tpl-mini--1 .tpl-mini__ban-img{ background-image: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.2)), url("../assets/img/templates/banners/hotel-universal.jpg"); background-position: center; }
 .tpl-mini--hotel.tpl-mini--2 .tpl-mini__ban-img{ background-image: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)), url("../assets/img/templates/banners/hotel-wide.jpg"); background-position: center 70%; }
@@ -3487,6 +3522,8 @@ html, body{
 .tpl__close:hover{ background: rgba(51,51,51,.1); }
 </style>
 <link rel="stylesheet" href="../src/css/template-card.css">
+<link rel="stylesheet" href="../src/css/site-catalog.css">
+<script src="../src/js/demo-catalog.js"></script>
 <script src="../src/js/template-catalog.js"></script>
 </head>
 
@@ -4431,8 +4468,8 @@ html, body{
                 var COMP = {
                   restaurant: { name: 'Электронное меню', pages: ['Меню', 'Карточка блюда'], catalog: 'Меню', product: 'Карточка блюда', points: 'Точки продаж', point: 'точку продаж' },
                   delivery: { name: 'Доставка', pages: ['Каталог', 'Заказы', 'Карточка товара'], catalog: 'Каталог', product: 'Карточка товара', points: 'Точки продаж', point: 'точку продаж' },
-                  services: { name: 'Услуги', pages: ['Каталог услуг', 'Карточка услуги', 'Специалисты', 'Карточка специалиста', 'Выбор времени записи'], catalog: 'Каталог услуг', product: 'Карточка услуги', points: 'Филиалы', point: 'филиал' },
-                  hotel: { name: 'Отель', pages: ['Номера', 'Карточка номера'], catalog: 'Номера', product: 'Карточка номера', points: 'Объекты размещения', point: 'объект размещения' }
+                  services: { name: 'Услуги', pages: ['Каталог услуг', 'Карточка услуги', 'Специалисты', 'Карточка специалиста', 'Выбор времени записи'], catalog: 'Каталог услуг', product: 'Карточка услуги', points: 'Точки продаж', point: 'точку продаж' },
+                  hotel: { name: 'Отель', pages: ['Номера', 'Карточка номера'], catalog: 'Номера', product: 'Карточка номера', points: 'Точки продаж', point: 'точку продаж' }
                 };
                 var connected = new Set();
                 var states = new Map();
@@ -5688,8 +5725,14 @@ html, body{
         function apply(points){
           var rows = document.querySelector('#regSales .sales-rows');
           if (!rows) return;
+          points.forEach(function(p){
+            if (Object.hasOwn(PRICE, p.name)) return;
+            ROOT.push([p.name, p.price]);
+            POINTS.push(p.name);
+            PRICE[p.name] = p.price;
+          });
           rows.innerHTML = points.map(function(p){
-            var n = esc(p.name);
+            var n = esc(p.name).replace(/"/g, '&quot;');
             return '<div class="sales-row" data-sales-point="' + n + '"><div class="sales-row__name"><span>' + n + '</span></div>' +
               '<span class="sales-price">' + esc(p.price) + '</span><div class="sales-row__actions">' +
               '<button type="button" data-sales-delete aria-label="Удалить точку: ' + n + '"><i class="icon" aria-hidden="true">&#xE65C;</i></button></div></div>';
@@ -5859,20 +5902,17 @@ html, body{
   }
   function map(list, fn){ return list.map(fn).join(''); }
 
+  function siteCatalogPreview(site){
+    return '<div class="mk-catalog" data-site-catalog="' + site.comp + '" data-catalog-mode="point">' + window.pointCatalogMarkup(site.comp, IMG, site) + '</div>';
+  }
+
   var LAYOUTS = {
     /* Каталог «Электронного меню» — как на странице «Меню» в конструкторе */
     menu: function(d){
       return nav(d) +
         '<div class="mk-menu__banner mk-menu__banner--' + d.banner + '"><span class="mk-menu__bpic"' + bg(d.img) + '></span>' +
           '<div class="mk-menu__btext"><b>' + esc(d.hero) + '</b><span>' + esc(d.sub) + '</span><i>' + esc(d.btn) + '</i></div></div>' +
-        '<div class="mk-menu__body"><div class="mk-menu__top">' +
-          '<div class="mk-menu__cats">' + map(d.cats, function(c){ return '<span class="mk-menu__cat"' + bg(c[1]) + '><b>' + esc(c[0]) + '</b></span>'; }) + '</div>' +
-          '<span class="mk-menu__find">Найти</span></div>' +
-          '<div class="mk-menu__h1">' + esc(d.cats[0][0]) + '</div>' +
-          '<div class="mk-menu__cards">' + map(d.items, function(it){
-            return '<div class="mk-menu__card"><span class="mk-menu__pic"' + bg(it[3]) + '></span><span class="mk__name">' + esc(it[0]) + '</span>' +
-              '<span class="mk-menu__desc">' + esc(it[1]) + '</span><span class="mk-menu__buy">' + esc(it[2]) + '<i>+</i></span></div>';
-          }) + '</div></div>';
+        siteCatalogPreview(d);
     },
     /* Тёмный: текст слева, фото справа, карточки с кнопкой «+» */
     dark: function(d){
@@ -5880,19 +5920,14 @@ html, body{
         '<div class="mk-dark__hero"><div class="mk-dark__text"><div class="mk__h1">' + esc(d.hero) + '</div><div class="mk__p">' + esc(d.sub) + '</div>' +
           '<div class="mk__btns"><span class="mk__btn">' + esc(d.btn) + '</span><span class="mk__btn mk__btn--ghost">' + esc(d.btn2) + '</span></div></div>' +
           '<div class="mk-dark__photo"' + bg(d.img) + '></div></div>' +
-        '<div class="mk-dark__cards">' + map(d.items, function(it){
-          return '<div class="mk-dark__card"><span class="mk-dark__pic"' + bg(it[2]) + '></span><span class="mk__name">' + esc(it[0]) + '</span>' +
-            '<span class="mk-dark__buy"><b>' + esc(it[1]) + '</b><i>+</i></span></div>';
-        }) + '</div>';
+        siteCatalogPreview(d);
     },
     /* Фото на весь экран под затемнением, мастера — полупрозрачные плашки */
     overlay: function(d){
       return '<div class="mk-over__bg"' + bg(d.img) + '></div>' + nav(d) +
         '<div class="mk-over__center"><span class="mk-over__label">' + esc(d.label) + '</span><div class="mk__h1">' + esc(d.hero) + '</div>' +
           '<span class="mk__btn">' + esc(d.btn) + '</span></div>' +
-        '<div class="mk-over__team">' + map(d.items, function(it){
-          return '<div class="mk-over__chip"><span class="mk__ava">' + esc(it[0].charAt(0)) + '</span><span><b>' + esc(it[0]) + '</b><br>' + esc(it[1]) + '</span></div>';
-        }) + '</div>';
+        siteCatalogPreview(d);
     },
     /* Клиника: белый, текст с преимуществами слева, фото в скруглённой рамке, врачи */
     clinic: function(d){
@@ -5902,26 +5937,20 @@ html, body{
           '<div class="mk__btns"><span class="mk__btn">' + esc(d.btn) + '</span><span class="mk__btn mk__btn--ghost">' + esc(d.btn2) + '</span></div>' +
           '<div class="mk-clinic__badges">' + map(d.badges, function(b){ return '<span>✓ ' + esc(b) + '</span>'; }) + '</div></div>' +
           '<div class="mk-clinic__photo"' + bg(d.img) + '></div></div>' +
-        '<div class="mk-clinic__docs">' + map(d.items, function(it){
-          return '<div class="mk-clinic__doc"><span class="mk__ava">' + esc(it[0].charAt(0)) + '</span><span class="mk-clinic__who"><b class="mk__name">' + esc(it[0]) + '</b>' +
-            '<span>' + esc(it[1]) + '</span></span><span class="mk-clinic__slot">' + esc(it[2]) + '</span></div>';
-        }) + '</div>';
+        siteCatalogPreview(d);
     },
     /* Бронирование: фото с заголовком, поверх — панель дат и гостей, ниже номера */
     booking: function(d){
       return '<div class="mk-book__top"' + bg(d.img) + '>' + nav(d) + '<div class="mk__h1">' + esc(d.hero) + '</div></div>' +
         '<div class="mk-book__bar">' + map(d.fields, function(f){ return '<span class="mk-book__field"><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></span>'; }) +
           '<span class="mk__btn">' + esc(d.btn) + '</span></div>' +
-        '<div class="mk-book__rooms">' + map(d.items, function(it){
-          return '<div class="mk-book__room"><span class="mk-book__pic"' + bg(it[2]) + '></span><span class="mk-book__info"><b class="mk__name">' + esc(it[0]) + '</b>' +
-            '<span class="mk-book__free">' + esc(it[3]) + '</span><b class="mk-book__price">' + esc(it[1]) + '</b></span></div>';
-        }) + '</div>';
+        siteCatalogPreview(d);
     },
     /* Каталог доставки: поиск и корзина в шапке, категории слева, промо и сетка блюд */
     catalog: function(d){
       return '<div class="mk__nav"><span class="mk__logo">' + esc(d.logo) + '</span><span class="mk-cat__search">' + esc(d.search) + '</span>' +
           '<span>' + esc(d.when) + '</span><i class="mk__cta">' + esc(d.cta) + '</i></div>' +
-        '<div class="mk-cat__body"><div class="mk-cat__side">' + map(d.cats, function(c, i){ return '<span' + (i ? '' : ' class="is-on"') + '>' + esc(c) + '</span>'; }) + '</div>' +
+        '<div class="mk-cat__body" data-site-catalog="delivery" data-catalog-mode="point" data-catalog-layout="delivery"><div class="mk-cat__side">' + map(d.cats, function(c, i){ return '<span' + (i ? '' : ' class="is-on"') + '>' + esc(c) + '</span>'; }) + '</div>' +
           '<div class="mk-cat__main"><div class="mk-cat__promo"' + bg(d.promoImg) + '><b>' + esc(d.promo) + '</b></div>' +
             '<div class="mk-cat__title">' + esc(d.cats[0]) + '</div>' +
             '<div class="mk-cat__grid">' + map(d.items, function(it){
@@ -5972,22 +6001,23 @@ html, body{
 
   /* «Мили» — сайт, собранный в конструкторе: первая плитка реестра */
   var MILI = { comp: 'delivery', title: 'Ресторан «Мили»', link: 'mili-yar.saby.ws', share: '11%', num: '386', visits: '64 902', layout: 'mili',
-    accent: '#e8c37d', logo: 'site/logo.svg', menu: ['Профиль', 'Меню'], phone: '+7 (4852) 12-13-14', banner: 'site/banner.png',
+    accent: '#e8c37d', logo: 'site/logo.svg', menu: ['Каталог', 'О нас', 'Профиль', 'Филиалы', 'Акции'], phone: '+7 (4852) 12-13-14', banner: 'site/banner.png',
     hero: 'Что такое «Мили»?', sub: 'Это множество дорог, расходящихся по странам мира. Это уникальные традиции мест, хранящих историю веков.',
     btn: 'Подробнее о нас', img: ['site/about.png', 'bottom'] };
-  LAYOUTS.mili = function(d){
-    return '<div class="mk__nav"><span class="mk-mili__logo"' + bg(d.logo) + '></span>' +
-        map(d.menu, function(m){ return '<span>' + esc(m) + '</span>'; }) + '<span class="mk__phone">' + esc(d.phone) + '</span></div>' +
-      '<div class="mk-mili__banner"' + bg(d.banner) + '></div>' +
-      '<div class="mk-mili__about"><span class="mk-mili__pic"' + bg(d.img) + '></span>' +
-        '<div class="mk-mili__text"><b>' + esc(d.hero) + '</b><span>' + esc(d.sub) + '</span><i>' + esc(d.btn) + '</i></div></div>';
+  LAYOUTS.mili = function(){
+    return miliHead('Каталог') + miliCatalog();
   };
 
   /* Страницы «Мили» целиком — как в конструкторе (сценарий «С компонентами»):
      в карточках вкладки «Страницы» превью всей страницы, высота не ограничена. */
-  function miliHead(){
+  function miliHead(active){
     return '<div class="mk__nav"><span class="mk-mili__logo"' + bg(MILI.logo) + '></span>' +
-      map(MILI.menu, function(m){ return '<span>' + esc(m) + '</span>'; }) + '<span class="mk__phone">' + esc(MILI.phone) + '</span></div>';
+      map(MILI.menu, function(m){ return '<span' + (m === active ? ' class="is-current"' : '') + '>' + esc(m) + '</span>'; }) + '<span class="mk__phone">' + esc(MILI.phone) + '</span></div>';
+  }
+  function miliCatalog(){
+    return '<div class="mk-mili__banner mk-mili__banner--catalog"><img class="mk-mili__banner-flip" src="' + IMG + MILI.banner + '" alt=""><img class="mk-mili__banner-img" src="' + IMG + MILI.banner + '" alt=""></div>' +
+      '<section class="mk-mili__catalog"><div class="site-compw"><div class="site-compw__name">Каталог товаров</div><div class="site-compw__body" data-site-catalog="delivery" data-catalog-mode="point">' +
+      window.deliveryCatalogMarkup(IMG) + '</div></div></section>';
   }
   function miliFoot(){
     return '<div class="mk-mili__foot"><span class="mk-mili__flogo"' + bg('site/footer-logo.svg') + '></span>' +
@@ -6003,6 +6033,7 @@ html, body{
   }
   var C = 'site/catalog/';
   var MILI_PAGES = {
+    'Каталог': function(){ return miliHead('Каталог') + miliCatalog() + miliFoot(); },
     'Главная': function(){
       return miliHead() + '<div class="mk-mili__banner"' + bg(MILI.banner) + '></div>' +
         '<div class="mk-mili__about"><span class="mk-mili__pic"' + bg(MILI.img) + '></span>' +
@@ -6044,10 +6075,6 @@ html, body{
   window.REG_PAGES[MILI.link] = { layout: MILI.layout, accent: MILI.accent, pages: {} };
   Object.keys(MILI_PAGES).forEach(function(k){ window.REG_PAGES[MILI.link].pages[k] = MILI_PAGES[k](); });
 
-  window.REG_PAGES[MILI.link].pages['Каталог'] = window.REG_PAGES[MILI.link].pages['Меню'].replace(
-    '<div class="mk-mili__menu">',
-    '<div class="mk-mili__banner"' + bg(MILI.banner) + '></div><div class="mk-mili__menu">'
-  );
 
   window.REG_SAMPLE_CONTENT = Object.fromEntries(SITES.map(function(site){ return [site.link, site]; }));
   window.REG_TILE = tileHtml; // плитка сайта, опубликованного из шаблона (карточка сайта, reg:publish-site)
@@ -6058,12 +6085,21 @@ html, body{
   start.querySelector('.registry').insertAdjacentHTML('beforeend', SITES.map(tileHtml).join(''));
 
   /* --- «Меню» — тот же реестр, но только сайты «Электронного меню».
-     Экран — копия стартового: шапка та же, у меню «Добавить сайт» свой id. */
+     Экран — копия стартового: кнопка «Сайт» справа сразу открывает панель шаблонов. */
   var delivery = start.cloneNode(true);
   delivery.id = 'screen-delivery';
   delivery.dataset.name = 'Меню';
   delivery.dataset.acc = 'delivery';
   delivery.classList.remove('is-active');
+  var addAnchor = delivery.querySelector('.popup-anchor');
+  var addButton = addAnchor.querySelector('[data-add-menu]');
+  addButton.className = 'double-button';
+  addButton.innerHTML = '<span class="double-button__icon"><i class="icon icon--m" aria-hidden="true">&#xEADD;</i></span><span class="double-button__caption">Сайт</span>';
+  addButton.removeAttribute('data-add-menu');
+  addButton.setAttribute('data-tpl-open', '');
+  addButton.setAttribute('aria-haspopup', 'dialog');
+  delivery.querySelector('.topbar__right').replaceChildren(addButton);
+  addAnchor.remove();
   Array.prototype.forEach.call(delivery.querySelectorAll('[id]'), function(n){ n.id += '--delivery'; });
   Array.prototype.forEach.call(delivery.querySelectorAll('[aria-controls], [aria-labelledby], [data-menu]'), function(n){
     ['aria-controls', 'aria-labelledby', 'data-menu'].forEach(function(a){ if (n.hasAttribute(a)) n.setAttribute(a, n.getAttribute(a) + '--delivery'); });
@@ -6480,9 +6516,17 @@ html, body{
     /* если у сайта есть страницы целиком (REG_PAGES) — превью всей страницы, без ограничения по высоте */
     var full = (window.REG_PAGES || {})[m.link];
     function pageShot(p){
-      if (!full || !full.pages[p.name]) return shot.outerHTML;
-      return '<div class="tile__shot tile__shot--mock"><div class="mk mk--' + full.layout + ' mk--page" style="--mk-accent:' + full.accent + '">' +
-        full.pages[p.name] + '</div></div>';
+      var template = document.createElement('template');
+      if (full?.pages[p.name]) {
+        template.innerHTML = '<div class="tile__shot tile__shot--mock"><div class="mk mk--' + full.layout + ' mk--page" style="--mk-accent:' + full.accent + '">' + full.pages[p.name] + '</div></div>';
+      } else {
+        var catalogPage = p.group === m.comp && ['Меню', 'Каталог', 'Услуги', 'Каталог услуг', 'Номера'].includes(p.name);
+        if (m.comp && catalogPage && m.comp !== 'delivery' && !shot.querySelector('[data-site-catalog]')) {
+          template.innerHTML = '<div class="tile__shot tile__shot--mock"><div class="mk mk--page"><div class="mk-catalog" data-site-catalog="' + m.comp + '"></div></div></div>';
+        } else return shot.outerHTML;
+      }
+      syncSiteCatalogPreview(template.content, m);
+      return template.innerHTML;
     }
     return '<dl class="card counters">' + counters(m) + '</dl>' + m.pages.map(function(p, i){
       var online = Math.round(p.visits / 31 / 24 / 10);   // «сейчас на сайте» — примерно визиты за 6 минут
@@ -6629,9 +6673,20 @@ html, body{
       '<p>Маршруты по тихим улицам, паркам и набережным Ярославля.</p></div>' +
       '<img class="mk-city-guide__photo" src="../assets/img/site/venues/terrace.jpg" alt=""></div>' }));
   var MODELS = {};
+  function seedSiteSales(model){
+    if (!model.comp) return;
+    var name = model.link === window.REG_MILI_LINK ? 'Ресторан “Мили”' : model.title;
+    var pages = model.pages.filter(function(p){ return p.group === model.comp; });
+    var settings = { id: model.comp, points: [{ name: name, price: 'Меню A la carte' }] };
+    if (model.comp === 'restaurant') settings.pages = { catalog: pages[0]?.name ?? 'Меню', product: pages[1]?.name ?? 'Карточка блюда' };
+    COMPONENT_SETTINGS[model.link] = [settings];
+  }
   $$('#screen-1 .tile').forEach(function(tile, k){
     var m = build(tile, k);
-    if (m) MODELS[m.link] = m;
+    if (m) {
+      MODELS[m.link] = m;
+      seedSiteSales(m);
+    }
   });
   // модель сайта заново — после смены компонента (страницы и их цифры); визиты и отклики сайта те же, с плитки
   function rebuild(link){
@@ -6728,8 +6783,20 @@ html, body{
     return domain.value ? window.domainAddress(domain, domain.value) : '';
   }
   /* Адрес и состояние публикации на плитках обоих реестров */
+  function syncSiteCatalogPreview(root, model){
+    if (!model) return;
+    var settings = COMPONENT_SETTINGS[model.link] || [];
+    var sample = window.REG_SAMPLE_CONTENT[model.link];
+    root.querySelectorAll('[data-site-catalog]').forEach(function(catalog){
+      var component = catalog.dataset.siteCatalog;
+      var points = settings.find(function(c){ return c.id === component; })?.points || [];
+      window.renderPreviewCatalog(catalog, component, points.length > 0, '../assets/img/', sample,
+        window.pointCatalogIndex(points[0]?.name, model.title));
+    });
+  }
   function markTiles(){
     $$('.tile[data-site]').forEach(function(t){
+      syncSiteCatalogPreview(t, MODELS[t.dataset.site]);
       var ttl = $('.tile__title', t);
       if (ttl) ttl.classList.toggle('tile__title--muted', !!UNPUBLISHED[t.dataset.site]);
       var address = siteDomainAddress(t.dataset.site, t.dataset.comp);
@@ -7059,7 +7126,7 @@ html, body{
         if (selectedProperties) typeScenarioPages.set(current, selectedProperties.sourceName);
         else {
           typeScenarioPages.clear();
-          if (row.dataset.regNav !== 'component-settings') typeScenarioSection = row.dataset.regNav;
+          typeScenarioSection = row.dataset.regNav;
         }
       }
     }
@@ -7112,7 +7179,15 @@ html, body{
     window.parent.postMessage({ type: 'reg:show-card', site: current, comp: MODELS[current]?.comp }, '*');
   }
 
-  window.addEventListener('hashchange', function(){
+  window.addEventListener('hashchange', function(e){
+    if (!paramsEmbedded && new URL(e.oldURL).hash === '#/screen-3' && location.hash !== '#/screen-3') {
+      window.regCompSave?.();
+      markTiles();
+      if (location.hash === '#/screen-2' && MODELS[current]) {
+        $('#screen-2 .pagecards').innerHTML = pagecards(MODELS[current]);
+        fitPageShots();
+      }
+    }
     reportCardType();
     if (location.hash === '#/screen-3' && !openingTypeParameters) window.regNavSelect('general');
     openingTypeParameters = false;
@@ -7295,6 +7370,7 @@ html, body{
           svc: ['стрижка и укладка', 'уход за волосами', 'маникюр', 'макияж']
         }) : example;
         MODELS[current] = build(tile.content.firstElementChild, num(site.id), visitors);
+        seedSiteSales(MODELS[current]);
       }
       UNPUBLISHED[current] = !site.published;
       DOMAIN[current] = window.domainFromAddress(current, component?.id, !site.published);
@@ -7358,10 +7434,6 @@ html, body{
         document.documentElement.style.setProperty('--params-' + edge, value + 'px');
       });
     }
-    var publishResize = new ResizeObserver(function(entries){
-      if (!document.documentElement.classList.contains('is-publish-params')) return;
-      window.parent.postMessage({ type: 'reg:embed-height', site: current, height: entries[0].target.offsetHeight }, '*');
-    });
     function visibleEmbeddedOverlay(){
       return [...document.querySelectorAll(embeddedOverlay)].some(function(panel){ return !panel.hidden; });
     }
@@ -7372,7 +7444,8 @@ html, body{
       if (open) embeddedStage.append(embeddedPicker);
       else embeddedCanvas.append(embeddedPicker);
       root.classList.toggle('is-overlay-open', open);
-      window.parent.postMessage({ type: 'reg:embed-overlay', site: current, open: open }, '*');
+      // Родитель и iframe меняют размеры в одном обновлении, без промежуточного кадра.
+      window.frameElement?.dispatchEvent(new CustomEvent('reg:embed-overlay', { detail: { site: current, open: open } }));
     }
     new MutationObserver(syncEmbeddedOverlay).observe(document.body, {
       subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']
@@ -7395,7 +7468,6 @@ html, body{
         return;
       }
       if (e.data?.type !== 'reg:embed-params') return;
-      publishResize.disconnect();
       document.documentElement.classList.toggle('is-publish-params', e.data.inPublishDialog === true);
       if (e.data.publishHeight) {
         document.documentElement.style.setProperty('--params-min-height', e.data.publishHeight.min + 'px');
@@ -7417,7 +7489,20 @@ html, body{
       setEmbeddedBounds(e.data.panelBounds);
       document.querySelectorAll(embeddedOverlay).forEach(function(panel){ panel.hidden = true; });
       syncEmbeddedOverlay();
-      if (e.data.inPublishDialog) publishResize.observe($('#screen-3 .content'));
+      if (e.data.inPublishDialog) {
+        var content = $('#screen-3 .content');
+        var selection = $('#screen-3 .master__item--selected[data-reg-nav]').dataset.regNav;
+        var publishMaxHeight = content.offsetHeight;
+        // Замеряем доступные разделы до первого отображения окна и возвращаем исходный выбор.
+        $$('#screen-3 [data-reg-nav]').filter(function(row){ return !row.closest('[hidden]') && row.getClientRects().length; }).forEach(function(row){
+          window.regNavSelect(row.dataset.regNav);
+          publishMaxHeight = Math.max(publishMaxHeight, content.offsetHeight);
+        });
+        window.regNavSelect(selection);
+        document.documentElement.style.setProperty('--params-min-height', publishMaxHeight + 'px');
+        document.documentElement.style.setProperty('--params-max-height', publishMaxHeight + 'px');
+        window.parent.postMessage({ type: 'reg:embed-height', site: current, height: publishMaxHeight }, '*');
+      }
     });
     function sendEmbeddedChanges(){
       if (!embedImported) return;
@@ -7445,7 +7530,7 @@ html, body{
     });
   }
 
-  /* «Опубликовать» в окне шаблона (конструктор, ../src/js/app.js): сайт появляется в реестре первой плиткой
+  /* «Опубликовать» в окне шаблона (конструктор, ../src/js/app.js): сайт появляется в реестре последней плиткой
      (сайт «Электронного меню» — и в реестре «Меню»), открывается его карточка на вкладке «Параметры»
      и окно «Домен будет создан…». Страницы приходят из конструктора. Превью на плитке — мини-копия шаблона. */
   window.addEventListener('message', function(e){
@@ -7468,8 +7553,8 @@ html, body{
     var html = window.REG_TILE({ comp: comp, title: d.title, link: link, share: '', num: '0', visits: '0',
       shot: template && window.REG_TPL_MINI ? window.REG_TPL_MINI(d.tpl, d.kind) : '' });
     $$('.tile[data-site="' + link + '"]', siteRegistry).forEach(function(t){ t.remove(); }); // повторная публикация с тем же адресом
-    siteRegistry.insertAdjacentHTML('afterbegin', html);
-    var tile = siteRegistry.firstElementChild;
+    siteRegistry.insertAdjacentHTML('beforeend', html);
+    var tile = siteRegistry.lastElementChild;
     MODELS[link] = build(tile, Object.keys(MODELS).length);
     tileInit(tile);
     current = link;
@@ -7681,26 +7766,23 @@ html, body{
       (c.go ? ' type="button" data-tpl-go="' + c.go + '"' : '') + '>' +
       '<span class="tpl-cat__title">' + esc(c.name) + '</span>' +
       '<span class="tpl-cat__img">' + imgTag(c) + '</span>' +
+      (['hotel', 'menu'].includes(c.go) ? '<span class="pin" style="--pin-x: 50%; --pin-y: 14%" aria-hidden="true"><img src="' + IMG + 'pin.svg" width="15" height="15" alt=""></span>' : '') +
       '</' + tag + '>';
   }
 
-  /* Мини-копия шаблона n — те же шапка, баннер и каталог, что в конструкторе (src/js/app.js tplOpen / TPL_CATALOG). */
+  /* Миниатюра использует тот же каталог, что и первая страница шаблона в конструкторе. */
   function miniHtml(n, kind){
+    var template = window.REG_TEMPLATE_SITE(kind);
+    var nav = template.pages.filter(function(page){ return !page.off && !page.name.startsWith('Карточка '); })
+      .map(function(page){ return '<span>' + esc(page.name) + '</span>'; }).join('');
     return '<div class="tpl-mini tpl-mini--' + n + (kind === 'hotel' ? ' tpl-mini--hotel' : '') + '" aria-hidden="true">' +
-      '<div class="tpl-mini__head"><img class="tpl-mini__logo" src="../assets/img/site/logo.svg" alt="">' +
-        '<div class="tpl-mini__nav"><span>Главная</span><span>О нас</span><span>Профиль</span><span>Меню</span></div>' +
-        '<div class="tpl-mini__tools"><span class="tpl-mini__phone">+7 (4852) 11-22-33</span><span class="tpl-mini__soc">VK</span>' +
-        '<span class="tpl-mini__bal">120 ₽</span><span class="tpl-mini__ava">АС</span></div></div>' +
       '<div class="tpl-mini__banner"><div class="tpl-mini__ban"><span class="tpl-mini__ban-img"></span><div class="tpl-mini__ban-text">' +
         '<span class="tpl-mini__tags">Боулы · Салаты · Закуски</span><span class="tpl-mini__title">Ресторан Мили</span>' +
         '<span class="tpl-mini__lead">Авторская кухня – прямиком к вашему столу</span></div></div></div>' +
-      // шаблон открывается на «Главной», как сайт в конструкторе: под баннером — «Что такое «Мили»?»; каталог — на странице «Меню»
-      '<div class="tpl-mini__about"><span class="tpl-mini__about-img"><img src="../assets/img/site/about.png" alt=""></span>' +
-        '<div class="tpl-mini__about-text"><b>Что такое «Мили»?</b><span>Это множество дорог, расходящихся по странам мира. Это уникальные традиции мест, хранящих историю веков.</span>' +
-        '<i>Подробнее о нас</i></div></div>' +
+      '<div class="tpl-mini__catalog" data-site-catalog="' + template.comp + '" data-catalog-mode="demo">' + window.demoCatalogMarkup(template.comp, '../assets/img/') + '</div>' +
       '<div class="tpl-mini__foot-site"><img src="../assets/img/site/footer-logo.svg" width="50" height="48" alt="">' +
-        '<div class="tpl-mini__foot-nav"><span>Главная</span><span>О нас</span><span>Профиль</span><span>Меню</span></div>' +
-        '<div class="tpl-mini__foot-info"><span>Санкт-Петербург</span><span>с 10:00 до 01:00</span><span>+7 (4852) 12-13-14</span></div>' +
+        '<div class="tpl-mini__foot-nav">' + nav + '</div>' +
+        '<div class="tpl-mini__foot-info"><span>Санкт-Петербург</span><span>с 12:00 до 01:00</span><span>+7 (4852) 12-13-14</span></div>' +
         '<div class="tpl-mini__foot-terms">Пользовательское соглашение</div></div>' +
       '</div>';
   }
@@ -7757,8 +7839,7 @@ html, body{
   }
   var openedAt = ''; // экран, на котором открыли панель: закрывает только переход на другой экран
 
-  /* Меню «Добавить сайт» у «+»: «Подключить», «Создать новый» (→ панель «Шаблоны»).
-     У копии экрана («Меню») своё меню — ищем от нажатой кнопки. */
+  /* Меню «Добавить сайт» у «+»: «Подключить», «Создать новый» (→ панель «Шаблоны»). */
   function closeMenus(){ document.querySelectorAll('[data-add-menu-pop]').forEach(function(m){ m.hidden = true; }); }
   document.addEventListener('click', function(e){
     var plus = e.target.closest('[data-add-menu]');
@@ -7789,7 +7870,10 @@ html, body{
     /* Шаблон «Электронного меню» или отеля — конструктор (родитель фрейма) открывает его на весь экран в просмотре.
        Панель остаётся открытой: крестик просмотра возвращает прямо к ней. */
     if (e.target.closest('[data-tpl-blank]')) {
-      prepareNewSite(null, false);
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'reg:create-site', title: newSiteDraft ? newSiteName.value.trim() : '', template: null, points: newSiteDraft ? newSiteDraft.points : [] }, '*');
+        closeNewSite();
+      }
       return;
     }
     var doc = e.target.closest('[data-tpl-doc]');

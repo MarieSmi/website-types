@@ -10,8 +10,8 @@
   var TYPES = {
     restaurant: { title: 'Меню', to: 'точке продаж', caption: 'Отсканируйте код', accent: '#5c452e', background: '#d3bda7' },
     delivery: { title: 'Меню', to: 'точке продаж', caption: 'Отсканируйте код и сделайте заказ', background: '#f1f1f1' },
-    services: { title: 'Каталог', to: 'филиалу', caption: 'Отсканируйте код и запишитесь', background: '#ececec' },
-    hotel: { title: 'Бронь', to: 'объекту размещения', caption: 'Отсканируйте код и оформите бронь', background: '#f1f1f1' }
+    services: { title: 'Каталог', to: 'точке продаж', caption: 'Отсканируйте код и запишитесь', background: '#ececec' },
+    hotel: { title: 'Бронь', to: 'точке продаж', caption: 'Отсканируйте код и оформите бронь', background: '#f1f1f1' }
   };
   var type = function(id){ return TYPES[id] || TYPES.restaurant; };
   // путь к картинкам: страница реестра лежит в registry/

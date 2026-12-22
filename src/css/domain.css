@@ -8,9 +8,7 @@
 
 .dom { --domain-input-width: 250px; width: 100%; min-width: 0; padding-bottom: 4px; white-space: normal; }
 .dom__form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
-.is-params-embed .dom__form { flex-direction: column; }
 .dom__field { display: grid; flex: none; gap: 4px; width: var(--domain-input-width); max-width: 100%; }
-.is-params-embed .dom__field { width: 100%; }
 .dom__input { position: relative; display: flex; align-items: flex-end; width: var(--domain-input-width); max-width: 100%; min-width: 0; height: 24px; border-bottom: 1px solid var(--border-unaccented_border-color, #d2d6da); cursor: text; }
 .dom__text { flex: 1; min-width: 0; height: 23px; padding: 4px 0 2px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; line-height: normal; letter-spacing: -.1974px; color: var(--text-text-color, #000); text-overflow: ellipsis; }
 .dom__input:has(.dom__zone:not([hidden], .dom__zone--prefix)) .dom__text { padding-right: 59px; }

@@ -16,7 +16,7 @@
   --text: #000;
 
   /* окна и меню */
-  --site-settings-width: 650px;
+  --site-settings-width: 740px;
   --win-shadow: 0 0 46px rgba(0, 0, 0, .12), 0 0 15px rgba(0, 0, 0, .12); /* shadow_a */
   --shadow-c: 0 0 8px rgba(0, 0, 0, .06); /* shadow_c: color/shadow-color_c, blur/shadow-blur_c 8 */
   --label: #656c87;            /* icon/secondary_icon-color */
@@ -200,11 +200,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 .site-product--feedback .site-product__img, .site-product:not(.site-product--feedback) .site-feedback { display: none; }
 /* виджет страницы компонента: название и демоданные (COMP_DEMO в app.js) вместо карточки товара. Вид — как у сайта «Мили»: Montserrat, коричневый текст, рыжие цены, золотые кнопки */
 .site-product--comp .site-product__img, .site-product:not(.site-product--comp) .site-compw { display: none; }
-.site-compw { display: flex; flex-direction: column; gap: 20px; padding: 8px 0 24px; font-family: "Montserrat", sans-serif; font-size: 15px; color: #47382f; }
-.site-compw__name { font-size: 28px; font-weight: 600; letter-spacing: -.3948px; color: #000; }
-.pgw-muted { font-size: 13px; color: #8c7d74; }
-.pgw-price { font-size: 18px; font-weight: 600; color: #cc3d00; white-space: nowrap; }
-.pgw-btn { align-self: flex-start; min-height: 48px; padding: 0 28px; display: inline-flex; align-items: center; border-radius: 100px; font-size: 14px; font-weight: 500; letter-spacing: .56px; text-transform: uppercase; background: linear-gradient(#ffffff33, #ffffff33), linear-gradient(#47382f1a, #47382f1a), #e8c37d; }
 .pgw-h { margin-top: 4px; font-size: 18px; font-weight: 600; }
 .pgw-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #efe9e5; }
 .pgw-row b { flex: none; width: 110px; font-weight: 600; }
@@ -251,20 +246,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pgw-sum--total { padding-top: 12px; border-top: 1px solid #efe9e5; font-size: 18px; font-weight: 600; }
 .pgw-sum--total span:last-child { color: #cc3d00; }
 /* «Отель» и «Услуги»: каталог плитками, карточка с фото, мастера, выбор даты и времени */
-.pgw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .pgw-card .pgw-chips { margin-bottom: 0; }
-.pgw-chips span { padding: 6px 16px; border-radius: 100px; font-size: 14px; background: rgba(51, 51, 51, .05); white-space: nowrap; }
-.pgw-chips .is-on { background: #e8c37d; font-weight: 500; }
-.pgw-chips .is-off { color: #c9bdb5; text-decoration: line-through; }
-.pgw-chips--static span { background: #f6eedf; color: #9a6b12; font-size: 13px; }
-.pgw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 20px; }
-.pgw-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.pgw-tile img { width: 100%; aspect-ratio: 488 / 296; margin-bottom: 6px; border-radius: 12px; object-fit: cover; background: #f3f3f3; }
-.pgw-tile b { font-size: 17px; font-weight: 600; }
-.pgw-tile__foot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 6px; } /* цена и кнопка в плитку ~224 px в строку не входят — кнопка под ценой */
-.pgw-tile__foot .pgw-btn { align-self: stretch; justify-content: center; }
-.pgw-tile .pgw-price { font-size: 16px; }
-.pgw-btn--s { min-height: 36px; padding: 0 16px; font-size: 12px; }
 .pgw-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 .pgw-detail__img { width: 100%; border-radius: 16px; object-fit: cover; aspect-ratio: 488 / 296; }
 .pgw-dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -395,33 +377,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .site-catalog__top { display: flex; justify-content: flex-end; padding: 12px 0; }
 .site-catalog__find { width: 184px; height: 36px; display: flex; align-items: center; padding: 0 4px 0 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 28px; font-size: 14px; letter-spacing: -.1974px; color: rgba(137, 145, 169, .6); }
 .site-catalog__body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.site-cats { display: flex; gap: 12px; }
-.site-cat { position: relative; width: 148px; height: 148px; overflow: hidden; border-radius: 8px; }
-.site-cat img { position: absolute; max-width: none; }
-.site-cat::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
-.site-cat__title { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; padding: 12px; font-size: 20px; font-weight: 600; letter-spacing: -.282px; color: #fff; }
-.site-h1 { font-size: 28px; font-weight: 600; letter-spacing: -.3948px; color: #000; }
-.site-h1--main { padding: 8px 0; }
-.site-h1--next { padding-top: 8px; }
-.site-h2 { padding-bottom: 8px; font-size: 18px; font-weight: 600; letter-spacing: -.2538px; color: #8991a9; }
-.site-h2--next { padding-top: 12px; }
-.site-cards { width: 100%; display: flex; gap: 12px; }
-.site-card { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 8px; box-shadow: var(--shadow-c); }
-.site-card__img { position: relative; aspect-ratio: 1; overflow: hidden; }
-.site-card__img img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
-.site-card__cover { height: 100%; object-fit: cover; }
-.site-card__tall { height: 152.69%; }
-.site-card__name { padding: 12px 12px 0; font-size: 16px; font-weight: 600; letter-spacing: -.2256px; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.site-card__desc { padding: 12px 12px 6px; font-size: 14px; letter-spacing: -.1974px; color: #333; }
-.site-card__desc--lead { font-size: 15px; letter-spacing: -.2115px; color: #000; }
-.site-card__foot { min-height: 54px; margin-top: auto; display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px 12px 12px; }
-.site-card__buy { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; background: rgba(51, 51, 51, .05); border-radius: 39px; font-size: 18px; font-weight: 600; letter-spacing: -.2538px; color: #cc3d00; }
-.site-card__buy .ico24 { padding-bottom: 4px; color: #f47843; }
-/* демоданные: пока у компонента нет точек продаж, вместо фото — заглушки */
-.site-demo { display: none; }
-.site-catalog.is-demo .site-demo { display: block; z-index: 0; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
-.site-catalog.is-demo :is(.site-card__img, .site-cat) img:not(.site-demo) { visibility: hidden; }
-.site-catalog.is-demo .site-cat::after { background: rgba(71, 56, 47, .35); }
+/* Каталог без подключённых точек продаж — единый пример данных из макета. */
+.site-catalog > .wg__content > [hidden] { display: none; }
+.site-catalog__data { width: 100%; }
+.site-catalog.is-demo, .site-compw__body:has(.catalog-example) { background: #f3f5f7; }
+.site-compw:has(.catalog-example) > .site-compw__name { display: none; }
 
 /* Секция после каталога — Figma 2824:74343. */
 .site-about { flex: none; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 80px; min-height: 450px; padding: 0 var(--site-gutter); background: #f9f4ef; border-radius: 2px; font-family: 'Montserrat', sans-serif; color: #47382f; }
@@ -1205,28 +1165,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 .stage[data-tpl-kind="hotel"][data-tpl="3"] .tpl-banner { background: linear-gradient(113deg, #3a5cbd, #0f172a); }
 .stage[data-tpl-kind="hotel"][data-tpl="4"] .tpl-banner__img { background-image: url("../../assets/img/templates/banners/hotel-split.jpg"); }
 
-/* каталог шаблона (app.js TPL_CATALOG) — как на превью шаблонов: поиск справа, плитки разделов, раздел и подраздел, карточки с ценой в плашке */
-.tpl-catalog { display: none; }
-.stage.is-tpl .site-catalog > .wg__content > :not(.tpl-catalog) { display: none; }
-.stage.is-tpl .tpl-catalog { display: flex; flex-direction: column; font-family: "Inter", sans-serif; color: #222; }
-.tpl-catalog__find { align-self: flex-end; width: 220px; height: 36px; display: flex; align-items: center; margin: 4px 0 16px; padding: 0 14px; border-radius: 18px; background: #fff; font-size: 14px; color: rgba(137, 145, 169, .7); }
-.tpl-catalog__cats { display: flex; gap: 12px; margin-bottom: 20px; }
-.tpl-catalog__cat { position: relative; width: 240px; height: 124px; overflow: hidden; border-radius: 12px; }
-.tpl-catalog__cat img { width: 100%; height: 100%; object-fit: cover; }
-.tpl-catalog__cat::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, 0) 60%); }
-.tpl-catalog__cat span { position: absolute; z-index: 1; left: 12px; top: 10px; font-size: 16px; font-weight: 600; color: #fff; }
-.tpl-catalog__h { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
-.tpl-catalog__cards + .tpl-catalog__h { margin-top: 28px; }
-.tpl-catalog__sub { margin: 4px 0 10px; font-size: 14px; color: #8c8c8c; }
-.tpl-catalog__cards + .tpl-catalog__sub { margin-top: 18px; }
-.tpl-catalog__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.stage[data-tpl="1"] .tpl-catalog__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tpl-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: #fff; }
-.tpl-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.tpl-card__name { padding: 14px 14px 0; font-size: 15px; font-weight: 500; }
-.tpl-card__foot { display: flex; justify-content: flex-end; padding: 16px 14px 14px; }
-.tpl-card__buy { height: 32px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 14px; border-radius: 16px; background: #fdeee8; font-size: 15px; font-weight: 600; }
-.tpl-card__plus { font-size: 20px; font-weight: 400; line-height: 1; }
 .stage.is-tpl .site { background: #f5f5f5; }
 
 /* «О нас» (шаблон и «В конструкторе»): свой контент (.site-story) — без каталога и секции «О ресторане» главной */
@@ -1262,8 +1200,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 .site-story__visit .site-about__button { flex: none; color: #47382f; }
 .stage.is-tpl .site.is-home .site-about { display: none; }
 /* ---------- Окно «Параметры» по «Опубликовать» (Figma DBmmGUNJ5Pwg8BsFOI5Kuv 7113:102645, app.js pubOpen) ----------
-   Окно по центру сцены, под шапкой — общий мастер параметров. */
-.pub { position: absolute; z-index: 30; inset: 0; margin: auto; height: var(--pub-height, 402px); min-height: 402px; max-height: calc(100% - 16px); display: flex; flex-direction: column; border-radius: 12px; box-shadow: var(--win-shadow); }
+   Высота окна фиксируется по самому наполненному разделу при открытии; окно находится по центру сцены. */
+.pub { position: absolute; z-index: 30; inset: max(8px, calc((100% - var(--pub-height, 402px)) / 2)) 0 auto; margin: 0 auto; height: var(--pub-height, 402px); min-height: 0; max-height: calc(100% - 16px); display: flex; flex-direction: column; border-radius: 12px; box-shadow: var(--win-shadow); }
 .pub[hidden] { display: none; }
 .pub__head { display: flex; align-items: center; min-height: 44px; }
 .pub__title { flex: 1; padding: 0 12px 0 16px; font-size: 18px; font-weight: 600; letter-spacing: -.2538px; white-space: nowrap; }

@@ -1,0 +1,57 @@
+/* Карточки каталога в конструкторе и превью шаблонов. */
+.site-cats { display: flex; gap: 12px; }
+.site-cat { position: relative; width: 148px; height: 148px; overflow: hidden; border-radius: 8px; }
+.site-cat img { position: absolute; max-width: none; }
+.site-cat::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+.site-cat__title { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; padding: 12px; font-size: 20px; font-weight: 600; letter-spacing: -.282px; color: #fff; }
+.site-h1 { font-size: 28px; font-weight: 600; letter-spacing: -.3948px; color: #000; }
+.site-h1--main { padding: 8px 0; }
+.site-h1--next { padding-top: 8px; }
+.site-h2 { padding-bottom: 8px; font-size: 18px; font-weight: 600; letter-spacing: -.2538px; color: #8991a9; }
+.site-h2--next { padding-top: 12px; }
+.site-cards { width: 100%; display: flex; gap: 12px; }
+.site-card { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; border-radius: 8px; box-shadow: var(--shadow-c); }
+.site-card__img { position: relative; aspect-ratio: 1; overflow: hidden; }
+.site-card__img img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
+.site-card__cover { height: 100%; object-fit: cover; }
+.site-card__tall { height: 152.69%; }
+.site-card__name { padding: 12px 12px 0; font-size: 16px; font-weight: 600; letter-spacing: -.2256px; color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.site-card__desc { padding: 12px 12px 6px; font-size: 14px; letter-spacing: -.1974px; color: #333; }
+.site-card__desc--lead { font-size: 15px; letter-spacing: -.2115px; color: #000; }
+.site-card__foot { min-height: 54px; margin-top: auto; display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px 12px 12px; }
+.site-card__buy { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; background: rgba(51, 51, 51, .05); border-radius: 39px; font-size: 18px; font-weight: 600; letter-spacing: -.2538px; color: #cc3d00; }
+.site-card__buy .ico24 { padding-bottom: 4px; color: #f47843; }
+.catalog-example { display: flex; flex-direction: column; gap: 10px; max-width: 1300px; margin: 0 auto; padding: 48px 0 28px; font-family: "Inter", sans-serif; color: #000; }
+.catalog-example__title { font-size: 36px; line-height: 1.4; font-weight: 600; margin-bottom: 22px; letter-spacing: -.5px; }
+.catalog-example .site-cat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.catalog-example .site-h1 { padding: 18px 0; line-height: 1.4; }
+.catalog-example .site-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.catalog-example .site-card { border-radius: 24px; min-height: 0; }
+.catalog-example .site-card__img { aspect-ratio: 420 / 260; }
+.catalog-example .site-card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.catalog-example .site-card__name { padding: 16px 16px 0; font-size: 20px; }
+.catalog-example .site-card__desc { padding: 12px 16px 0; color: #000; min-height: 36px; }
+.catalog-example .site-card__foot { padding: 16px; }
+.catalog-example .site-card__buy:hover { background: rgba(51, 51, 51, .1); }
+.catalog-example__more { align-self: flex-end; display: flex; align-items: center; gap: 16px; margin-top: 40px; font-size: 18px; }
+.catalog-example__more:hover { color: var(--text-primary_text-color); }
+
+/* Общая разметка каталога доставки в конструкторе и превью. */
+.site-compw { display: flex; flex-direction: column; gap: 20px; padding: 8px 0 24px; font-family: "Montserrat", sans-serif; font-size: 15px; color: #47382f; }
+.site-compw__name { font-size: 28px; font-weight: 600; letter-spacing: -.3948px; color: #000; }
+.pgw-muted { font-size: 13px; color: #8c7d74; }
+.pgw-price { font-size: 18px; font-weight: 600; color: #cc3d00; white-space: nowrap; }
+.pgw-btn { align-self: flex-start; min-height: 48px; padding: 0 28px; display: inline-flex; align-items: center; border-radius: 100px; font-size: 14px; font-weight: 500; letter-spacing: .56px; text-transform: uppercase; background: linear-gradient(#ffffff33, #ffffff33), linear-gradient(#47382f1a, #47382f1a), #e8c37d; }
+.pgw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.pgw-chips span { padding: 6px 16px; border-radius: 100px; font-size: 14px; background: rgba(51, 51, 51, .05); white-space: nowrap; }
+.pgw-chips .is-on { background: #e8c37d; font-weight: 500; }
+.pgw-chips .is-off { color: #c9bdb5; text-decoration: line-through; }
+.pgw-chips--static span { background: #f6eedf; color: #9a6b12; font-size: 13px; }
+.pgw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 20px; }
+.pgw-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pgw-tile img { width: 100%; aspect-ratio: 488 / 296; margin-bottom: 6px; border-radius: 12px; object-fit: cover; background: #f3f3f3; }
+.pgw-tile b { font-size: 17px; font-weight: 600; }
+.pgw-tile__foot { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 6px; } /* цена и кнопка в плитку ~224 px в строку не входят — кнопка под ценой */
+.pgw-tile__foot .pgw-btn { align-self: stretch; justify-content: center; }
+.pgw-tile .pgw-price { font-size: 16px; }
+.pgw-btn--s { min-height: 36px; padding: 0 16px; font-size: 12px; }
