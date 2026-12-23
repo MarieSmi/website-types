@@ -380,7 +380,6 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* Каталог без подключённых точек продаж — единый пример данных из макета. */
 .site-catalog > .wg__content > [hidden] { display: none; }
 .site-catalog__data { width: 100%; }
-.site-catalog.is-demo, .site-compw__body:has(.catalog-example) { background: #f3f5f7; }
 .site-compw:has(.catalog-example) > .site-compw__name { display: none; }
 
 /* Секция после каталога — Figma 2824:74343. */
