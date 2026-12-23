@@ -1,0 +1,28 @@
+[data-card-preview] { anchor-name: --card-preview; }
+[data-card-more] > i { display: inline-block; transform: rotate(90deg); }
+:is(.screen, #site-card):has(.card-commands:popover-open) [data-card-preview] > i { visibility: hidden; }
+.card-commands.ui-menu {
+  position: fixed;
+  position-anchor: --card-preview;
+  inset: auto;
+  right: calc(anchor(center) - 12px);
+  top: calc(anchor(center) - 22px);
+  margin: 0;
+  --ui-menu-width: 250px;
+  padding: 12px 8px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 0 15px #0000001f, 0 0 46px #0000001f;
+  font-family: Inter, sans-serif;
+}
+.card-commands .ui-menu__external-close { top: 8px; width: 28px; height: 28px; margin: 0; z-index: 1; }
+.card-commands .ui-menu__list { gap: 6px; }
+.card-commands .ui-menu__item {
+  gap: 8px;
+  height: 32px;
+  padding-inline: 12px;
+  font-size: 16px;
+  border-radius: 16px;
+  --ui-menu-item-hover: #f3f4f6;
+}
+.card-commands .ui-menu__item > i { color: #656c87; font-style: normal; flex: none; }

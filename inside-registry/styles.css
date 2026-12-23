@@ -51,48 +51,7 @@
 }
 #site-card .card-top-tools > button:hover { background: #eceef2; }
 #site-card .card-top-tools > .panel-close { margin-bottom: 1px; }
-#site-card [data-card-verification] { anchor-name: --card-verification; }
-#site-card .verification-icon > .icon24 { color: var(--icon-unaccented_icon-color, #ccc); }
-#site-card .verification-icon.is-verified > .icon24 { color: var(--icon-success_icon-color, #159b32); }
-#site-card:has(.card-anchored-menu:popover-open) [data-card-verification] > .icon24 { visibility: hidden; }
-.card-anchored-menu {
-  position-anchor: --card-verification;
-  inset: auto;
-  top: calc(anchor(center) - var(--offset-offset_s) - var(--inline_height-inline_height_l) / 2);
-  right: anchor(center);
-  margin: 0;
-}
-.card-verification-menu .ui-menu__choice { gap: var(--offset-offset_s, 8px); }
-.card-more-menu.ui-menu {
-  --ui-menu-width: 260px;
-  padding-block: var(--offset-offset_m);
-}
-.card-more-menu .ui-menu__choice { gap: var(--offset-offset_s, 8px); cursor: default; }
-.card-more-menu .ui-menu__choice > .icon24 { color: var(--icon-secondary_icon-color); flex: none; }
-#site-card .card-more-delete > .icon24 { color: var(--icon-danger_icon-color, #c2140a); }
-.card-more-verification .card-more-chevron { margin-inline-start: auto; pointer-events: none; }
-.card-more-verification {
-  position: relative;
-  /* The hover area reaches the submenu across the menu's inline padding. */
-  margin-inline-start: calc(-1 * var(--offset-offset_s));
-  padding-inline-start: var(--offset-offset_s);
-  margin-inline-end: calc(var(--inline_height-inline_height_l) / 2 - var(--offset-offset_s) + var(--offset-offset_3xs));
-}
-.card-more-menu .card-more-verification > .ui-menu__item { padding-inline-end: var(--offset-offset_s); }
-.card-more-verification:hover > .ui-menu__item {
-  background: var(--ui-menu-item-hover, var(--components-dropdownpopup-item_hover_background-color_menu));
-}
-.card-more-status-menu {
-  --ui-menu-width: 190px;
-  display: none;
-  position: absolute;
-  inset-block-start: calc(-1 * var(--offset-offset_m));
-  inset-inline-end: 100%;
-}
-.card-more-verification:hover > .card-more-status-menu { display: block; }
-#card-more-menu .card-more-status-menu .ui-menu__list { margin-block-start: 0; }
-#card-more-menu .card-more-status-menu .ui-menu__item { padding-inline-start: var(--offset-offset_m); }
-#site-card .more-dots { display: flex; transform: rotate(90deg); }
+
 
 /* Панели команд карточки из IrinaKratyuk/sites-admin (6429f91). */
 .card-command {

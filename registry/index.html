@@ -22,6 +22,8 @@
 <link rel="stylesheet" href="../src/css/site-personal-data.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/close-button/close-button.css">
 <link rel="stylesheet" href="../src/css/menu.css">
+<link rel="stylesheet" href="../src/css/card-commands.css">
+<script src="../src/js/card-commands.js"></script>
 <script src="../src/js/site-personal-data.js" defer></script>
 <script src="../src/js/extra-components.js"></script>
 <script>
@@ -3993,8 +3995,7 @@ html, body{
       <!-- ---------------------------------------------------------------
            2 · Страницы — Figma: 3861:65768
            --------------------------------------------------------------- -->
-      <section class="screen" id="screen-2" data-name="Страницы" data-chrome data-sitebar
-              data-rail="Настроить, Аналитика, Ссылка, Просмотр, Снять с публикации">
+      <section class="screen" id="screen-2" data-name="Страницы" data-chrome data-sitebar>
         <main class="workspace">
           <div class="content">
 
@@ -4102,8 +4103,7 @@ html, body{
            3 · Параметры (бывшие «Данные») — Figma: 3861:65830,
                мастер-колонка — «Создание и настройка сайтов», 119:21447
            --------------------------------------------------------------- -->
-      <section class="screen" id="screen-3" data-name="Параметры" data-chrome data-sitebar
-              data-rail="Настроить, Аналитика, Ссылка, Просмотр, Снять с публикации">
+      <section class="screen" id="screen-3" data-name="Параметры" data-chrome data-sitebar>
         <main class="workspace">
           <div class="content">
 
@@ -4852,8 +4852,7 @@ html, body{
       <!-- ---------------------------------------------------------------
            4 · Статистика — Figma: 3861:65876
            --------------------------------------------------------------- -->
-      <section class="screen" id="screen-4" data-name="Статистика" data-chrome data-sitebar
-              data-rail="Настроить, Аналитика, Ссылка, Просмотр, Снять с публикации">
+      <section class="screen" id="screen-4" data-name="Статистика" data-chrome data-sitebar>
         <main class="workspace">
           <div class="grid">
 
@@ -4940,8 +4939,7 @@ html, body{
       <!-- ---------------------------------------------------------------
            5 · Источники — Figma: 3861:65914
            --------------------------------------------------------------- -->
-      <section class="screen" id="screen-5" data-name="Источники" data-chrome data-sitebar
-              data-rail="Настроить, Аналитика, Ссылка, Просмотр, Снять с публикации">
+      <section class="screen" id="screen-5" data-name="Источники" data-chrome data-sitebar>
         <main class="workspace">
           <div class="content">
 
@@ -5133,8 +5131,7 @@ html, body{
       <!-- ---------------------------------------------------------------
            6 · Посетители — Figma: 3861:65999
            --------------------------------------------------------------- -->
-      <section class="screen" id="screen-6" data-name="Посетители" data-chrome data-sitebar
-              data-rail="Настроить, Аналитика, График, Отправить, Ссылка, Снять с публикации">
+      <section class="screen" id="screen-6" data-name="Посетители" data-chrome data-sitebar>
         <main class="workspace">
           <div class="content">
 
@@ -5407,8 +5404,7 @@ html, body{
       <!-- ---------------------------------------------------------------
            7 · Отклики — Figma: 3861:66086
            --------------------------------------------------------------- -->
-      <section class="screen" id="screen-7" data-name="Отклики" data-chrome data-sitebar
-              data-rail="Настроить, Аналитика, График, Ссылка, Снять с публикации">
+      <section class="screen" id="screen-7" data-name="Отклики" data-chrome data-sitebar>
         <main class="workspace">
           <div class="content">
 
@@ -6284,7 +6280,11 @@ html, body{
     s.insertBefore(acc, s.firstChild);
 
     var rail = stamp('tpl-rail');
-    railButtons(rail, s.dataset.rail || '');
+    if (s.hasAttribute('data-sitebar')) {
+      mountCardCommands(rail.querySelector('.rail__top'), s, s.id + '-commands', 'icon icon--m icon--secondary', 'rail__btn');
+    } else {
+      railButtons(rail, s.dataset.rail || '');
+    }
     s.appendChild(rail);
   });
 

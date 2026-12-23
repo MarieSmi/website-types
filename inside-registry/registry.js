@@ -277,120 +277,9 @@ let cardOrigin;
 let cardBackground = [];
 let cardEvents;
 
-function siteCardTools(site) {
-  // Порядок команд и глифы из карточки sites-admin.
-  const commandButton = (label, content, className = "") =>
-    `<button type="button" class="${className}" aria-label="${label}" title="${label}" aria-disabled="true" tabindex="-1">${content}</button>`;
-  return '<div class="card-top-tools">' +
-    panelCloseButton("card-close", "Закрыть карточку сайта") +
-    `<button type="button" class="verification-icon" data-card-verification popovertarget="card-verification-menu">${iconHtml("EB4D", "icon24")}</button>` +
-    `<button type="button" data-card-settings aria-label="Настройки" title="Настройки" aria-haspopup="dialog">${iconHtml("EAA9", "icon24")}</button>` +
-    `<button type="button" data-card-seo aria-label="SEO-аналитика" title="SEO-аналитика" aria-haspopup="dialog">${iconHtml("EB5E", "icon24")}</button>` +
-    `<button type="button" data-card-link aria-label="Ссылка" title="Ссылка" disabled>${iconHtml("E6A7", "icon24")}</button>` +
-    commandButton("Просмотр", iconHtml("EAB9", "icon24")) +
-    '<button type="button" data-card-publication disabled></button>' +
-    `<button type="button" aria-label="Все команды" title="Все команды" popovertarget="card-more-menu">
-      <span class="more-dots">${iconHtml("EAB4", "icon24")}</span>
-    </button>` +
-    "</div>";
-}
-
 function updateCardRegistryRow(site) {
   render();
   cardOrigin = rows.querySelector(`[data-site-id="${site.id}"] .site-name`) || search;
-}
-
-function mountCardVerification(card, site) {
-  const trigger = card.querySelector("[data-card-verification]");
-  const menu = document.createElement("section");
-  menu.id = "card-verification-menu";
-  menu.className = "ui-menu card-anchored-menu card-verification-menu";
-  menu.setAttribute("popover", "auto");
-  menu.setAttribute("aria-label", "Проверка дизайнером");
-  menu.innerHTML = `
-    <button class="close-button close-button--external ui-menu__external-close" type="button"
-      popovertarget="card-verification-menu" popovertargetaction="hide" aria-label="Закрыть меню проверки"></button>
-    <ul class="ui-menu__list">
-      <li><button class="ui-menu__item ui-menu__choice verification-icon is-verified" type="button" data-verified="true">
-        ${iconHtml("EB4D", "icon24")}<span>Проверено</span>
-      </button></li>
-      <li><button class="ui-menu__item ui-menu__choice verification-icon" type="button" data-verified="false">
-        ${iconHtml("EB4D", "icon24")}<span>Не проверено</span>
-      </button></li>
-    </ul>`;
-  card.append(menu);
-
-  const options = [...menu.querySelectorAll("[data-verified]")];
-  function syncVerification() {
-    const verified = Boolean(site.verified);
-    const label = `Проверка дизайнером: ${verified ? "Проверено" : "Не проверено"}`;
-    trigger.classList.toggle("is-verified", verified);
-    trigger.setAttribute("aria-label", label);
-    trigger.title = label;
-    for (const option of options) {
-      option.setAttribute("aria-pressed", String((option.dataset.verified === "true") === verified));
-    }
-  }
-
-  for (const option of options) {
-    option.addEventListener("click", () => {
-      const verified = option.dataset.verified === "true";
-      if (verified !== Boolean(site.verified)) {
-        site.verified = verified;
-        syncVerification();
-        updateCardRegistryRow(site);
-      }
-      menu.hidePopover();
-      trigger.focus({ preventScroll: true });
-    });
-  }
-  syncVerification();
-}
-
-function mountCardMoreMenu(card, site) {
-  const menu = document.createElement("section");
-  menu.id = "card-more-menu";
-  menu.className = "ui-menu card-anchored-menu card-more-menu";
-  menu.setAttribute("popover", "auto");
-  menu.setAttribute("aria-label", "Все команды");
-
-  const menuItem = (label, glyph, className = "") => `
-    <span class="ui-menu__item ui-menu__choice ${className}">
-      ${iconHtml(glyph, "icon24")}<span class="ui-menu__choice-text">${label}</span>
-    </span>`;
-
-  menu.addEventListener("beforetoggle", (event) => {
-    if (event.newState !== "open") return;
-    const commands = [
-      ["Настройки", "EAA9"],
-      ["SEO-аналитика", "EB5E"],
-      ["Ссылка", "E6A7"],
-      ["Открыть сайт", "E9E2"],
-      [publicationCommandLabel(site.published), site.published ? "E62F" : "E631"],
-      ["Показать историю", "E67D"],
-      ["Очистить кэш", "E663"],
-      ["Удалить", "E65C", "card-more-delete"],
-    ];
-    menu.innerHTML = `
-      <button class="close-button close-button--external ui-menu__external-close" type="button"
-        popovertarget="card-more-menu" popovertargetaction="hide" aria-label="Закрыть меню команд"></button>
-      <ul class="ui-menu__list">
-        <li class="card-more-verification">
-          <span class="ui-menu__item ui-menu__choice verification-icon${site.verified ? " is-verified" : ""}">
-            ${iconHtml("EB4D", "icon24")}<span class="ui-menu__choice-text">Проверка карточки</span>
-            <span class="arrow-button arrow-button--link card-more-chevron" aria-hidden="true"></span>
-          </span>
-          <section class="ui-menu card-more-status-menu" aria-label="Статусы проверки">
-            <ul class="ui-menu__list">
-              <li>${menuItem("Проверено", "EB4D", "verification-icon is-verified")}</li>
-              <li>${menuItem("Не проверено", "EB4D", "verification-icon")}</li>
-            </ul>
-          </section>
-        </li>
-        ${commands.map((command) => `<li>${menuItem(...command)}</li>`).join("")}
-      </ul>`;
-  });
-  card.append(menu);
 }
 
 function showCardCommandPanel(host, panel, trigger, closeId) {
@@ -609,17 +498,16 @@ function openSiteCard(row) {
   }
   siteCard.innerHTML =
     '<iframe class="card-main" title="Карточка сайта"></iframe><aside class="card-tools">' +
-    siteCardTools(site) + '</aside>';
+    '<div class="card-top-tools">' + panelCloseButton("card-close", "Закрыть карточку сайта") + '</div></aside>';
   siteCard.querySelector(".card-tools").append(
     stage.querySelector(".toolbar > .informers").cloneNode(true),
   );
-  mountCardVerification(siteCard, site);
-  mountCardMoreMenu(siteCard, site);
+  mountCardCommands(siteCard.querySelector(".card-top-tools"), siteCard, "card-more-menu", "icon24");
   const frame = siteCard.querySelector("iframe");
   const settings = siteCard.querySelector("[data-card-settings]");
   settings.addEventListener("click", () => openCardSettings(siteCard, settings));
   const seo = siteCard.querySelector("[data-card-seo]");
-  seo.addEventListener("click", () => openSeoPanel(siteCard, site, seo));
+  seo.addEventListener("click", () => openSeoPanel(siteCard, site, siteCard.querySelector("[data-card-more]")));
   const publication = siteCard.querySelector("[data-card-publication]");
   const copyLink = siteCard.querySelector("[data-card-link]");
   let siteUrl;
