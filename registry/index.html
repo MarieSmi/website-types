@@ -7451,17 +7451,21 @@ html, body{
     if (value.textContent !== label) value.textContent = label;
     const list = sourceMenu.querySelector('.ui-menu__list');
     const branch = list.querySelector('.source-branch > button');
-    sourceMenu.querySelector('[data-point-company]')?.remove();
+    list.querySelector('[data-point-company]')?.remove();
+    list.querySelector('[data-point-source]')?.removeAttribute('data-point-source');
     sourceMenu.querySelectorAll('.ui-menu__radio-marker').forEach(marker => marker.remove());
-    const items = [...list.querySelectorAll('button')];
-    let selected = items.find(item => item.textContent === label);
-    if (!demo && company && !selected) {
+    let pointItem = [...list.querySelectorAll(':scope > li > button')].find(item => item.textContent === company);
+    if (company && !pointItem) {
       const row = list.firstElementChild.cloneNode(true);
       row.dataset.pointCompany = '';
-      selected = row.querySelector('button');
-      selected.textContent = company;
+      pointItem = row.querySelector('button');
+      pointItem.textContent = company;
       list.prepend(row);
     }
+    if (pointItem) pointItem.dataset.pointSource = '';
+    const selected = demo
+      ? [...list.querySelectorAll('[data-demo-source]')].find(item => item.textContent === demo)
+      : pointItem;
     for (const item of [selected, demo && branch]) {
       if (!item) continue;
       const marker = document.createElement('span');
@@ -7489,9 +7493,10 @@ html, body{
     sourceMenu.classList.toggle('open-right', left < 360 && innerWidth - left >= 620);
   }
   sourceMenu.addEventListener('click', event => {
-    const item = event.target.closest('[data-demo-source]');
+    const item = event.target.closest('[data-demo-source], [data-point-source]');
     if (!item) return;
-    SITE_DEMO_SOURCE.set(current, item.dataset.demoSource);
+    if (item.hasAttribute('data-point-source')) SITE_DEMO_SOURCE.delete(current);
+    else SITE_DEMO_SOURCE.set(current, item.dataset.demoSource);
     renderDataSource(window.regCompSave());
     sourceMenu.hidePopover();
     if (!paramsEmbedded) markTiles();
