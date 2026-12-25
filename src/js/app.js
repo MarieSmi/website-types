@@ -187,6 +187,7 @@
   let initialSitePoints = [];
   let siteTemplateComponent = null;
   let demoSource = null;
+  let accountSource = null;
   let constructorSample = null;
   let constructorDemo = null;
   let constructorScenario = null;
@@ -286,6 +287,7 @@
       stage.classList.remove('is-tpl-view');
       tplSite = e.data.site;
       demoSource = e.data.demoSource || null;
+      accountSource = e.data.accountSource;
       salesRender();
       if (e.data.domain) window.domainSetState($('.rs-site [data-domain]'), e.data.domain);
       selectConstructorScenario(e.data.comp);
@@ -354,7 +356,7 @@
       points: exportPoints(id),
       pages: Object.fromEntries(Object.entries(picksFor(id)).map(([kind, page]) => [kind, lsPage(page)?.name ?? null])),
     }));
-    return { domain, points, pages, list, components, demoSource, initialPoints: initialSitePoints };
+    return { domain, points, pages, list, components, demoSource, accountSource, initialPoints: initialSitePoints };
   }
 
 
@@ -484,6 +486,8 @@
     const { domain, components, pages } = e.data;
     if ('demoSource' in e.data) {
       demoSource = e.data.demoSource;
+      accountSource = e.data.accountSource;
+      initialSitePoints = e.data.initialPoints ?? initialSitePoints;
       renderCatalogs();
     }
     if (domain) window.domainSetState($('.rs-site [data-domain]'), domain);
@@ -635,6 +639,7 @@
     if (previous.length === rows.length && previous.every((row, index) =>
       row.id === rows[index].id && row.price === rows[index].price)) return;
     demoSource = null;
+    accountSource = null;
     salesPast.push({ id, before: salesCopy(previous), after: salesCopy(rows) });
     salesFuture.length = 0;
     setSalesFor(id, salesCopy(rows));
@@ -3785,6 +3790,7 @@
     tplOpening = false;
     siteTemplateComponent = component;
     demoSource = null;
+    accountSource = null;
     templateDraft = 'draft:' + crypto.randomUUID();
     stage.classList.add('is-tpl', 'is-tpl-view');
     window.domainReset($('.rs-site [data-domain]'), component);
@@ -3817,12 +3823,13 @@
     }
     tplNavSync(lsPage(lsActive));
   }
-  function openSampleSite({ site, title, pages, components, comp, demo, domain, demoSource: selectedDemo, initialPoints = [] }, readyPreview) {
+  function openSampleSite({ site, title, pages, components, comp, demo, domain, demoSource: selectedDemo, accountSource: selectedAccount, initialPoints = [] }, readyPreview) {
     frame.select('catalog-setup');
     siteTemplateComponent = comp || demo?.comp || null;
     constructorSample = site;
     constructorDemo = demo;
     demoSource = selectedDemo || null;
+    accountSource = selectedAccount;
     siteContent.classList.toggle('is-blank-site', !demo);
     const address = $('.rs-site [data-domain]');
     if (site === 'draft:blank') window.domainReset(address);

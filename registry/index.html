@@ -551,7 +551,7 @@ html, body{
   padding-right: var(--o-2xs);
 }
 
-.btn:not(:where(.rs-site__owner > .btn, [popovertarget="sourceMenu"], .btn--translucent, .btn--news-add, .personal-offers__header > .btn, .qr-action, .new-site-dialog .btn)){
+.btn:not(:where([popovertarget="sourceMenu"], .btn--translucent, .btn--news-add, .personal-offers__header > .btn, .qr-action, .new-site-dialog .btn)){
   appearance: none;
   font: inherit;
   letter-spacing: inherit;
@@ -2076,9 +2076,7 @@ html, body{
 .rs-site__chips{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .rs-site__chips .chips__caption{ padding-bottom: 2px; }
 .rs-site__label{ color: #8991a9; }
-.rs-site__owner{ display: flex; align-items: center; gap: 4px; }
-.rs-site__clear{ font-size: 16px; color: #ccc; }
-#regSite .rs-site__owner > .btn, #regSite [popovertarget="sourceMenu"] { height: 24px; padding: 0; }
+#regSite [popovertarget="sourceMenu"] { height: 24px; padding: 0; }
 #sourceMenu {
   --ui-menu-width: 260px;
   position: fixed;
@@ -4173,7 +4171,6 @@ html, body{
                       </div>
                     </div>
                   </div>
-                  <span class="rs-site__label">Владелец</span><span class="rs-site__owner"><button type="button" class="btn btn--link btn--style-link btn--size-m"><span class="btn__caption">Тензор, ООО</span></button><i class="icon rs-site__clear" aria-hidden="true">&#xE66C;</i></span>
                   <span class="rs-site__label" id="sourceLabel">Источник данных</span>
                   <button class="btn btn--link btn--style-link btn--size-m" type="button" popovertarget="sourceMenu" aria-labelledby="sourceLabel sourceValue"><span class="btn__caption" id="sourceValue">Выберите</span></button>
                   <span class="rs-site__label">Иконка сайта (favicon)</span><button class="rs-site__favicon" type="button" aria-label="Иконка сайта (favicon)"><img src="../assets/img/favicon.png" width="26" height="26" alt=""></button>
@@ -4654,6 +4651,12 @@ html, body{
                   master.scrollTop = scrollTop;
                   window.regNavShadow?.refresh();
                 }
+                window.regClearPoints = function(){
+                  for (const id of connected) {
+                    states.set(id, { pages: states.get(id)?.pages, points: [] });
+                  }
+                  window.regSalesApply([]);
+                };
                 window.regCompSave = function(){
                   if (!renderedSite) return [];
                   remember();
@@ -5784,7 +5787,7 @@ html, body{
             var price = CompCatalog.getPrice(window.regCatalogSite(), mode, '');
             selected = new Set(price ? [price] : []);
             priceExpanded = new Set(['Мили']);
-          } else selected = new Set(siteSelection || rows.length ? rows.map(function(r){ return r.name; }) : [ROOT[0][0], ROOT[1][0]]);
+          } else selected = new Set(rows.map(function(r){ return r.name; }));
           document.getElementById('regSalesPickerTitle').textContent = mode ? 'Прайсы' : siteSelection ? 'Точки продаж' : window.regPointsName();
           search.setAttribute('aria-label', mode ? 'Поиск прайсов' : 'Поиск точек продаж');
           document.getElementById('regSalesSelectAll').setAttribute('aria-label', mode ? 'Выбрать все прайсы' : 'Выбрать все точки продаж');
@@ -5839,7 +5842,10 @@ html, body{
             if (selected.has(n) && !points.some(function(p){ return p.name === n; })) points.push({ name: n, price: PRICE[n] });
           });
           if (siteSelection) siteSelection.onDone(points);
-          else apply(points);
+          else {
+            apply(points);
+            if (points.length) window.regUsePointSource(points[0]);
+          }
           close();
         });
         function close(){
@@ -6841,6 +6847,7 @@ html, body{
   var UNPUBLISHED = {}; // сайты, снятые с публикации («Снять с публикации» → «Да»)
   var DOMAIN = {};      // адрес сайта → домен, как его оставили в «Параметрах сайта» конструктора ({ type, value, state }, reg:open-site)
   var SITE_DEMO_SOURCE = new Map();
+  const accountSources = new Map();
   var SITE_INITIAL_POINTS = {}; // точки нового сайта до подключения первого компонента
   window.regConsumeInitialPoints = function(site){
     var points = SITE_INITIAL_POINTS[site];
@@ -6849,6 +6856,8 @@ html, body{
   };
   function importComponents(link, params){
     SITE_DEMO_SOURCE.set(link, params.demoSource || null);
+    if (params.accountSource) accountSources.set(link, params.accountSource);
+    else accountSources.delete(link);
     if (Array.isArray(params.initialPoints)) SITE_INITIAL_POINTS[link] = params.initialPoints;
     COMPONENT_SETTINGS[link] = params.components;
     COMP_OF[link] = params.components.map(function(c){
@@ -7416,10 +7425,10 @@ html, body{
       window.parent.postMessage({
         type: 'reg:open-constructor', sample: true, site: current, request: request,
         title: model.title, pages: PAGE_LIST[current] || model.pages, comp: model.comp, domain: DOMAIN[current], demo: window.REG_SAMPLE_CONTENT[current],
-        components: window.regCompSave(), initialPoints: SITE_INITIAL_POINTS[current] || [], demoSource: SITE_DEMO_SOURCE.get(current),
+        components: window.regCompSave(), initialPoints: SITE_INITIAL_POINTS[current] || [], demoSource: SITE_DEMO_SOURCE.get(current), accountSource: accountSources.get(current),
       }, '*');
     } else if (t){
-      var message = { type: 'reg:open-constructor', request: request, comp: MODELS[current]?.comp, components: window.regCompSave(), domain: DOMAIN[current] };
+      var message = { type: 'reg:open-constructor', request: request, comp: MODELS[current]?.comp, components: window.regCompSave(), domain: DOMAIN[current], accountSource: accountSources.get(current) };
       Object.assign(message, { demoSource: SITE_DEMO_SOURCE.get(current), site: current, tpl: t.tpl, kind: t.kind, title: t.title, pages: PAGE_LIST[current] || MODELS[current].pages });
       window.parent.postMessage(message, '*');
     }
@@ -7438,33 +7447,46 @@ html, body{
   };
   let embeddedTemplate;
   let insideCompany;
+  function pointCompany(point) {
+    return window.pointOrganization(point.name) || insideCompany || point.name;
+  }
+  window.regUsePointSource = function(point) {
+    const account = accountSources.get(current);
+    if (!SITE_DEMO_SOURCE.get(current) && account?.selected) return;
+    SITE_DEMO_SOURCE.delete(current);
+    accountSources.set(current, { original: account?.original, selected: pointCompany(point) });
+    renderDataSource(window.regCompSave());
+    if (!paramsEmbedded) markTiles();
+  };
   function renderDataSource(settings) {
     const value = document.getElementById('sourceValue');
     const type = paramsEmbedded ? embeddedTemplate : MODELS[current]?.comp;
     const primary = settings.find(component => component.id === type)?.points?.[0]
       || settings.find(component => component.points?.length)?.points[0]
       || SITE_INITIAL_POINTS[current]?.[0];
-    const company = primary && (window.pointOrganization(primary.name) || insideCompany || primary.name);
-    const demo = demoSources[SITE_DEMO_SOURCE.get(current)] || (!company && demoSources[type]);
-    const label = demo || company || 'Выберите';
+    const account = accountSources.get(current);
+    const company = account ? account.original : primary && pointCompany(primary);
+    const demo = demoSources[SITE_DEMO_SOURCE.get(current)] || (!account && !company && demoSources[type]);
+    const activeCompany = account?.selected || company;
+    if (!account && company) accountSources.set(current, { original: company, selected: company });
+    const label = demo || activeCompany || 'Выберите';
     if (value.textContent !== label) value.textContent = label;
     const list = sourceMenu.querySelector('.ui-menu__list');
     const branch = list.querySelector('.source-branch > button');
-    list.querySelector('[data-point-company]')?.remove();
-    list.querySelector('[data-point-source]')?.removeAttribute('data-point-source');
+    list.querySelectorAll('[data-point-company]').forEach(row => row.remove());
     sourceMenu.querySelectorAll('.ui-menu__radio-marker').forEach(marker => marker.remove());
-    let pointItem = [...list.querySelectorAll(':scope > li > button')].find(item => item.textContent === company);
-    if (company && !pointItem) {
+    for (const name of new Set([activeCompany, company])) {
+      if (!name || [...list.querySelectorAll(':scope > li > button')].some(item => item.textContent === name)) continue;
       const row = list.firstElementChild.cloneNode(true);
       row.dataset.pointCompany = '';
-      pointItem = row.querySelector('button');
-      pointItem.textContent = company;
+      row.querySelector('button').textContent = name;
       list.prepend(row);
     }
-    if (pointItem) pointItem.dataset.pointSource = '';
+    const companies = [...list.querySelectorAll(':scope > li:not(.source-branch) > button')];
+    for (const button of companies) button.dataset.pointSource = button.textContent;
     const selected = demo
       ? [...list.querySelectorAll('[data-demo-source]')].find(item => item.textContent === demo)
-      : pointItem;
+      : companies.find(button => button.dataset.pointSource === activeCompany);
     for (const item of [selected, demo && branch]) {
       if (!item) continue;
       const marker = document.createElement('span');
@@ -7494,10 +7516,15 @@ html, body{
   sourceMenu.addEventListener('click', event => {
     const item = event.target.closest('[data-demo-source], [data-point-source]');
     if (!item) return;
-    if (item.hasAttribute('data-point-source')) SITE_DEMO_SOURCE.delete(current);
-    else SITE_DEMO_SOURCE.set(current, item.dataset.demoSource);
-    renderDataSource(window.regCompSave());
     sourceMenu.hidePopover();
+    if (item.querySelector('.ui-menu__radio-marker')) return;
+    const original = accountSources.get(current)?.original;
+    accountSources.set(current, { original, selected: item.dataset.pointSource });
+    SITE_DEMO_SOURCE.set(current, item.dataset.demoSource || null);
+    delete SITE_INITIAL_POINTS[current];
+    delete SITE_SALES[current];
+    window.regClearPoints();
+    renderDataSource(window.regCompSave());
     if (!paramsEmbedded) markTiles();
   });
   sourceMenu.addEventListener('mousedown', event => {
@@ -7514,11 +7541,12 @@ html, body{
   });
 
   if (insideCard) {
+    const editableSettings = sourceTrigger + ', #regSales .sales-add, #regSales .sales-empty__link';
     function lockSettings(){
       var detail = $('#regDetail');
       if (!detail) return;
       $$('input, textarea, select, button, a[href], [tabindex], [contenteditable]', detail).forEach(function(control){
-        if (control.matches(sourceTrigger) || control.matches('.rs-site__owner > .btn')) return;
+        if (control.matches(editableSettings)) return;
         if (control.matches('input:not([type=checkbox],[type=radio],[type=file]), textarea')) control.readOnly = true;
         else if (control.matches('[data-personal-document] > .btn--style-link')) {
           control.setAttribute('aria-disabled', 'true');
@@ -7531,13 +7559,13 @@ html, body{
     }
 
     document.addEventListener('click', function(e){
-      if (e.target.closest(sourceTrigger)) return;
+      if (e.target.closest(editableSettings)) return;
       if (!e.target.closest('#regDetail, .topbar--site button[aria-disabled="true"]')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
     }, true);
     document.addEventListener('keydown', function(e){
-      if (e.target.closest?.(sourceTrigger)) return;
+      if (e.target.closest?.(editableSettings)) return;
       if (e.target.closest?.('#regDetail') && ['Enter', ' '].includes(e.key)) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -7659,6 +7687,8 @@ html, body{
     function embeddedSettings(){
       return {
         demoSource: SITE_DEMO_SOURCE.get(current) || null,
+        accountSource: accountSources.get(current),
+        initialPoints: SITE_INITIAL_POINTS[current] || [],
         domain: window.domainState($('#regSite [data-domain]')),
         components: window.regCompSave(),
         pages: parameterPages.filter(function(page){
